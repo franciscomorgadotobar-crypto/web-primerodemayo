@@ -22,6 +22,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .contenedor{max-width:var(--max);margin:0 auto;padding:0 24px}
 .oculto{display:none!important}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
 
