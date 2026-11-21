@@ -5,7 +5,7 @@
    (carpeta «privado» al lado de public_html, NO dentro), y completa la contraseña. */
 return [
     'db_host'     => 'localhost',
-    'db_name'     => 'u746077797_agenda',      // nombre de la base creada en hPanel
+    'db_name'     => 'u746077797_Agenda',      // nombre de la base creada en hPanel (con A mayúscula)
     'db_user'     => 'u746077797_agenda',      // usuario de la base
     'db_pass'     => 'PEGA_AQUI_LA_CONTRASENA',
     'aviso_email' => 'culturasnbdo@gmail.com', // recibe las solicitudes
