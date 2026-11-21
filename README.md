@@ -15,4 +15,4 @@ En GitHub: *Settings → Secrets and variables → Actions → New repository se
 | `FTP_USERNAME` | Usuario FTP |
 | `FTP_PASSWORD` | Contraseña FTP |
 
-Los archivos se suben a `domains/culturasanbernardo.cl/public_html/` (raíz web de culturasanbernardo.cl).
+Los archivos se suben a `/domains/culturasanbernardo.cl/public_html/` (ruta absoluta; el FTP entra en otra carpeta `/public_html`) (raíz web de culturasanbernardo.cl).
