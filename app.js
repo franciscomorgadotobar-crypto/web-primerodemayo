@@ -1,0 +1,572 @@
+/* Centro Cultural Primero de Mayo — lógica del sitio
+   Contenido de ejemplo: reemplazar textos, fechas e imágenes por los reales. */
+(function () {
+  "use strict";
+
+  // ---------- Utilidades ----------
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  const d = (s) => { const [y, m, dd] = s.split("-").map(Number); return new Date(y, m - 1, dd); };
+  const iso = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
+  const fmt = (f) => `${f.getDate()} de ${MESES[f.getMonth()]}, ${f.getFullYear()}`;
+  const fmtCorto = (f) => `${String(f.getDate()).padStart(2, "0")} ${MESES[f.getMonth()].slice(0, 3)} ${f.getFullYear()}`;
+  const HOY = new Date(); HOY.setHours(0, 0, 0, 0);
+  const store = {
+    get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  const ICO = {
+    reloj: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    lugar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    cal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    ticket: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/></svg>'
+  };
+  const FONDOS = ["f-via", "f-rojo", "f-estrella", "f-gris"];
+
+  // ---------- Contenido ----------
+  const EXPOS = [
+    { id: "rieles-memoria", titulo: "Rieles de la memoria", sub: "Historia ferroviaria y movimiento obrero", desc: "Fotografías, herramientas y testimonios de las y los trabajadores que levantaron la vía férrea y sus comunidades.", sala: "Sala Andén", horario: "10:00 a 19:00", desde: "2026-11-05", hasta: "2027-03-07", entrada: "Entrada liberada", reserva: true, destacada: true },
+    { id: "estacion-oficios", titulo: "Estación de oficios", sub: "Manos que construyen", desc: "Una muestra sobre los oficios tradicionales: herrería, carpintería, tejido y tipografía, con demostraciones en vivo los fines de semana.", sala: "Galería Maestranza", horario: "10:00 a 19:00", desde: "2026-10-15", hasta: "2027-01-10", entrada: "Entrada liberada", reserva: false },
+    { id: "jugar-en-el-anden", titulo: "Jugar en el andén", sub: "Un espacio de arte para jugar e imaginar", desc: "Instalación interactiva para infancias: trenes de cartón, mapas gigantes y sonidos del viaje.", sala: "Galería Vagón Infantil", horario: "Martes a domingo", desde: "2026-06-11", hasta: "2027-05-30", entrada: "Entrada gratuita", reserva: true },
+    { id: "afiches-de-lucha", titulo: "Afiches de lucha", sub: "Gráfica social chilena 1960–2020", desc: "Serigrafías, carteles y panfletos que acompañaron organizaciones sindicales, vecinales y estudiantiles.", sala: "Sala Estrella Roja", horario: "10:00 a 19:00", desde: "2026-08-20", hasta: "2026-12-06", entrada: "Entrada liberada", reserva: false },
+    { id: "voces-del-barrio", titulo: "Voces del barrio", sub: "Archivo oral comunitario", desc: "Instalación sonora con relatos de vecinas y vecinos sobre la vida del barrio y su estación.", sala: "Sala Andén", horario: "10:00 a 19:00", desde: "2027-01-15", hasta: "2027-04-30", entrada: "Próximamente", reserva: false, futura: true },
+    { id: "durmientes", titulo: "Durmientes", sub: "Escultura en madera recuperada", desc: "Obras creadas con durmientes de ferrocarril en desuso, por artistas de la región.", sala: "Patio de Maniobras", horario: "10:00 a 19:00", desde: "2026-03-01", hasta: "2026-07-31", entrada: "Finalizada", reserva: false, anterior: true }
+  ];
+
+  // dia: fecha única · semanal: día de la semana (0=domingo)
+  // hora vacía = horario por confirmar
+  const ACTIVIDADES = [
+    { id: "conferencia-bulboa", titulo: "Producciones musicales", tipo: "Conferencia", cat: "actividades", hora: "", dia: "2026-11-20", desc: "Conferencia de Felipe Bulboa sobre producciones musicales." },
+    { id: "mf-producciones-nov", titulo: "Jornada musical MF Producciones", tipo: "Música", cat: "musica", hora: "", dia: "2026-11-27", desc: "Jornada musical organizada por MF Producciones." },
+    { id: "ensamble-maestranza", titulo: "Ensamble Maestranza", tipo: "Concierto", cat: "musica", hora: "", dia: "2026-11-28", desc: "Concierto de Ensamble Maestranza." },
+    { id: "aniversario-grupo-flores", titulo: "4º aniversario de Grupo Flores", tipo: "Aniversario", cat: "eventos", hora: "", dia: "2026-12-04", desc: "Celebración del cuarto aniversario de Grupo Flores." },
+    { id: "aniversario-rehue-10", titulo: "Aniversario Rehue 10", tipo: "Aniversario", cat: "eventos", hora: "", dia: "2026-12-12", desc: "Aniversario Rehue 10, organizado por AUCAS." },
+    { id: "panel-gestion-cultural", titulo: "Panel de Gestión Cultural Comunitaria", tipo: "Panel", cat: "actividades", hora: "09:00", horaFin: "20:00", dia: "2026-12-13", desc: "Jornada de panel sobre gestión cultural comunitaria, con Wladimir Bolton." },
+    { id: "mf-producciones-dic", titulo: "Jornada musical MF Producciones", tipo: "Música", cat: "musica", hora: "", dia: "2026-12-18", desc: "Jornada musical organizada por MF Producciones." },
+    { id: "jimmy-fest", titulo: "Jimmy Fest", tipo: "Tocata", cat: "musica", hora: "", dia: "2026-12-19", desc: "Tocata con cuatro bandas en vivo." }
+  ];
+  const horaTxt = (a) => (a.hora ? `${a.hora}${a.horaFin ? "–" + a.horaFin : ""} h` : "Horario por confirmar");
+
+  const EDUCACION = [
+    { titulo: "Recorridos para comunidades", desc: "Visitas mediadas para colegios, juntas de vecinos, sindicatos y organizaciones sociales.", tipo: "Visitas mediadas", ruta: "#/contacto" },
+    { titulo: "Material para leer y experimentar", desc: "Guías narradas y fichas descargables que profundizan los contenidos de cada exposición.", tipo: "Material educativo", ruta: "#/educacion" },
+    { titulo: "Espacio Lector", desc: "Biblioteca abierta con libros, revistas y archivos sobre trabajo, arte y territorio.", tipo: "Espacio", ruta: "#/educacion" },
+    { titulo: "Mochila de viaje", desc: "Material digital autónomo para recorrer las muestras en familia o con tu curso.", tipo: "Material educativo", ruta: "#/educacion" },
+    { titulo: "Comunidades", desc: "Un espacio de acogida y trabajo conjunto con organizaciones del territorio.", tipo: "Programa", ruta: "#/centro" }
+  ];
+
+  const NOTICIAS = [
+    { id: "n1", titulo: "Abre «Rieles de la memoria», nuestra gran muestra de verano", bajada: "Más de 200 piezas del archivo ferroviario se exhiben por primera vez.", fecha: "2026-11-05" },
+    { id: "n2", titulo: "Convocatoria abierta para talleristas 2027", bajada: "Buscamos propuestas de talleres en oficios, artes y memoria comunitaria.", fecha: "2026-11-01" },
+    { id: "n3", titulo: "El Centro recibe a 3.000 estudiantes en su programa escolar", bajada: "Los recorridos mediados se consolidan como el corazón del área educativa.", fecha: "2026-10-20" }
+  ];
+
+  const TIENDAS = [
+    { titulo: "La Tienda", desc: "Una selección de diseño, libros, gráfica y objetos del centro.", horario: "Lunes a domingo: 10:00 a 19:00 horas." },
+    { titulo: "Cafetería El Andén", desc: "Café, sándwiches y dulces caseros en el antiguo galpón de carga.", horario: "Lunes a sábado: 10:00 a 19:00 horas." },
+    { titulo: "Artesanías del territorio", desc: "Piezas hechas a mano por artesanas y artesanos de la región.", horario: "Martes a domingo: 10:00 a 18:30 horas." }
+  ];
+
+  const CERRADOS = ["01-01", "09-18", "09-19", "12-25"];
+
+  // ---------- Lógica de agenda ----------
+  const estaCerrado = (f) => CERRADOS.includes(`${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`);
+  function actividadesDel(f) {
+    if (estaCerrado(f)) return [];
+    const k = iso(f);
+    return ACTIVIDADES.filter((a) => (a.dia ? a.dia === k : a.semanal === f.getDay()) && !(f.getDay() === 1 && !a.dia))
+      .sort((a, b) => a.hora.localeCompare(b.hora));
+  }
+  function exposDel(f) {
+    if (estaCerrado(f) || f.getDay() === 1) return [];
+    return EXPOS.filter((e) => d(e.desde) <= f && f <= d(e.hasta));
+  }
+  function proximaFecha(a) {
+    if (a.dia) return d(a.dia);
+    const f = new Date(HOY);
+    while (f.getDay() !== a.semanal || estaCerrado(f)) f.setDate(f.getDate() + 1);
+    return f;
+  }
+  const textoFecha = (a) => (a.dia ? fmt(d(a.dia)) : `Todos los ${DIAS[a.semanal]}`);
+
+  // ---------- Plantillas ----------
+  const meta = (items) => `<ul class="meta">${items.filter((x) => x && x[1]).map(([i, t]) => `<li>${ICO[i]}<span>${esc(t)}</span></li>`).join("")}</ul>`;
+  const imagen = (texto, i, estado, verde) =>
+    `<div class="imagen"><div class="fondo ${FONDOS[i % FONDOS.length]}"></div>${estado ? `<span class="estado${verde ? " verde" : ""}">${esc(estado)}</span>` : ""}<span class="marca-agua" aria-hidden="true">${esc(texto)}</span></div>`;
+
+  function tarjetaExpo(e, i) {
+    const vigente = !e.futura && !e.anterior;
+    return `<article class="tarjeta">
+      ${imagen(e.titulo.split(" ")[0], i, e.futura ? "Próximamente" : e.anterior ? "Finalizada" : e.entrada, vigente)}
+      <div class="cuerpo">
+        <span class="tipo">Exposición</span>
+        <h3>${esc(e.titulo)}</h3>
+        <p class="sub">${esc(e.sub)}</p>
+        ${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmtCorto(d(e.desde))} — ${fmtCorto(d(e.hasta))}`]])}
+        <div class="acciones">
+          <a class="btn btn-borde" href="#/exposicion/${e.id}">Ver más</a>
+          ${e.reserva ? `<button class="btn btn-rojo" data-reservar="expo:${e.id}">Reserva</button>` : ""}
+        </div>
+      </div></article>`;
+  }
+  function tarjetaAct(a, i) {
+    return `<article class="tarjeta">
+      ${imagen(a.tipo, i + 1, a.inscripcion ? "Inscripciones abiertas" : "", true)}
+      <div class="cuerpo">
+        <span class="tipo">${esc(a.tipo)}</span>
+        <h3>${esc(a.titulo)}</h3>
+        ${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
+        <div class="acciones">
+          <a class="btn btn-borde" href="#/actividad/${a.id}">Ver más</a>
+          ${a.inscripcion ? `<button class="btn btn-rojo" data-reservar="act:${a.id}">Inscripciones</button>` : ""}
+        </div>
+      </div></article>`;
+  }
+  function tarjetaSimple(o, i, tipo, ruta, extra) {
+    return `<article class="tarjeta">
+      ${imagen(o.titulo.split(" ")[0], i + 2, extra || "", true)}
+      <div class="cuerpo">
+        <span class="tipo">${esc(tipo || o.tipo || "")}</span>
+        <h3>${esc(o.titulo)}</h3>
+        <p>${esc(o.desc || o.bajada || "")}</p>
+        ${o.horario ? meta([["reloj", o.horario]]) : ""}
+        ${o.fecha ? meta([["cal", fmt(d(o.fecha))]]) : ""}
+        <div class="acciones"><a class="btn btn-borde" href="${ruta || o.ruta || "#/"}">Ver más</a></div>
+      </div></article>`;
+  }
+  const seccion = (titulo, contenido, opts = {}) =>
+    `<section class="seccion ${opts.clase || ""}"><div class="contenedor">
+      <div class="seccion-cab"><h2 class="titulo">${esc(titulo)}</h2>${opts.link ? `<a class="ver-todo" href="${opts.link}">${opts.linkTxt || "Ver todos"}</a>` : ""}</div>
+      ${contenido}</div></section>`;
+  const banner = (titulo, texto, fondo = "f-via", migas = "") =>
+    `<section class="banner"><div class="fondo ${fondo} f-sombra"></div><div class="contenedor">
+      <p class="migas"><a href="#/">Inicio</a> / ${migas || esc(titulo)}</p>
+      <h1>${esc(titulo)}</h1>${texto ? `<p>${esc(texto)}</p>` : ""}</div></section>`;
+
+  // ---------- Páginas ----------
+  const vigentes = () => EXPOS.filter((e) => !e.futura && !e.anterior);
+  const proximasActs = () => ACTIVIDADES.slice().sort((a, b) => proximaFecha(a) - proximaFecha(b)).filter((a) => proximaFecha(a) >= HOY);
+
+  const PAGINAS = {
+    inicio() {
+      const dest = EXPOS.find((e) => e.destacada);
+      return `
+      <section class="hero"><div class="contenedor" style="padding:0">
+        <div class="hero-grid">
+          <a class="tile f-sombra" href="#/exposicion/${dest.id}"><div class="fondo f-via"></div>
+            <span class="etiqueta">Nueva exposición</span>
+            <h2>${esc(dest.titulo)}</h2>
+            <p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p>
+          </a>
+          <a class="tile f-sombra" href="#/exposicion/jugar-en-el-anden"><div class="fondo f-rojo"></div>
+            <span class="etiqueta" style="background:#0b0b0b">Infancias</span>
+            <h3>Jugar en el andén</h3><p>Un espacio de arte para jugar e imaginar · Martes a domingo · Gratuito</p>
+          </a>
+          <a class="tile f-sombra" href="#/actividades"><div class="fondo f-estrella"></div>
+            <span class="etiqueta">Extensión</span>
+            <h3>Actividades y eventos</h3><p>Conciertos, conversatorios y aniversarios</p>
+          </a>
+        </div>
+        <div class="tile-fila">
+          <a class="tile f-sombra" href="#/exposicion/afiches-de-lucha"><div class="fondo f-gris"></div><span class="etiqueta">Últimas semanas</span><h3>Afiches de lucha</h3></a>
+          <a class="tile f-sombra" href="#/tiendas"><div class="fondo f-rojo"></div><span class="etiqueta" style="background:#0b0b0b">La Tienda</span><h3>Diseño, arte y libros</h3><p>Lunes a domingo · 10:00 a 19:00 h</p></a>
+        </div>
+      </div></section>
+      ${seccion("Exposiciones", `<div class="grilla g3">${vigentes().slice(0, 3).map(tarjetaExpo).join("")}</div>`, { link: "#/exposiciones", linkTxt: "Ver todas" })}
+      ${seccion("Actividades y talleres", `<div class="grilla g4">${proximasActs().slice(0, 4).map(tarjetaAct).join("")}</div>`, { link: "#/actividades", clase: "oscura" })}
+      ${seccion("Educación", `<div class="grilla g2">${EDUCACION.slice(0, 2).map((e, i) => tarjetaSimple(e, i)).join("")}</div>`, { link: "#/educacion" })}
+      ${seccion("Noticias", `<div class="grilla g3">${NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)).join("")}</div>`, { link: "#/noticias", clase: "gris" })}`;
+    },
+
+    exposiciones() {
+      return `${banner("Exposiciones", "Muestras sobre arte, trabajo, memoria y territorio.")}
+      ${seccion("En exhibición", `<div class="grilla g3">${vigentes().map(tarjetaExpo).join("")}</div>`)}
+      ${seccion("Futuras exposiciones", `<div class="grilla g3">${EXPOS.filter((e) => e.futura).map(tarjetaExpo).join("")}</div>`, { clase: "gris" })}
+      ${seccion("Exposiciones anteriores", `<div class="grilla g3">${EXPOS.filter((e) => e.anterior).map(tarjetaExpo).join("")}</div>`)}
+      <section class="bloques">
+        <a class="bloque" href="#/exposiciones"><h3>Exposiciones anteriores</h3><span>Ver todas →</span></a>
+        <a class="bloque" href="#/exposiciones"><h3>Itinerancias</h3><span>Muestras que viajan por el país →</span></a>
+        <a class="bloque" href="#/exposiciones"><h3>Futuras exposiciones</h3><span>Lo que viene →</span></a>
+        <a class="bloque" href="#/exposiciones"><h3>Publicaciones</h3><span>Catálogos en línea →</span></a>
+      </section>`;
+    },
+
+    actividades() {
+      const cats = [["todas", "Todas"], ["actividades", "Actividades"], ["musica", "Música"], ["eventos", "Eventos"]];
+      return `${banner("Actividades y talleres", "Conciertos, conferencias, aniversarios y encuentros de la comunidad.", "f-estrella")}
+      ${seccion("Programación", `
+        <div class="filtros" role="group" aria-label="Filtrar por categoría">${cats.map(([k, t], i) => `<button type="button" data-filtro="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
+        <div class="grilla g4" id="gridActs">${proximasActs().map(tarjetaAct).join("")}</div>`)}
+      ${seccion("Espacio Comunitario", `<div class="prosa"><p>Un lugar de encuentro y estudio abierto a organizaciones sociales, sindicatos y agrupaciones del barrio. Solicita su uso escribiéndonos desde la página de <a href="#/contacto" style="color:var(--rojo);font-weight:700">contacto</a>.</p></div>`, { clase: "gris" })}`;
+    },
+
+    educacion() {
+      return `${banner("Educación", "Recursos educativos, espacio lector, visitas mediadas y más.", "f-rojo")}
+      <section class="seccion"><div class="contenedor"><div class="prosa">
+        <p>El equipo de <strong>Comunidades</strong> construye puentes con quienes nos visitan mediante programas de mediación para cada exposición.</p>
+        <p>Buscamos fortalecer la educación a través del <strong>arte, la creatividad y el pensamiento crítico</strong> para niñas, niños, jóvenes y personas adultas.</p>
+      </div></div></section>
+      ${seccion("Materiales y programas", `<div class="grilla g3">${EDUCACION.map((e, i) => tarjetaSimple(e, i)).join("")}</div>`, { clase: "gris" })}`;
+    },
+
+    centro() {
+      return `${banner("El Centro", "Quiénes somos, historia, horarios y servicios.", "f-via")}
+      <section class="seccion"><div class="contenedor">
+        <div class="seccion-cab"><h2 class="titulo">Quiénes somos</h2></div>
+        <div class="prosa">
+          <p>El <strong>Centro Cultural Primero de Mayo</strong> impulsa el ejercicio pleno de los derechos culturales, poniendo en valor la memoria del trabajo, los oficios y la vida comunitaria que nació en torno a la línea férrea.</p>
+          <p>Nuestra vía es el encuentro: exposiciones, talleres y actividades abiertas a todas las personas, de forma gratuita.</p>
+        </div>
+        <div class="datos">
+          <div class="dato"><b>+40</b>actividades al mes</div>
+          <div class="dato"><b>100%</b>programación gratuita</div>
+          <div class="dato"><b>6</b>salas y espacios</div>
+        </div>
+      </div></section>
+      <section class="seccion gris" id="visitanos"><div class="contenedor">
+        <div class="seccion-cab"><h2 class="titulo">Visítanos</h2></div>
+        <p class="prosa">Revisa los horarios y planifica tu visita.</p>
+        <table class="horarios">
+          <thead><tr><th>Espacio</th><th>Días</th><th>Horario</th></tr></thead>
+          <tbody>
+            <tr><td>Exposiciones</td><td>Martes a domingo</td><td>10:00 – 19:00 h</td></tr>
+            <tr><td>Tienda y cafetería</td><td>Lunes a domingo</td><td>10:00 – 19:00 h</td></tr>
+            <tr><td>Espacio Lector</td><td>Martes a sábado</td><td>10:30 – 18:00 h</td></tr>
+            <tr><td>Cerrado</td><td colspan="2">01 de enero, 18 y 19 de septiembre y 25 de diciembre</td></tr>
+          </tbody>
+        </table>
+      </div></section>
+      <section class="bloques">
+        <a class="bloque" href="#/transparencia"><h3>Transparencia</h3><span>Información institucional →</span></a>
+        <a class="bloque" href="#/trabaja"><h3>Trabaja con nosotros</h3><span>Convocatorias →</span></a>
+        <a class="bloque" href="#/arriendo"><h3>Arriendo de espacios</h3><span>Salas y explanada →</span></a>
+        <a class="bloque" href="#/faq"><h3>Preguntas frecuentes</h3><span>Resuelve tus dudas →</span></a>
+      </section>`;
+    },
+
+    tiendas() {
+      return `${banner("Tienda y cafetería", "Diseño, libros, artesanía y café en el corazón del centro.", "f-rojo")}
+      ${seccion("Nuestros espacios", `<div class="grilla g3">${TIENDAS.map((t, i) => tarjetaSimple(t, i, "Tienda", "#/contacto", "Abierto")).join("")}</div>`)}`;
+    },
+
+    noticias() {
+      return `${banner("Noticias", "Lo último del Centro Cultural Primero de Mayo.", "f-gris")}
+      ${seccion("Noticias", `<div class="grilla g3">${NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)).join("")}</div>`)}`;
+    },
+
+    contacto() {
+      return `${banner("Contacto", "Escríbenos y te responderemos a la brevedad.", "f-estrella")}
+      <section class="seccion"><div class="contenedor">
+        <form id="formContacto" novalidate style="max-width:760px">
+          <div class="form-grid">
+            <div class="campo"><label for="cNombre">Nombre *</label><input id="cNombre" required autocomplete="name"></div>
+            <div class="campo"><label for="cEmail">Email *</label><input id="cEmail" type="email" required autocomplete="email"></div>
+            <div class="campo ancho"><label for="cMotivo">Motivo</label>
+              <select id="cMotivo"><option>Consulta general</option><option>Visitas mediadas</option><option>Arriendo de espacios</option><option>Prensa</option><option>Propuesta de taller</option></select></div>
+            <div class="campo ancho"><label for="cMsg">Mensaje *</label><textarea id="cMsg" rows="6" required></textarea></div>
+          </div>
+          <p class="aviso oculto" id="contactoMsg" role="status"></p>
+          <button class="btn btn-rojo" type="submit" style="margin-top:16px">Enviar mensaje</button>
+        </form>
+      </div></section>`;
+    },
+
+    faq() {
+      const p = [
+        ["¿Las exposiciones tienen costo?", "No. Todas nuestras exposiciones y la mayoría de las actividades son gratuitas."],
+        ["¿Necesito reservar?", "Algunas exposiciones y actividades tienen cupos limitados; en ese caso verás el botón «Reserva» o «Inscripciones». Tus tickets quedan guardados en «Mis tickets»."],
+        ["¿Qué días abren?", "Las exposiciones abren de martes a domingo de 10:00 a 19:00 h. La tienda y cafetería abren todos los días."],
+        ["¿Puedo venir con mi curso u organización?", "Sí. Agenda un recorrido mediado desde la página de contacto, eligiendo el motivo «Visitas mediadas»."],
+        ["¿El centro es accesible?", "Contamos con rampas, ascensor y baños accesibles en todos los niveles."]
+      ];
+      return `${banner("Preguntas frecuentes", "", "f-gris")}
+      <section class="seccion"><div class="contenedor faq">${p.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join("")}</div></section>`;
+    },
+
+    arriendo: () => paginaTexto("Arriendo de espacios", "Salas, explanada y auditorio disponibles para actividades culturales, sociales y comunitarias.", ["Contamos con espacios para charlas, lanzamientos, ensayos y ferias. Escríbenos con la fecha, el tipo de actividad y el número estimado de asistentes, y te enviaremos disponibilidad y condiciones."], true),
+    terminos: () => paginaTexto("Términos y condiciones", "", ["Las reservas son personales e intransferibles. Los tickets gratuitos pueden anularse desde «Mis tickets».", "El centro puede modificar horarios o actividades por razones de fuerza mayor, informando oportunamente en este sitio.", "Los datos entregados en formularios se usan solo para gestionar tu reserva o enviarte novedades si te suscribes."]),
+    transparencia: () => paginaTexto("Transparencia", "Información institucional del centro.", ["Aquí se publicarán la memoria anual, estados financieros, directorio y convenios vigentes del centro."]),
+    trabaja: () => paginaTexto("Trabaja con nosotros", "Convocatorias abiertas.", ["Publicamos aquí las convocatorias para cargos, talleristas y voluntariado. Si quieres proponer un taller, escríbenos desde contacto eligiendo «Propuesta de taller»."], true),
+
+    mapa() {
+      const links = [["Inicio", "#/"], ["Exposiciones", "#/exposiciones"], ["Actividades y talleres", "#/actividades"], ["Educación", "#/educacion"], ["El Centro", "#/centro"], ["Tienda y cafetería", "#/tiendas"], ["Noticias", "#/noticias"], ["Contacto", "#/contacto"], ["Preguntas frecuentes", "#/faq"], ["Arriendo de espacios", "#/arriendo"], ["Transparencia", "#/transparencia"], ["Trabaja con nosotros", "#/trabaja"], ["Términos y condiciones", "#/terminos"]];
+      return `${banner("Mapa del sitio", "", "f-gris")}
+      <section class="seccion"><div class="contenedor"><ul class="prosa" style="list-style:none;display:grid;gap:10px">
+        ${links.map(([t, h]) => `<li><a href="${h}" class="ver-todo">${t}</a></li>`).join("")}
+        ${EXPOS.map((e) => `<li style="padding-left:20px"><a href="#/exposicion/${e.id}">— ${esc(e.titulo)}</a></li>`).join("")}
+      </ul></div></section>`;
+    }
+  };
+
+  function paginaTexto(titulo, sub, parrafos, conContacto) {
+    return `${banner(titulo, sub, "f-gris")}
+      <section class="seccion"><div class="contenedor"><div class="prosa">${parrafos.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+      ${conContacto ? `<a href="#/contacto" class="btn btn-rojo" style="margin-top:24px">Escríbenos</a>` : ""}</div></section>`;
+  }
+
+  function detalleExpo(id) {
+    const e = EXPOS.find((x) => x.id === id);
+    if (!e) return null;
+    return `${banner(e.titulo, e.sub, "f-via", `<a href="#/exposiciones">Exposiciones</a> / ${esc(e.titulo)}`)}
+      <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
+        <div class="prosa"><p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p></div>
+        <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["ticket", e.entrada]])}
+          ${e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>
+      </div></section>`;
+  }
+  function detalleAct(id) {
+    const a = ACTIVIDADES.find((x) => x.id === id);
+    if (!a) return null;
+    return `${banner(a.titulo, a.tipo, "f-estrella", `<a href="#/actividades">Actividades y talleres</a> / ${esc(a.titulo)}`)}
+      <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
+        <div class="prosa"><p>${esc(a.desc)}</p></div>
+        <div>${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
+          ${a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>
+      </div></section>`;
+  }
+  function detalleNoticia(id) {
+    const n = NOTICIAS.find((x) => x.id === id);
+    if (!n) return null;
+    return `${banner(n.titulo, fmt(d(n.fecha)), "f-gris", `<a href="#/noticias">Noticias</a>`)}
+      <section class="seccion"><div class="contenedor"><div class="prosa"><p><strong>${esc(n.bajada)}</strong></p><p>Texto completo de la noticia por completar.</p></div></div></section>`;
+  }
+
+  // ---------- Router ----------
+  const app = $("#app");
+  function render() {
+    const partes = (location.hash.replace(/^#\/?/, "") || "").split("/");
+    const [ruta, id] = partes;
+    let html = null;
+    if (!ruta) html = PAGINAS.inicio();
+    else if (ruta === "exposicion") html = detalleExpo(id);
+    else if (ruta === "actividad") html = detalleAct(id);
+    else if (ruta === "noticia") html = detalleNoticia(id);
+    else if (PAGINAS[ruta]) html = PAGINAS[ruta]();
+    if (!html) html = paginaTexto("Página no encontrada", "", ["La página que buscas no existe o cambió de vía."], false);
+    app.innerHTML = html;
+    $$(".nav-principal a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === ruta || (a.dataset.ruta === "exposiciones" && ruta === "exposicion") || (a.dataset.ruta === "actividades" && ruta === "actividad")));
+    cerrarMenu();
+    window.scrollTo(0, 0);
+    const det = $("#detalle");
+    if (det && window.innerWidth < 900) det.style.gridTemplateColumns = "1fr";
+  }
+  window.addEventListener("hashchange", render);
+
+  // Filtros de actividades (delegado)
+  app.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-filtro]");
+    if (!b) return;
+    const k = b.dataset.filtro;
+    $$("[data-filtro]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    const lista = proximasActs().filter((a) => k === "todas" || a.cat === k);
+    $("#gridActs").innerHTML = lista.map(tarjetaAct).join("") || `<p class="vacio">No hay actividades en esta categoría.</p>`;
+  });
+
+  // ---------- Paneles / modales ----------
+  const velo = $("#velo");
+  let abierto = null;
+  function abrir(el) {
+    cerrar();
+    abierto = el;
+    el.classList.add("abierto");
+    el.setAttribute("aria-hidden", "false");
+    if (el.classList.contains("panel") || el.classList.contains("modal")) velo.classList.add("abierto");
+    document.body.style.overflow = "hidden";
+    const f = el.querySelector("input, select, button");
+    setTimeout(() => f && f.focus(), 50);
+  }
+  function cerrar() {
+    if (!abierto) return;
+    abierto.classList.remove("abierto");
+    abierto.setAttribute("aria-hidden", "true");
+    velo.classList.remove("abierto");
+    document.body.style.overflow = "";
+    abierto = null;
+  }
+  velo.addEventListener("click", () => { cerrar(); cerrarMenu(); });
+  $$("[data-cerrar]").forEach((b) => b.addEventListener("click", cerrar));
+  $("#modalReserva").addEventListener("click", (e) => { if (e.target.id === "modalReserva") cerrar(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrar(); cerrarMenu(); } });
+
+  // Menú móvil
+  const nav = $("#navPrincipal"), btnMenu = $("#btnMenu");
+  function cerrarMenu() { nav.classList.remove("abierto"); btnMenu.setAttribute("aria-expanded", "false"); if (!abierto) velo.classList.remove("abierto"); }
+  btnMenu.addEventListener("click", () => {
+    const a = !nav.classList.contains("abierto");
+    nav.classList.toggle("abierto", a);
+    btnMenu.setAttribute("aria-expanded", a);
+    velo.classList.toggle("abierto", a);
+  });
+
+  // Toast
+  let tt;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("ver"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("ver"), 3200); }
+
+  // Idioma (marcador)
+  $("#btnIdioma").addEventListener("click", () => toast("English version coming soon · Versión en inglés próximamente."));
+
+  // ---------- Agenda ----------
+  let calRef = new Date(HOY.getFullYear(), HOY.getMonth(), 1);
+  let calSel = new Date(HOY);
+  function renderCal() {
+    $("#calMes").textContent = `${MESES[calRef.getMonth()]} ${calRef.getFullYear()}`;
+    const ini = (calRef.getDay() + 6) % 7; // semana parte el lunes
+    const dias = new Date(calRef.getFullYear(), calRef.getMonth() + 1, 0).getDate();
+    let h = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((x) => `<span class="dia-sem">${x}</span>`).join("");
+    h += "<span></span>".repeat(ini);
+    for (let i = 1; i <= dias; i++) {
+      const f = new Date(calRef.getFullYear(), calRef.getMonth(), i);
+      const cls = [
+        iso(f) === iso(HOY) && "hoy",
+        iso(f) === iso(calSel) && "sel",
+        actividadesDel(f).length && "con-evento",
+        estaCerrado(f) && "cerrado"
+      ].filter(Boolean).join(" ");
+      h += `<button type="button" class="${cls}" data-dia="${iso(f)}" aria-label="${fmt(f)}">${i}</button>`;
+    }
+    $("#cal").innerHTML = h;
+    renderListaDia();
+  }
+  function renderListaDia() {
+    const f = calSel;
+    const acts = actividadesDel(f), expos = exposDel(f);
+    let h = `<h3>${DIAS[f.getDay()]} ${fmt(f)}</h3>`;
+    if (estaCerrado(f)) h += `<p class="vacio">El centro permanece cerrado este día.</p>`;
+    else if (!acts.length && !expos.length) h += `<p class="vacio">${f.getDay() === 1 ? "Los lunes las salas de exposición están cerradas. La tienda y cafetería abren de 10:00 a 19:00 h." : "No hay actividades programadas este día."}</p>`;
+    h += acts.map((a) => `<div class="item-agenda"><span class="hora"${a.hora ? "" : ' style="font-size:.8rem;line-height:1.1"'}>${a.hora || "Hora por confirmar"}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.tipo)}${a.lugar ? " · " + esc(a.lugar) : ""}</small><br>
+      <a href="#/actividad/${a.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${a.inscripcion ? ` · <button type="button" data-reservar="act:${a.id}" data-fecha="${iso(f)}">Inscribirme</button>` : ""}</div></div>`).join("");
+    if (expos.length) h += `<h3 style="margin-top:20px">Exposiciones abiertas</h3>` + expos.map((e) => `<div class="item-agenda"><span class="hora" style="font-size:1rem">10–19</span><div><b>${esc(e.titulo)}</b><small>${esc(e.sala)}</small><br>
+      <a href="#/exposicion/${e.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${e.reserva ? ` · <button type="button" data-reservar="expo:${e.id}" data-fecha="${iso(f)}">Reservar</button>` : ""}</div></div>`).join("");
+    $("#calLista").innerHTML = h;
+  }
+  $("#cal").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) { calSel = d(b.dataset.dia); renderCal(); } });
+  $("#calPrev").addEventListener("click", () => { calRef.setMonth(calRef.getMonth() - 1); renderCal(); });
+  $("#calNext").addEventListener("click", () => { calRef.setMonth(calRef.getMonth() + 1); renderCal(); });
+  $("#btnAgenda").addEventListener("click", () => { renderCal(); abrir($("#panelAgenda")); });
+
+  // ---------- Tickets ----------
+  let tickets = store.get("ccpm_tickets", []);
+  function guardarTickets() { store.set("ccpm_tickets", tickets); $("#contTickets").textContent = tickets.length; }
+  function renderTickets() {
+    const el = $("#listaTickets");
+    if (!tickets.length) { el.innerHTML = `<div class="vacio"><div class="via-mini"></div><p>Aún no tienes tickets.</p><p style="font-size:.85rem;margin-top:6px">Reserva en exposiciones o actividades con cupos.</p></div>`; return; }
+    el.innerHTML = tickets.slice().reverse().map((t) => `<div class="ticket">
+      <b>${esc(t.titulo)}</b>
+      <small>${esc(t.fechaTxt)} · ${esc(t.hora)} · ${t.cant} entrada${t.cant > 1 ? "s" : ""}</small>
+      <small>${esc(t.lugar)} · A nombre de ${esc(t.nombre)}</small>
+      <div class="codigo">CÓDIGO ${esc(t.codigo)}</div>
+      <div class="t-acc"><button type="button" data-descargar="${t.codigo}">Descargar</button><button type="button" data-anular="${t.codigo}">Anular</button></div>
+    </div>`).join("");
+  }
+  $("#btnTickets").addEventListener("click", () => { renderTickets(); abrir($("#panelTickets")); });
+  $("#listaTickets").addEventListener("click", (e) => {
+    const an = e.target.closest("[data-anular]"), de = e.target.closest("[data-descargar]");
+    if (an) { tickets = tickets.filter((t) => t.codigo !== an.dataset.anular); guardarTickets(); renderTickets(); toast("Ticket anulado."); }
+    if (de) {
+      const t = tickets.find((x) => x.codigo === de.dataset.descargar);
+      const txt = `CENTRO CULTURAL PRIMERO DE MAYO\n★ TICKET ★\n\n${t.titulo}\n${t.fechaTxt} · ${t.hora}\n${t.lugar}\nEntradas: ${t.cant}\nNombre: ${t.nombre}\nCódigo: ${t.codigo}\n`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
+      a.download = `ticket-${t.codigo}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  });
+
+  // ---------- Reserva ----------
+  let enReserva = null;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-reservar]");
+    if (!b) return;
+    const [tipo, id] = b.dataset.reservar.split(":");
+    const item = tipo === "expo" ? EXPOS.find((x) => x.id === id) : ACTIVIDADES.find((x) => x.id === id);
+    enReserva = { tipo, item };
+    $("#tituloReserva").textContent = tipo === "expo" ? "Reserva" : "Inscripción";
+    $("#subReserva").textContent = item.titulo;
+    // Fechas disponibles
+    const fechas = [];
+    if (tipo === "act" && item.dia) fechas.push(d(item.dia));
+    else {
+      const f = new Date(Math.max(HOY, tipo === "expo" ? d(item.desde) : HOY));
+      const fin = tipo === "expo" ? d(item.hasta) : new Date(HOY.getFullYear(), HOY.getMonth() + 2, 0);
+      while (fechas.length < 14 && f <= fin) {
+        const ok = tipo === "expo" ? exposDel(f).includes(item) : actividadesDel(f).includes(item);
+        if (ok) fechas.push(new Date(f));
+        f.setDate(f.getDate() + 1);
+      }
+    }
+    $("#rFecha").innerHTML = fechas.map((f) => `<option value="${iso(f)}"${b.dataset.fecha === iso(f) ? " selected" : ""}>${DIAS[f.getDay()]} ${fmt(f)}</option>`).join("");
+    const horas = tipo === "expo" ? ["10:00", "11:30", "13:00", "14:30", "16:00", "17:30"] : [item.hora || "Por confirmar"];
+    $("#rHora").innerHTML = horas.map((h) => `<option>${h}</option>`).join("");
+    $("#reservaMsg").classList.add("oculto");
+    abrir($("#modalReserva"));
+  });
+
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  $("#formReserva").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nombre = $("#rNombre").value.trim(), email = $("#rEmail").value.trim(), msg = $("#reservaMsg");
+    if (!nombre || !emailOk(email) || !$("#rFecha").value) {
+      msg.textContent = !$("#rFecha").value ? "No hay fechas disponibles para esta reserva." : "Completa tu nombre y un email válido.";
+      msg.classList.remove("oculto"); return;
+    }
+    const f = d($("#rFecha").value), it = enReserva.item;
+    const codigo = "PM-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    tickets.push({ codigo, titulo: it.titulo, fecha: iso(f), fechaTxt: `${DIAS[f.getDay()]} ${fmt(f)}`, hora: $("#rHora").value, lugar: it.sala || it.lugar, cant: Number($("#rCant").value), nombre, email });
+    guardarTickets();
+    cerrar();
+    e.target.reset();
+    toast(`¡Listo! Tu ticket ${codigo} quedó guardado en «Mis tickets».`);
+  });
+
+  // ---------- Newsletter / contacto ----------
+  $("#formNews").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = $("#nNombre").value.trim(), m = $("#nEmail").value.trim(), out = $("#newsMsg");
+    out.classList.remove("oculto");
+    if (!n || !emailOk(m)) { out.textContent = "Ingresa tu nombre y un email válido."; return; }
+    const subs = store.get("ccpm_news", []); subs.push({ n, m, f: iso(HOY) }); store.set("ccpm_news", subs);
+    out.textContent = `¡Gracias, ${n}! Te suscribiste con ${m}.`;
+    e.target.reset();
+  });
+  app.addEventListener("submit", (e) => {
+    if (e.target.id !== "formContacto") return;
+    e.preventDefault();
+    const out = $("#contactoMsg");
+    out.classList.remove("oculto");
+    if (!$("#cNombre").value.trim() || !emailOk($("#cEmail").value.trim()) || !$("#cMsg").value.trim()) { out.textContent = "Completa todos los campos obligatorios con un email válido."; return; }
+    out.textContent = "Mensaje recibido. Te responderemos pronto.";
+    e.target.reset();
+  });
+
+  // ---------- Buscador ----------
+  const INDICE = [
+    ...EXPOS.map((e) => ({ t: e.titulo, s: e.sub + " " + e.desc, h: `#/exposicion/${e.id}`, c: "Exposición" })),
+    ...ACTIVIDADES.map((a) => ({ t: a.titulo, s: a.tipo + " " + a.desc + " " + (a.lugar || ""), h: `#/actividad/${a.id}`, c: a.tipo })),
+    ...NOTICIAS.map((n) => ({ t: n.titulo, s: n.bajada, h: `#/noticia/${n.id}`, c: "Noticia" })),
+    ...EDUCACION.map((x) => ({ t: x.titulo, s: x.desc, h: x.ruta, c: "Educación" })),
+    ...TIENDAS.map((x) => ({ t: x.titulo, s: x.desc, h: "#/tiendas", c: "Tienda" })),
+    { t: "Contacto", s: "escríbenos mensaje correo", h: "#/contacto", c: "Página" },
+    { t: "Preguntas frecuentes", s: "faq horarios accesibilidad reservas", h: "#/faq", c: "Página" },
+    { t: "Horarios y visita", s: "visítanos horario abierto cerrado", h: "#/centro", c: "Página" },
+    { t: "Arriendo de espacios", s: "salas arriendo explanada", h: "#/arriendo", c: "Página" }
+  ];
+  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  $("#btnBuscar").addEventListener("click", () => { cerrarMenu(); abrir($("#buscador")); $("#qBuscar").value = ""; $("#resultados").innerHTML = ""; });
+  $("#qBuscar").addEventListener("input", (e) => {
+    const q = norm(e.target.value.trim());
+    if (q.length < 2) { $("#resultados").innerHTML = ""; return; }
+    const r = INDICE.filter((x) => norm(x.t + " " + x.s).includes(q));
+    $("#resultados").innerHTML = r.length ? r.map((x) => `<a href="${x.h}"><b>${esc(x.t)}</b><small>${esc(x.c)}</small></a>`).join("") : `<p style="opacity:.7">Sin resultados para «${esc(e.target.value)}».</p>`;
+  });
+  $("#resultados").addEventListener("click", (e) => { if (e.target.closest("a")) cerrar(); });
+
+  // ---------- Inicio ----------
+  $("#anio").textContent = HOY.getFullYear();
+  guardarTickets();
+  render();
+})();
