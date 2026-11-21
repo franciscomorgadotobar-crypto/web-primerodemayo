@@ -38,7 +38,8 @@ function db(): PDO {
         );
     } catch (Throwable $e) {
         error_log('agenda db: ' . $e->getMessage());
-        responder(['ok' => false, 'error' => 'No pudimos conectar con la base de datos.'], 503);
+        $cod = ($e instanceof PDOException && isset($e->errorInfo[1])) ? (int)$e->errorInfo[1] : (int)$e->getCode();
+        responder(['ok' => false, 'error' => 'No pudimos conectar con la base de datos.', 'diag' => $cod], 503);
     }
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_solicitudes (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
