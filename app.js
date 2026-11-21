@@ -14,6 +14,8 @@
   const fmt = (f) => `${f.getDate()} de ${MESES[f.getMonth()]}, ${f.getFullYear()}`;
   const fmtCorto = (f) => `${String(f.getDate()).padStart(2, "0")} ${MESES[f.getMonth()].slice(0, 3)} ${f.getFullYear()}`;
   const HOY = new Date(); HOY.setHours(0, 0, 0, 0);
+  // Reactivar en el futuro sin eliminar la funcionalidad de reservas y tickets.
+  const TICKETS_HABILITADOS = false;
   const store = {
     get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -23,7 +25,7 @@
     reloj: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     lugar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     cal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-    ticket: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/></svg>'
+    entrada: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>'
   };
   const FONDOS = ["f-via", "f-rojo", "f-estrella", "f-gris"];
 
@@ -67,7 +69,6 @@
 
   const TIENDAS = [
     { titulo: "La Tienda", desc: "Una selección de diseño, libros, gráfica y objetos del centro.", horario: "Lunes a domingo: 10:00 a 19:00 horas." },
-    { titulo: "Cafetería El Andén", desc: "Café, sándwiches y dulces caseros en el antiguo galpón de carga.", horario: "Lunes a sábado: 10:00 a 19:00 horas." },
     { titulo: "Artesanías del territorio", desc: "Piezas hechas a mano por artesanas y artesanos de la región.", horario: "Martes a domingo: 10:00 a 18:30 horas." }
   ];
 
@@ -109,7 +110,7 @@
         ${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmtCorto(d(e.desde))} — ${fmtCorto(d(e.hasta))}`]])}
         <div class="acciones">
           <a class="btn btn-borde" href="#/exposicion/${e.id}">Ver más</a>
-          ${e.reserva ? `<button class="btn btn-rojo" data-reservar="expo:${e.id}">Reserva</button>` : ""}
+          ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" data-reservar="expo:${e.id}">Reserva</button>` : ""}
         </div>
       </div></article>`;
   }
@@ -122,7 +123,7 @@
         ${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
         <div class="acciones">
           <a class="btn btn-borde" href="#/actividad/${a.id}">Ver más</a>
-          ${a.inscripcion ? `<button class="btn btn-rojo" data-reservar="act:${a.id}">Inscripciones</button>` : ""}
+          ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" data-reservar="act:${a.id}">Inscripciones</button>` : ""}
         </div>
       </div></article>`;
   }
@@ -234,7 +235,7 @@
           <thead><tr><th>Espacio</th><th>Días</th><th>Horario</th></tr></thead>
           <tbody>
             <tr><td>Exposiciones</td><td>Martes a domingo</td><td>10:00 – 19:00 h</td></tr>
-            <tr><td>Tienda y cafetería</td><td>Lunes a domingo</td><td>10:00 – 19:00 h</td></tr>
+            <tr><td>Tienda</td><td>Lunes a domingo</td><td>10:00 – 19:00 h</td></tr>
             <tr><td>Espacio Lector</td><td>Martes a sábado</td><td>10:30 – 18:00 h</td></tr>
             <tr><td>Cerrado</td><td colspan="2">01 de enero, 18 y 19 de septiembre y 25 de diciembre</td></tr>
           </tbody>
@@ -249,7 +250,7 @@
     },
 
     tiendas() {
-      return `${banner("Tienda y cafetería", "Diseño, libros, artesanía y café en el corazón del centro.", "f-rojo")}
+      return `${banner("Tienda", "Diseño, libros y artesanía en el corazón del centro.", "f-rojo")}
       ${seccion("Nuestros espacios", `<div class="grilla g3">${TIENDAS.map((t, i) => tarjetaSimple(t, i, "Tienda", "#/contacto", "Abierto")).join("")}</div>`)}`;
     },
 
@@ -278,8 +279,8 @@
     faq() {
       const p = [
         ["¿Las exposiciones tienen costo?", "No. Todas nuestras exposiciones y la mayoría de las actividades son gratuitas."],
-        ["¿Necesito reservar?", "Algunas exposiciones y actividades tienen cupos limitados; en ese caso verás el botón «Reserva» o «Inscripciones». Tus tickets quedan guardados en «Mis tickets»."],
-        ["¿Qué días abren?", "Las exposiciones abren de martes a domingo de 10:00 a 19:00 h. La tienda y cafetería abren todos los días."],
+        ["¿Cómo participo en actividades con cupos limitados?", "Revisa la información de cada actividad o escríbenos desde Contacto para consultar sobre cupos y participación."],
+        ["¿Qué días abren?", "Las exposiciones abren de martes a domingo de 10:00 a 19:00 h. La tienda abren todos los días."],
         ["¿Puedo venir con mi curso u organización?", "Sí. Agenda un recorrido mediado desde la página de contacto, eligiendo el motivo «Visitas mediadas»."],
         ["¿El centro es accesible?", "Contamos con rampas, ascensor y baños accesibles en todos los niveles."]
       ];
@@ -288,12 +289,12 @@
     },
 
     arriendo: () => paginaTexto("Arriendo de espacios", "Salas, explanada y auditorio disponibles para actividades culturales, sociales y comunitarias.", ["Contamos con espacios para charlas, lanzamientos, ensayos y ferias. Escríbenos con la fecha, el tipo de actividad y el número estimado de asistentes, y te enviaremos disponibilidad y condiciones."], true),
-    terminos: () => paginaTexto("Términos y condiciones", "", ["Las reservas son personales e intransferibles. Los tickets gratuitos pueden anularse desde «Mis tickets».", "El centro puede modificar horarios o actividades por razones de fuerza mayor, informando oportunamente en este sitio.", "Los datos entregados en formularios se usan solo para gestionar tu reserva o enviarte novedades si te suscribes."]),
+    terminos: () => paginaTexto("Términos y condiciones", "", ["La participación en las actividades puede estar sujeta a aforo y a condiciones informadas por la organización.", "El centro puede modificar horarios o actividades por razones de fuerza mayor, informando oportunamente en este sitio.", "Los datos entregados en los formularios se utilizan para responder consultas o enviar novedades si te suscribes."]),
     transparencia: () => paginaTexto("Transparencia", "Información institucional del centro.", ["Aquí se publicarán la memoria anual, estados financieros, directorio y convenios vigentes del centro."]),
     trabaja: () => paginaTexto("Trabaja con nosotros", "Convocatorias abiertas.", ["Publicamos aquí las convocatorias para cargos, talleristas y voluntariado. Si quieres proponer un taller, escríbenos desde contacto eligiendo «Propuesta de taller»."], true),
 
     mapa() {
-      const links = [["Inicio", "#/"], ["Exposiciones", "#/exposiciones"], ["Actividades y talleres", "#/actividades"], ["Educación", "#/educacion"], ["El Centro", "#/centro"], ["Tienda y cafetería", "#/tiendas"], ["Noticias", "#/noticias"], ["Contacto", "#/contacto"], ["Preguntas frecuentes", "#/faq"], ["Arriendo de espacios", "#/arriendo"], ["Transparencia", "#/transparencia"], ["Trabaja con nosotros", "#/trabaja"], ["Términos y condiciones", "#/terminos"]];
+      const links = [["Inicio", "#/"], ["Exposiciones", "#/exposiciones"], ["Actividades y talleres", "#/actividades"], ["Educación", "#/educacion"], ["El Centro", "#/centro"], ["Tienda", "#/tiendas"], ["Noticias", "#/noticias"], ["Contacto", "#/contacto"], ["Preguntas frecuentes", "#/faq"], ["Arriendo de espacios", "#/arriendo"], ["Transparencia", "#/transparencia"], ["Trabaja con nosotros", "#/trabaja"], ["Términos y condiciones", "#/terminos"]];
       return `${banner("Mapa del sitio", "", "f-gris")}
       <section class="seccion"><div class="contenedor"><ul class="prosa" style="list-style:none;display:grid;gap:10px">
         ${links.map(([t, h]) => `<li><a href="${h}" class="ver-todo">${t}</a></li>`).join("")}
@@ -314,8 +315,8 @@
     return `${banner(e.titulo, e.sub, "f-via", `<a href="#/exposiciones">Exposiciones</a> / ${esc(e.titulo)}`)}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
         <div class="prosa"><p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p></div>
-        <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["ticket", e.entrada]])}
-          ${e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>
+        <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["entrada", e.entrada]])}
+          ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>
       </div></section>`;
   }
   function detalleAct(id) {
@@ -325,7 +326,7 @@
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
         <div class="prosa"><p>${esc(a.desc)}</p></div>
         <div>${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
-          ${a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>
+          ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>
       </div></section>`;
   }
   function detalleNoticia(id) {
@@ -436,11 +437,11 @@
     const acts = actividadesDel(f), expos = exposDel(f);
     let h = `<h3>${DIAS[f.getDay()]} ${fmt(f)}</h3>`;
     if (estaCerrado(f)) h += `<p class="vacio">El centro permanece cerrado este día.</p>`;
-    else if (!acts.length && !expos.length) h += `<p class="vacio">${f.getDay() === 1 ? "Los lunes las salas de exposición están cerradas. La tienda y cafetería abren de 10:00 a 19:00 h." : "No hay actividades programadas este día."}</p>`;
+    else if (!acts.length && !expos.length) h += `<p class="vacio">${f.getDay() === 1 ? "Los lunes las salas de exposición están cerradas. La tienda abren de 10:00 a 19:00 h." : "No hay actividades programadas este día."}</p>`;
     h += acts.map((a) => `<div class="item-agenda"><span class="hora"${a.hora ? "" : ' style="font-size:.8rem;line-height:1.1"'}>${a.hora || "Hora por confirmar"}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.tipo)}${a.lugar ? " · " + esc(a.lugar) : ""}</small><br>
-      <a href="#/actividad/${a.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${a.inscripcion ? ` · <button type="button" data-reservar="act:${a.id}" data-fecha="${iso(f)}">Inscribirme</button>` : ""}</div></div>`).join("");
+      <a href="#/actividad/${a.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && a.inscripcion ? ` · <button type="button" data-reservar="act:${a.id}" data-fecha="${iso(f)}">Inscribirme</button>` : ""}</div></div>`).join("");
     if (expos.length) h += `<h3 style="margin-top:20px">Exposiciones abiertas</h3>` + expos.map((e) => `<div class="item-agenda"><span class="hora" style="font-size:1rem">10–19</span><div><b>${esc(e.titulo)}</b><small>${esc(e.sala)}</small><br>
-      <a href="#/exposicion/${e.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${e.reserva ? ` · <button type="button" data-reservar="expo:${e.id}" data-fecha="${iso(f)}">Reservar</button>` : ""}</div></div>`).join("");
+      <a href="#/exposicion/${e.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && e.reserva ? ` · <button type="button" data-reservar="expo:${e.id}" data-fecha="${iso(f)}">Reservar</button>` : ""}</div></div>`).join("");
     $("#calLista").innerHTML = h;
   }
   $("#cal").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) { calSel = d(b.dataset.dia); renderCal(); } });
@@ -481,7 +482,7 @@
   let enReserva = null;
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-reservar]");
-    if (!b) return;
+    if (!b || !TICKETS_HABILITADOS) return;
     const [tipo, id] = b.dataset.reservar.split(":");
     const item = tipo === "expo" ? EXPOS.find((x) => x.id === id) : ACTIVIDADES.find((x) => x.id === id);
     enReserva = { tipo, item };
@@ -509,6 +510,7 @@
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   $("#formReserva").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!TICKETS_HABILITADOS) return;
     const nombre = $("#rNombre").value.trim(), email = $("#rEmail").value.trim(), msg = $("#reservaMsg");
     if (!nombre || !emailOk(email) || !$("#rFecha").value) {
       msg.textContent = !$("#rFecha").value ? "No hay fechas disponibles para esta reserva." : "Completa tu nombre y un email válido.";
@@ -551,7 +553,7 @@
     ...EDUCACION.map((x) => ({ t: x.titulo, s: x.desc, h: x.ruta, c: "Educación" })),
     ...TIENDAS.map((x) => ({ t: x.titulo, s: x.desc, h: "#/tiendas", c: "Tienda" })),
     { t: "Contacto", s: "escríbenos mensaje correo", h: "#/contacto", c: "Página" },
-    { t: "Preguntas frecuentes", s: "faq horarios accesibilidad reservas", h: "#/faq", c: "Página" },
+    { t: "Preguntas frecuentes", s: "faq horarios accesibilidad actividades", h: "#/faq", c: "Página" },
     { t: "Horarios y visita", s: "visítanos horario abierto cerrado", h: "#/centro", c: "Página" },
     { t: "Arriendo de espacios", s: "salas arriendo explanada", h: "#/arriendo", c: "Página" }
   ];
@@ -567,6 +569,8 @@
 
   // ---------- Inicio ----------
   $("#anio").textContent = HOY.getFullYear();
+  // Ocultar por defecto las interfaces de tickets y reservas hasta su habilitación.
+  ["btnTickets", "panelTickets", "modalReserva"].forEach((id) => { document.getElementById(id).hidden = !TICKETS_HABILITADOS; });
   guardarTickets();
   render();
 })();
