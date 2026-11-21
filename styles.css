@@ -37,6 +37,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .util-acciones button:hover,.util-acciones a:hover{background:var(--negro-3)}
 .util-acciones .btn-agenda{background:var(--rojo)}
 .util-acciones .btn-agenda:hover{background:var(--rojo-osc)}
+.util-acciones .btn-socio{color:var(--blanco);border:1px solid rgba(255,255,255,.65);background:transparent}
+.util-acciones .btn-socio:hover{background:var(--blanco);color:var(--negro)}
 .contador{background:var(--blanco);color:var(--negro);border-radius:10px;padding:0 6px;font-size:.7rem}
 
 /* ---------- Cabecera ---------- */
