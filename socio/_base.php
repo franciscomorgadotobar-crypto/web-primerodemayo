@@ -11,6 +11,28 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('X-Robots-Tag: noindex, nofollow');
 
+/* Errores graves: se registran en privado/errores-socio.log (fuera de la web) y se muestran
+   con detalle solo a administradores con sesión iniciada; al resto, un mensaje genérico. */
+function mostrar_error_fatal(string $msg): void {
+    @file_put_contents(dirname(__DIR__, 2) . '/privado/errores-socio.log', date('c') . ' ' . ($_SERVER['REQUEST_METHOD'] ?? '') . ' ' . ($_SERVER['REQUEST_URI'] ?? '') . "\n  {$msg}\n", FILE_APPEND);
+    if (!headers_sent()) { http_response_code(500); header('Content-Type: text/html; charset=utf-8'); }
+    $esAdmin = false;
+    try { $esAdmin = (($GLOBALS['__usuario_rol'] ?? '') === 'admin'); } catch (Throwable $e) {}
+    echo '<div style="font-family:system-ui;max-width:720px;margin:40px auto;padding:20px;border-left:5px solid #e3000f;background:#fff">'
+        . '<h2 style="margin-top:0">Ocurrió un error</h2><p>No se pudo completar la acción. Vuelve atrás e inténtalo de nuevo.</p>'
+        . ($esAdmin ? '<pre style="white-space:pre-wrap;background:#f4f4f4;padding:12px;font-size:12px">' . htmlspecialchars($msg) . '</pre>' : '')
+        . '<p><a href="solicitudes.php">Volver al panel</a></p></div>';
+}
+set_exception_handler(function (Throwable $e) {
+    mostrar_error_fatal(get_class($e) . ': ' . $e->getMessage() . ' en ' . basename($e->getFile()) . ':' . $e->getLine());
+});
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        mostrar_error_fatal("Error fatal: {$e['message']} en " . basename($e['file']) . ":{$e['line']}");
+    }
+});
+
 session_name('ccpm_socio');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/socio/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
@@ -28,6 +50,7 @@ function usuario(): ?array {
     $fila = $st->fetch();
     if (!$fila || !$fila['activo']) { cerrar_sesion(); return null; }
     $_SESSION['visto'] = time();
+    $GLOBALS['__usuario_rol'] = $fila['rol'];
     return $u = $fila;
 }
 
