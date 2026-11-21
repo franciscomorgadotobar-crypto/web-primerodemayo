@@ -15,7 +15,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 - `agendar/` — página pública de solicitud de espacios (`culturasanbernardo.cl/agendar/`), con disponibilidad en vivo.
   - Bloques: mañana 09–13, tarde 14–18, noche 19–22 (definidos en `agendar/agendar.js` y `agendar/api/_comun.php`; mantener iguales).
   - Ocupado = evento de `datos-agenda.js` o solicitud **aprobada**. Las pendientes no bloquean.
-  - API PHP + MySQL en `agendar/api/`: `disponibilidad.php` (sin datos personales), `solicitar.php` (guarda y avisa por correo), `gestionar.php` (aprobar/rechazar desde el enlace del correo).
+  - API PHP + MySQL en `agendar/api/`: `disponibilidad.php` (sin datos personales), `solicitar.php` (guarda y avisa por correo a `AVISO_EMAIL` = culturasanbdo@gmail.com, definido en `_comun.php`), `gestionar.php` (aprobar/rechazar desde el enlace del correo).
   - Credenciales MySQL FUERA de la web en Hostinger: `/domains/culturasanbernardo.cl/privado/agenda-config.php` (plantilla en `docs/agenda-config.ejemplo.php`). Nunca subir credenciales al repo.
 - `img/logo.webp` — logo.
 

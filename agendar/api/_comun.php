@@ -14,6 +14,8 @@ const BLOQUES = [
 ];
 const CERRADOS = ['01-01', '09-18', '09-19', '12-25'];
 const MAX_SOLICITUDES_POR_HORA = 5;
+// Casilla del centro que recibe las solicitudes y a la que responden las personas.
+const AVISO_EMAIL = 'culturasanbdo@gmail.com';
 
 function config(): array {
     static $cfg = null;

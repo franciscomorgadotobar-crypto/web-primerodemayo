@@ -67,6 +67,6 @@ $cuerpo = "Nueva solicitud de agendamiento N° {$id}\n\n"
     . "Para APROBAR o RECHAZAR esta solicitud abre:\n{$link}\n\n"
     . "Mientras no la apruebes, el horario sigue disponible en la web.\n"
     . "Puedes responder este correo para escribirle directamente a la persona.\n";
-enviar_correo($c['aviso_email'], "Solicitud de agendamiento N° {$id} · " . fecha_txt($fecha->format('Y-m-d')), $cuerpo, $email);
+enviar_correo(AVISO_EMAIL, "Solicitud de agendamiento N° {$id} · " . fecha_txt($fecha->format('Y-m-d')), $cuerpo, $email);
 
 responder(['ok' => true, 'id' => $id]);

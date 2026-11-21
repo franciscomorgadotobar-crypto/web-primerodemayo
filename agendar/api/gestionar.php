@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $s['estado'] === 'pendiente') {
                 "Hola {$s['nombre']}:\n\nTu solicitud N° {$id} fue APROBADA.\n\n"
                 . "Fecha:   " . fecha_txt($s['fecha']) . "\nHorario: " . bloque_txt($s['bloque']) . "\n\n"
                 . "Si necesitas coordinar detalles, responde este correo.\n\nCentro Cultural Primero de Mayo\n",
-                config()['aviso_email']);
+                AVISO_EMAIL);
             $aviso = 'Solicitud aprobada. El horario quedó ocupado en la web y se avisó a la persona por correo.';
         } catch (PDOException $e) {
             if ($e->getCode() === '23000') $aviso = 'No se pudo aprobar: ese horario ya fue aprobado para otra solicitud. Puedes rechazar esta.';
@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $s['estado'] === 'pendiente') {
             "Hola {$s['nombre']}:\n\nLamentablemente no podemos acoger tu solicitud N° {$id} para el "
             . fecha_txt($s['fecha']) . ", " . bloque_txt($s['bloque']) . ".\n\n"
             . "Puedes revisar otras fechas disponibles en https://culturasanbernardo.cl/agendar/ o responder este correo.\n\nCentro Cultural Primero de Mayo\n",
-            config()['aviso_email']);
+            AVISO_EMAIL);
         $aviso = 'Solicitud rechazada. Se avisó a la persona por correo.';
     }
 }
