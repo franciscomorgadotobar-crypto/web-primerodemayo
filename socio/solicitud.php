@@ -1,0 +1,247 @@
+<?php
+/* Ficha de una solicitud: datos, historial y acciones del equipo. */
+require __DIR__ . '/_base.php';
+$u = requiere_login();
+$pdo = db();
+
+$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+$cargar = function () use ($pdo, $id) {
+    $st = $pdo->prepare("SELECT * FROM agenda_solicitudes WHERE id = ?");
+    $st->execute([$id]);
+    return $st->fetch();
+};
+$s = $cargar();
+if (!$s) { http_response_code(404); cabecera('No encontrada', 'solicitudes'); echo '<div class="note">La solicitud no existe. <a href="solicitudes.php">Volver al listado</a></div>'; pie(); exit; }
+
+$firma = "\n\nCentro Cultural Primero de Mayo\n" . url_base() . "\n";
+$saludo = "Hola {$s['nombre']}:\n\n";
+$detalle = fn($f, $b) => fecha_txt($f) . ', ' . bloque_txt($b);
+$correo = fn(string $asunto, string $cuerpo) => enviar_correo($s['email'], $asunto . ' · Centro Cultural Primero de Mayo', $cuerpo, AVISO_EMAIL);
+$cambiarEstado = function (string $nuevo, array $extra = []) use ($pdo, $id) {
+    $sets = ['estado = ?', 'actualizada = NOW()', 'gestionada = NOW()'];
+    $vals = [$nuevo];
+    foreach ($extra as $k => $v) { $sets[] = "{$k} = ?"; $vals[] = $v; }
+    $vals[] = $id;
+    $pdo->prepare("UPDATE agenda_solicitudes SET " . implode(', ', $sets) . " WHERE id = ?")->execute($vals);
+};
+$abierta = in_array($s['estado'], ['pendiente', 'info', 'propuesta'], true);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verificar_csrf();
+    $accion = (string)($_POST['accion'] ?? '');
+    $msg = limpiar((string)($_POST['mensaje'] ?? ''), 2000);
+    $autor = $u['nombre'];
+
+    if ($accion === 'nota' && puede('notas')) {
+        if (mb_strlen($msg) < 2) { aviso('Escribe la nota.', 'error'); }
+        else { historial($id, 'nota', $msg, $autor, (int)$u['id']); aviso('Nota interna guardada.'); }
+    }
+    elseif (!puede('gestionar')) { aviso('Tu rol no permite gestionar solicitudes; solo puedes agregar notas.', 'error'); }
+
+    elseif ($accion === 'aprobar' && $abierta) {
+        try {
+            $cambiarEstado('aprobada', ['clave_aprobada' => $s['fecha'] . '|' . $s['bloque'], 'prop_fecha' => null, 'prop_bloque' => null]);
+            historial($id, 'estado', 'Aprobada.' . ($msg ? "\nMensaje a la persona: {$msg}" : ''), $autor, (int)$u['id']);
+            $correo('Tu solicitud fue aprobada', $saludo . "Tu solicitud N° {$id} fue APROBADA.\n\nFecha y horario: " . $detalle($s['fecha'], $s['bloque'])
+                . ($msg ? "\n\n{$msg}" : '') . "\n\nSi necesitas coordinar detalles, responde este correo." . $firma);
+            aviso('Solicitud aprobada: el horario quedó ocupado en la web y se avisó a la persona.');
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '23000') throw $e;
+            aviso('No se pudo aprobar: ese horario ya está aprobado para otra solicitud. Puedes proponer otra fecha.', 'error');
+        }
+    }
+
+    elseif ($accion === 'proponer' && $abierta) {
+        $pf = fecha_valida((string)($_POST['prop_fecha'] ?? ''));
+        $pb = (string)($_POST['prop_bloque'] ?? '');
+        $hoy = new DateTimeImmutable('today');
+        if (!$pf || $pf <= $hoy) aviso('Elige una fecha futura para proponer.', 'error');
+        elseif (!isset(BLOQUES[$pb])) aviso('Elige el horario a proponer.', 'error');
+        elseif (in_array($pf->format('m-d'), CERRADOS, true)) aviso('El centro está cerrado ese día.', 'error');
+        elseif (bloque_aprobado($pf->format('Y-m-d'), $pb, $id)) aviso('Ese horario ya está aprobado para otra solicitud.', 'error');
+        else {
+            $cambiarEstado('propuesta', ['prop_fecha' => $pf->format('Y-m-d'), 'prop_bloque' => $pb]);
+            $txt = 'Propuesta: ' . $detalle($pf->format('Y-m-d'), $pb) . ($msg ? "\n{$msg}" : '');
+            historial($id, 'propuesta', $txt, $autor, (int)$u['id']);
+            $s2 = $cargar();
+            $correo('Te proponemos otra fecha', $saludo . "Recibimos tu solicitud N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . ".\n\n"
+                . "Te proponemos esta alternativa:\n  " . $detalle($pf->format('Y-m-d'), $pb) . "\n\n" . ($msg ? "{$msg}\n\n" : '')
+                . "Para ACEPTAR o RECHAZAR la propuesta abre:\n" . enlace_persona($s2) . "\n\n"
+                . "El horario propuesto se reserva solo cuando lo aceptes y siga disponible." . $firma);
+            aviso('Propuesta enviada a la persona. Quedará «Otra fecha propuesta» hasta que responda.');
+        }
+    }
+
+    elseif ($accion === 'info' && $abierta) {
+        if (mb_strlen($msg) < 5) aviso('Escribe qué información necesitas.', 'error');
+        else {
+            $cambiarEstado('info');
+            historial($id, 'mensaje', $msg, $autor, (int)$u['id']);
+            $correo('Necesitamos más información', $saludo . "Sobre tu solicitud N° {$id} (" . $detalle($s['fecha'], $s['bloque']) . "):\n\n{$msg}\n\n"
+                . "Responde aquí:\n" . enlace_persona($s) . $firma);
+            aviso('Pregunta enviada. La solicitud queda «Esperando respuesta».');
+        }
+    }
+
+    elseif ($accion === 'rechazar' && $abierta) {
+        $cambiarEstado('rechazada', ['prop_fecha' => null, 'prop_bloque' => null]);
+        historial($id, 'estado', 'Rechazada.' . ($msg ? "\nMensaje a la persona: {$msg}" : ''), $autor, (int)$u['id']);
+        $correo('Respuesta a tu solicitud', $saludo . "Lamentablemente no podemos acoger tu solicitud N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . '.'
+            . ($msg ? "\n\n{$msg}" : '') . "\n\nPuedes revisar otras fechas disponibles en " . url_base() . "/agendar/" . $firma);
+        aviso('Solicitud rechazada y persona avisada.');
+    }
+
+    elseif ($accion === 'cancelar' && $s['estado'] === 'aprobada') {
+        $avisar = !empty($_POST['avisar']);
+        $cambiarEstado('cancelada', ['clave_aprobada' => null]);
+        historial($id, 'estado', 'Cancelada (horario liberado). ' . ($avisar ? 'Se avisó a la persona.' : 'Sin aviso a la persona.') . ($msg ? "\nMotivo: {$msg}" : ''), $autor, (int)$u['id']);
+        if ($avisar) {
+            $correo('Tu reserva fue cancelada', $saludo . "Te informamos que tu reserva N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . ' fue cancelada.'
+                . ($msg ? "\n\n{$msg}" : '') . "\n\nSi tienes dudas, responde este correo." . $firma);
+        }
+        aviso('Reserva cancelada: el horario volvió a quedar disponible' . ($avisar ? ' y se avisó a la persona.' : '. No se envió aviso.'));
+    }
+    else { aviso('Esa acción no está disponible para el estado actual.', 'error'); }
+
+    redirigir("solicitud.php?id={$id}");
+}
+
+$hist = $pdo->prepare("SELECT * FROM agenda_historial WHERE solicitud_id = ? ORDER BY creada, id");
+$hist->execute([$id]);
+$hist = $hist->fetchAll();
+$cruces = $pdo->prepare("SELECT id, nombre, estado FROM agenda_solicitudes WHERE fecha = ? AND bloque = ? AND id <> ? AND estado IN ('pendiente','info','propuesta','aprobada')");
+$cruces->execute([$s['fecha'], $s['bloque'], $id]);
+$cruces = $cruces->fetchAll();
+$manana = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
+$etiquetaTipo = ['creada' => 'Recibida', 'estado' => 'Cambio de estado', 'nota' => 'Nota', 'mensaje' => 'Pregunta a la persona', 'respuesta' => 'Respuesta de la persona', 'propuesta' => 'Otra fecha propuesta'];
+
+cabecera("Solicitud N° {$id}", 'solicitudes');
+?>
+<p class="mini"><a href="solicitudes.php">← Volver a solicitudes</a></p>
+<div class="pageHeading">
+  <div><div class="eyebrow">Solicitud N° <?= $id ?></div><h1><?= h(fecha_txt($s['fecha'])) ?></h1>
+  <p class="muted"><?= h(bloque_txt($s['bloque'])) ?> · <?= estado_badge($s['estado']) ?></p></div>
+</div>
+
+<div class="detalle">
+  <div class="acciones">
+    <div class="panel">
+      <h2>Datos</h2>
+      <dl class="ficha">
+        <dt>Nombre</dt><dd><?= h($s['nombre']) ?></dd>
+        <dt>Correo</dt><dd><a href="mailto:<?= h($s['email']) ?>"><?= h($s['email']) ?></a></dd>
+        <dt>Teléfono</dt><dd><a href="tel:<?= h(preg_replace('/[^\d+]/', '', $s['telefono'])) ?>"><?= h($s['telefono']) ?></a></dd>
+        <dt>Tipo</dt><dd><?= h($s['tipo']) ?></dd>
+        <dt>Motivo</dt><dd><?= h($s['motivo']) ?></dd>
+        <?php if ($s['estado'] === 'propuesta' && $s['prop_fecha']): ?>
+        <dt>Propuesta</dt><dd><?= h($detalle($s['prop_fecha'], $s['prop_bloque'])) ?> (esperando respuesta)</dd>
+        <?php endif; ?>
+      </dl>
+      <?php if ($cruces): ?>
+        <div class="note" style="margin-top:14px">⚠ Mismo horario:
+          <?php foreach ($cruces as $c): ?><a href="solicitud.php?id=<?= (int)$c['id'] ?>">N° <?= (int)$c['id'] ?></a> (<?= h($c['nombre']) ?>, <?= h(ESTADOS[$c['estado']]) ?>) <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
+
+    <?php if (puede('gestionar') && $abierta): ?>
+    <details class="accion" open>
+      <summary>✔ Aprobar y reservar</summary>
+      <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="aprobar">
+        <label class="label" for="m1">Mensaje para la persona (opcional)</label>
+        <textarea class="field" id="m1" name="mensaje" placeholder="Ej.: Te esperamos 15 minutos antes para abrir la sala."></textarea>
+        <button class="btn btnred btnblock" type="submit">Aprobar <?= h(BLOQUES[$s['bloque']]['nombre']) ?> del <?= h(date('d-m-Y', strtotime($s['fecha']))) ?></button>
+      </form>
+    </details>
+    <details class="accion">
+      <summary>↻ Proponer otra fecha u horario</summary>
+      <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="proponer">
+        <div class="dos">
+          <div><label class="label" for="pf">Fecha</label><input class="field" id="pf" type="date" name="prop_fecha" min="<?= h($manana) ?>" required></div>
+          <div><label class="label" for="pb">Horario</label><select class="field" id="pb" name="prop_bloque" required>
+            <?php foreach (BLOQUES as $k => $b): ?><option value="<?= h($k) ?>"><?= h(bloque_txt($k)) ?></option><?php endforeach; ?></select></div>
+        </div>
+        <p class="mini" id="pfAviso" style="color:#9b5b00" hidden></p>
+        <label class="label" for="m2">Mensaje para la persona (opcional)</label>
+        <textarea class="field" id="m2" name="mensaje" placeholder="Ej.: Ese día tenemos un concierto; ¿te acomoda esta fecha?"></textarea>
+        <button class="btn btnblack btnblock" type="submit">Enviar propuesta</button>
+        <p class="mini muted">La persona recibe un correo con un enlace para aceptar o rechazar. Si acepta y el horario sigue libre, queda aprobada.</p>
+      </form>
+    </details>
+    <details class="accion">
+      <summary>? Pedir más información</summary>
+      <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="info">
+        <label class="label" for="m3">¿Qué necesitas saber?</label>
+        <textarea class="field" id="m3" name="mensaje" required placeholder="Ej.: ¿Cuántas personas asistirán y necesitan equipo de sonido?"></textarea>
+        <button class="btn btnblack btnblock" type="submit">Enviar pregunta</button>
+      </form>
+    </details>
+    <details class="accion">
+      <summary>✖ Rechazar</summary>
+      <form method="post" onsubmit="return confirm('¿Rechazar la solicitud N° <?= $id ?>? Se avisará a la persona.')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="rechazar">
+        <label class="label" for="m4">Mensaje para la persona (opcional)</label>
+        <textarea class="field" id="m4" name="mensaje"></textarea>
+        <button class="btn btnline btnblock" type="submit">Rechazar solicitud</button>
+      </form>
+    </details>
+    <?php endif; ?>
+
+    <?php if (puede('gestionar') && $s['estado'] === 'aprobada'): ?>
+    <details class="accion">
+      <summary>⊘ Cancelar reserva aprobada</summary>
+      <form method="post" onsubmit="return confirm('¿Cancelar la reserva N° <?= $id ?>? El horario quedará libre.')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="cancelar">
+        <label class="label" for="m5">Motivo</label>
+        <textarea class="field" id="m5" name="mensaje"></textarea>
+        <label class="check"><input type="checkbox" name="avisar" value="1" checked> Avisar a la persona por correo (con el motivo)</label>
+        <button class="btn btnline btnblock" type="submit">Cancelar reserva</button>
+      </form>
+    </details>
+    <?php endif; ?>
+
+    <?php if (!puede('gestionar')): ?><div class="note">Tu rol (<?= h(ROLES[$u['rol']]) ?>) permite ver solicitudes y agregar notas internas.</div><?php endif; ?>
+  </div>
+
+  <div class="acciones">
+    <div class="panel">
+      <h2>Historial</h2>
+      <ul class="timeline">
+      <?php foreach ($hist as $e): ?>
+        <li class="<?= h($e['tipo']) ?>"><strong><?= h($etiquetaTipo[$e['tipo']] ?? $e['tipo']) ?></strong><?php if ($e['tipo'] === 'nota'): ?><span class="interna">Interna</span><?php endif; ?>
+          <small><?= h($e['autor']) ?> · <?= h(date('d-m-Y H:i', strtotime($e['creada']))) ?></small>
+          <p><?= h($e['texto']) ?></p></li>
+      <?php endforeach; ?>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Nota interna</h3>
+      <p class="mini muted">Solo la ve el equipo. No se envía a la persona.</p>
+      <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="nota">
+        <textarea class="field" name="mensaje" required aria-label="Nota interna"></textarea>
+        <button class="btn btnblack btnblock" type="submit">Guardar nota</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="../datos-agenda.js"></script>
+<script>
+// Aviso si la fecha propuesta coincide con un evento publicado en la agenda.
+(function () {
+  var f = document.getElementById('pf'), b = document.getElementById('pb'), a = document.getElementById('pfAviso');
+  if (!f || !window.CCPM_AGENDA) return;
+  var R = { manana: [540, 780], tarde: [840, 1080], noche: [1140, 1320] };
+  function m(h) { var p = h.split(':'); return +p[0] * 60 + (+p[1] || 0); }
+  function revisar() {
+    var evs = CCPM_AGENDA.actividades.filter(function (e) {
+      if (e.dia !== f.value) return false;
+      if (!e.hora) return true;
+      var i = m(e.hora), fin = e.horaFin ? m(e.horaFin) : i + 120, r = R[b.value];
+      return i < r[1] && fin > r[0];
+    });
+    a.hidden = !evs.length;
+    a.textContent = evs.length ? '⚠ Ese horario coincide con un evento de la agenda: ' + evs.map(function (e) { return e.titulo; }).join(', ') : '';
+  }
+  f.addEventListener('change', revisar); b.addEventListener('change', revisar);
+})();
+</script>
+<?php pie();

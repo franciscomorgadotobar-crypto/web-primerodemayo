@@ -43,18 +43,19 @@ $st->execute([$fecha->format('Y-m-d'), $bloque]);
 if ((int)$st->fetchColumn() > 0) responder(['ok' => false, 'codigo' => 'ocupado', 'error' => 'Ese horario ya está reservado.'], 409);
 
 $token = bin2hex(random_bytes(32));
-$st = $pdo->prepare("INSERT INTO agenda_solicitudes (fecha, bloque, tipo, motivo, nombre, email, telefono, token, ip_hash, creada)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-$st->execute([$fecha->format('Y-m-d'), $bloque, $tipo, $motivo, $nombre, $email, $telefono, $token, $ipHash]);
+$tokenPersona = bin2hex(random_bytes(32));
+$st = $pdo->prepare("INSERT INTO agenda_solicitudes (fecha, bloque, tipo, motivo, nombre, email, telefono, token, token_persona, ip_hash, creada)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+$st->execute([$fecha->format('Y-m-d'), $bloque, $tipo, $motivo, $nombre, $email, $telefono, $token, $tokenPersona, $ipHash]);
 $id = (int)$pdo->lastInsertId();
+historial($id, 'creada', 'Solicitud recibida desde la web.', $nombre);
 
-// Otras solicitudes pendientes para el mismo bloque (informativo).
-$st = $pdo->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE fecha = ? AND bloque = ? AND estado = 'pendiente' AND id <> ?");
+// Otras solicitudes abiertas para el mismo bloque (informativo).
+$st = $pdo->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE fecha = ? AND bloque = ? AND estado IN ('pendiente','info','propuesta') AND id <> ?");
 $st->execute([$fecha->format('Y-m-d'), $bloque, $id]);
 $otras = (int)$st->fetchColumn();
 
-$c = config();
-$link = rtrim($c['url_base'], '/') . "/agendar/api/gestionar.php?id={$id}&t={$token}";
+$link = url_base() . "/socio/solicitud.php?id={$id}";
 $cuerpo = "Nueva solicitud de agendamiento N° {$id}\n\n"
     . "Fecha:    " . fecha_txt($fecha->format('Y-m-d')) . "\n"
     . "Horario:  " . bloque_txt($bloque) . "\n"
@@ -64,7 +65,7 @@ $cuerpo = "Nueva solicitud de agendamiento N° {$id}\n\n"
     . "Teléfono: {$telefono}\n\n"
     . "Motivo:\n{$motivo}\n\n"
     . ($otras ? "Atención: hay {$otras} otra(s) solicitud(es) pendiente(s) para este mismo horario.\n\n" : '')
-    . "Para APROBAR o RECHAZAR esta solicitud abre:\n{$link}\n\n"
+    . "Revísala en el panel «Soy socio» (aprobar, proponer otra fecha, pedir información o rechazar):\n{$link}\n\n"
     . "Mientras no la apruebes, el horario sigue disponible en la web.\n"
     . "Puedes responder este correo para escribirle directamente a la persona.\n";
 enviar_correo(AVISO_EMAIL, "Solicitud de agendamiento N° {$id} · " . fecha_txt($fecha->format('Y-m-d')), $cuerpo, $email);

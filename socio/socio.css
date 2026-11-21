@@ -1,0 +1,106 @@
+/* Portal «Soy socio» — misma línea visual de la maqueta aprobada (negro, rojo, blanco) */
+:root{--red:#e3000f;--red2:#b70009;--ink:#151515;--dark:#0b0b0b;--muted:#71717a;--edge:#e5e5e5;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fafafa;font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;margin:0 0 10px;line-height:1.05}
+h1{font-size:36px;text-transform:uppercase}h2{font-size:24px;text-transform:uppercase}h3{font-size:18px;text-transform:uppercase}
+.muted{color:var(--muted)}.mini{font-size:12px}
+.eyebrow{color:var(--red);text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800}
+
+/* Login */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(260px,1fr) minmax(340px,520px)}
+.loginArt{background:#151515;color:#fff;display:flex;align-items:center;justify-content:center;padding:56px}
+.loginArt .logo{font-family:"Barlow Condensed";font-size:22px;text-transform:uppercase;font-weight:800}
+.loginArt .logo small{display:block;color:var(--red);font-size:18px;letter-spacing:.15em}
+.loginArt h1{font-size:clamp(46px,6vw,86px);line-height:.96;margin:48px 0 18px}
+.loginArt p{color:#c9c9c9;max-width:440px}
+.loginPanel{background:#fff;display:flex;flex-direction:column;justify-content:center;padding:56px clamp(24px,6vw,80px)}
+.loginPanel img{width:72px;height:72px;border-radius:50%;margin-bottom:18px}
+
+/* Campos y botones */
+.label{display:block;font-weight:700;font-size:12px;margin:16px 0 6px}
+.field{width:100%;padding:12px 13px;border:1px solid #cfcfcf;border-radius:7px;background:#fff;color:#171717}
+.field:focus{border-color:var(--red);outline:0}
+textarea.field{min-height:96px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:7px;background:#fff;padding:10px 15px;font-weight:700;color:var(--ink);text-decoration:none}
+.btnred{background:var(--red);color:#fff}.btnred:hover{background:var(--red2)}
+.btnblack{background:#181818;color:#fff}.btnblack:hover{background:#000}
+.btnline{border-color:#d9d9d9}.btnline:hover{border-color:#555}
+.btnblock{width:100%;margin-top:20px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px}.check input{accent-color:var(--red);margin-top:3px}
+
+/* Estructura */
+.sidebar{background:#131313;color:#dadada;width:248px;position:fixed;top:0;bottom:0;overflow:auto;padding:26px 12px;z-index:10}
+.sidebar .brand{display:block;text-decoration:none;color:#fff;font-family:"Barlow Condensed";font-weight:800;font-size:22px;text-transform:uppercase;line-height:1;padding:3px 12px 20px;border-bottom:1px solid #343434}
+.sidebar .brand b{display:block;color:var(--red);font-size:16px;letter-spacing:.14em}
+.sideLabel{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#868686;padding:22px 12px 8px}
+.navitem{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:6px;background:transparent;color:#dedede;margin:2px 0;font-size:13px;font-weight:600;text-decoration:none}
+.navitem:hover{background:#282828;color:#fff}.navitem.active{background:var(--red);color:#fff}
+.navitem.off{color:#666;cursor:default}.navitem.off:hover{background:none;color:#666}
+.contador{background:#fff;color:var(--red);border-radius:10px;padding:0 7px;font-size:11px;font-weight:800}
+.navitem.active .contador{color:var(--red)}
+.sideBottom{padding:20px 12px;color:#888;font-size:12px}
+.main{margin-left:248px;min-width:0}
+.solo{max-width:560px;margin:40px auto}
+.top{background:#fff;border-bottom:1px solid var(--edge);min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 32px;position:sticky;top:0;z-index:5}
+.topTitle{font-weight:700}
+.mainContent{max-width:1300px;margin:auto;padding:30px 32px 80px}
+.pageHeading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+
+/* Avisos */
+.flash{padding:12px 15px;border-radius:7px;margin-bottom:18px;font-weight:600;border-left:4px solid #0f7a3a;background:#e6f6e7;color:#185c24}
+.flash.error{border-color:var(--red);background:#fdecec;color:#8b0008}
+.note{padding:12px 14px;border-radius:7px;background:#f4f4f4;color:#555;font-size:13px}
+
+/* Tablas, tarjetas, estados */
+.panel{border:1px solid var(--edge);background:#fff;border-radius:9px;padding:20px}
+.tablewrap{overflow:auto;border:1px solid var(--edge);border-radius:9px;background:#fff}
+.table{width:100%;border-collapse:collapse;text-align:left}
+.table th{color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#fafafa}
+.table th,.table td{padding:13px 14px;border-bottom:1px solid #eee;vertical-align:top}
+.table tr:last-child td{border-bottom:0}
+.table a.fila{font-weight:700;text-decoration:none}.table a.fila:hover{color:var(--red)}
+.status{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:4px 10px;white-space:nowrap;background:#f0f0f0;color:#555}
+.status.pendiente{background:#fff2d5;color:#9b5b00}
+.status.info,.status.propuesta{background:#e8efff;color:#1d4ed8}
+.status.aprobada{background:#e6f6e7;color:#236d2e}
+.status.rechazada,.status.cancelada{background:#fdecec;color:#a4000b}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filtros a{padding:7px 12px;border:1px solid #ddd;border-radius:20px;text-decoration:none;font-weight:600;font-size:12px;background:#fff}
+.filtros a.on{background:#181818;color:#fff;border-color:#181818}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{border:1px solid var(--edge);background:#fff;border-radius:9px;padding:16px 18px}
+.stat b{display:block;font-family:"Barlow Condensed";font-size:34px;line-height:1}
+.stat small{color:#666}
+
+/* Detalle */
+.detalle{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+dl.ficha{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;margin:0}
+dl.ficha dt{font-weight:600;color:#666}dl.ficha dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.acciones{display:grid;gap:12px}
+details.accion{border:1px solid var(--edge);border-radius:9px;background:#fff}
+details.accion summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+details.accion summary::after{content:"+";color:var(--red);font-size:18px;line-height:1}
+details.accion[open] summary::after{content:"–"}
+details.accion form{padding:0 16px 16px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{position:relative;padding:0 0 16px 22px;border-left:2px solid #eee;margin-left:6px}
+.timeline li::before{content:"";position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:#ccc}
+.timeline li.estado::before{background:var(--red)}.timeline li.nota::before{background:#181818}
+.timeline li.mensaje::before,.timeline li.propuesta::before{background:#1d4ed8}.timeline li.respuesta::before{background:#0f7a3a}
+.timeline small{color:#777;display:block}
+.timeline p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.timeline .interna{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#181818;color:#fff;padding:1px 6px;border-radius:3px;margin-left:6px}
+
+@media(max-width:1020px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.detalle{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .login{grid-template-columns:1fr}.loginArt{display:none}.loginPanel{padding:36px 20px;min-height:100vh}
+  .sidebar{position:static;width:100%;display:flex;flex-wrap:wrap;gap:4px;padding:10px}
+  .sidebar .brand{width:100%;border:0;padding-bottom:6px}.sideLabel,.sideBottom,.navitem.off{display:none}
+  .sidebar .navitem,.sidebar form{width:auto}.main{margin-left:0}
+  .top{padding:10px 16px;position:static}.mainContent{padding:20px 16px 60px}
+  .dos{grid-template-columns:1fr}dl.ficha{grid-template-columns:1fr}dl.ficha dt{margin-top:6px}
+}

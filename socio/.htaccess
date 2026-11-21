@@ -1,0 +1,9 @@
+DirectoryIndex index.php
+Options -Indexes
+# Archivos internos (_base.php) no accesibles desde la web
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store"
+</IfModule>

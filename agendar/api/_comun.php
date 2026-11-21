@@ -61,7 +61,92 @@ function db(): PDO {
         KEY ix_fecha (fecha, estado),
         KEY ix_ip (ip_hash, creada)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    migrar($pdo);
     return $pdo;
+}
+
+/* Cambios de estructura versionados (se aplican una sola vez). */
+const ESQUEMA_VERSION = 2;
+function migrar(PDO $pdo): void {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
+    if ($v >= ESQUEMA_VERSION) return;
+
+    if ($v < 2) {
+        // Estados intermedios, propuesta de otra fecha y enlace de respuesta para la persona.
+        $pdo->exec("ALTER TABLE agenda_solicitudes
+            MODIFY estado ENUM('pendiente','info','propuesta','aprobada','rechazada','cancelada') NOT NULL DEFAULT 'pendiente',
+            ADD COLUMN prop_fecha DATE NULL AFTER bloque,
+            ADD COLUMN prop_bloque ENUM('manana','tarde','noche') NULL AFTER prop_fecha,
+            ADD COLUMN token_persona CHAR(64) NULL AFTER token,
+            ADD COLUMN actualizada DATETIME NULL AFTER gestionada");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_historial (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            solicitud_id INT UNSIGNED NOT NULL,
+            tipo ENUM('creada','estado','nota','mensaje','respuesta','propuesta') NOT NULL,
+            texto TEXT NOT NULL,
+            usuario_id INT UNSIGNED NULL,
+            autor VARCHAR(120) NOT NULL,
+            creada DATETIME NOT NULL,
+            KEY ix_sol (solicitud_id, creada)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS socio_usuarios (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            nombre VARCHAR(120) NOT NULL,
+            email VARCHAR(160) NOT NULL,
+            pass_hash VARCHAR(255) NOT NULL,
+            rol ENUM('admin','editor','socio') NOT NULL DEFAULT 'socio',
+            activo TINYINT(1) NOT NULL DEFAULT 1,
+            creado DATETIME NOT NULL,
+            ultimo_acceso DATETIME NULL,
+            UNIQUE KEY uq_email (email)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS socio_intentos (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            ip_hash CHAR(64) NOT NULL,
+            creada DATETIME NOT NULL,
+            KEY ix_ip (ip_hash, creada)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        // Historial inicial para solicitudes existentes.
+        $pdo->exec("INSERT INTO agenda_historial (solicitud_id, tipo, texto, autor, creada)
+                    SELECT id, 'creada', 'Solicitud recibida desde la web.', nombre, creada FROM agenda_solicitudes");
+    }
+    $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
+}
+
+const ESTADOS = [
+    'pendiente' => 'Pendiente',
+    'info'      => 'Esperando respuesta',
+    'propuesta' => 'Otra fecha propuesta',
+    'aprobada'  => 'Aprobada',
+    'rechazada' => 'Rechazada',
+    'cancelada' => 'Cancelada',
+];
+
+function historial(int $solicitudId, string $tipo, string $texto, string $autor, ?int $usuarioId = null): void {
+    db()->prepare("INSERT INTO agenda_historial (solicitud_id, tipo, texto, usuario_id, autor, creada) VALUES (?, ?, ?, ?, ?, NOW())")
+        ->execute([$solicitudId, $tipo, $texto, $usuarioId, $autor]);
+}
+
+function url_base(): string {
+    return rtrim(config()['url_base'] ?? 'https://culturasanbernardo.cl', '/');
+}
+
+/* Enlace para que la persona responda (propuesta o pedido de información). */
+function enlace_persona(array $s): string {
+    $t = $s['token_persona'];
+    if (!$t) {
+        $t = bin2hex(random_bytes(32));
+        db()->prepare("UPDATE agenda_solicitudes SET token_persona = ? WHERE id = ?")->execute([$t, $s['id']]);
+    }
+    return url_base() . "/agendar/respuesta.php?id={$s['id']}&t={$t}";
+}
+
+/* ¿Hay otra solicitud aprobada en ese bloque? */
+function bloque_aprobado(string $fecha, string $bloque, int $excluirId = 0): bool {
+    $st = db()->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE clave_aprobada = ? AND id <> ?");
+    $st->execute([$fecha . '|' . $bloque, $excluirId]);
+    return (int)$st->fetchColumn() > 0;
 }
 
 function responder(array $datos, int $codigo = 200): void {

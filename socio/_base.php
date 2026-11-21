@@ -1,0 +1,111 @@
+<?php
+/* Base del portal privado «Soy socio»: sesión, permisos, CSRF y plantilla. */
+require dirname(__DIR__) . '/agendar/api/_comun.php';
+
+const ROLES = ['admin' => 'Administrador', 'editor' => 'Editor', 'socio' => 'Socio colaborador'];
+const SESION_MAX_INACTIVA = 7200; // 2 horas
+const MAX_INTENTOS_LOGIN = 6;      // por IP cada 15 minutos
+
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('X-Robots-Tag: noindex, nofollow');
+
+session_name('ccpm_socio');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/socio/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
+function h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+
+function usuario(): ?array {
+    static $u = false;
+    if ($u !== false) return $u;
+    $u = null;
+    if (empty($_SESSION['uid'])) return null;
+    if (time() - ($_SESSION['visto'] ?? 0) > SESION_MAX_INACTIVA) { cerrar_sesion(); return null; }
+    $st = db()->prepare("SELECT id, nombre, email, rol, activo FROM socio_usuarios WHERE id = ?");
+    $st->execute([$_SESSION['uid']]);
+    $fila = $st->fetch();
+    if (!$fila || !$fila['activo']) { cerrar_sesion(); return null; }
+    $_SESSION['visto'] = time();
+    return $u = $fila;
+}
+
+function cerrar_sesion(): void {
+    $_SESSION = [];
+    if (session_status() === PHP_SESSION_ACTIVE) session_destroy();
+}
+
+function requiere_login(): array {
+    $u = usuario();
+    if (!$u) {
+        $_SESSION['volver'] = $_SERVER['REQUEST_URI'] ?? '';
+        header('Location: ./');
+        exit;
+    }
+    return $u;
+}
+
+function puede(string $accion): bool {
+    $rol = usuario()['rol'] ?? '';
+    return match ($accion) {
+        'gestionar' => in_array($rol, ['admin', 'editor'], true), // aprobar, proponer, rechazar, cancelar
+        'usuarios'  => $rol === 'admin',
+        'notas'     => $rol !== '',
+        default     => false,
+    };
+}
+
+function csrf(): string {
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    return $_SESSION['csrf'];
+}
+function campo_csrf(): string { return '<input type="hidden" name="csrf" value="' . h(csrf()) . '">'; }
+function verificar_csrf(): void {
+    if (!hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) {
+        http_response_code(400);
+        exit('La sesión expiró o el formulario no es válido. Vuelve atrás y recarga la página.');
+    }
+}
+
+function aviso(string $texto, string $tipo = 'ok'): void { $_SESSION['aviso'] = [$tipo, $texto]; }
+function redirigir(string $url): void { header("Location: {$url}"); exit; }
+
+function cabecera(string $titulo, string $activo = ''): void {
+    $u = usuario();
+    $aviso = $_SESSION['aviso'] ?? null; unset($_SESSION['aviso']);
+    $pend = 0;
+    if ($u) $pend = (int)db()->query("SELECT COUNT(*) FROM agenda_solicitudes WHERE estado IN ('pendiente')")->fetchColumn();
+    $nav = function (string $href, string $txt, string $clave, string $extra = '') use ($activo) {
+        return '<a class="navitem' . ($activo === $clave ? ' active' : '') . "\" href=\"{$href}\">{$txt}{$extra}</a>";
+    };
+    ?><!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title><?= h($titulo) ?> · Soy socio</title>
+<link rel="icon" href="../img/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="socio.css"></head><body>
+<?php if ($u): ?>
+<aside class="sidebar">
+  <a class="brand" href="solicitudes.php">Soy socio<b>Primero de Mayo</b></a>
+  <div class="sideLabel">Gestión</div>
+  <?= $nav('solicitudes.php', 'Solicitudes de espacios', 'solicitudes', $pend ? " <span class=\"contador\">{$pend}</span>" : '') ?>
+  <div class="sideLabel">Próximamente</div>
+  <span class="navitem off">Agenda y actividades</span><span class="navitem off">Exposiciones</span><span class="navitem off">Noticias</span><span class="navitem off">Páginas del sitio</span><span class="navitem off">Biblioteca multimedia</span>
+  <div class="sideLabel">Cuenta</div>
+  <?php if (puede('usuarios')) echo $nav('usuarios.php', 'Usuarios y permisos', 'usuarios'); ?>
+  <?= $nav('cuenta.php', 'Mi cuenta', 'cuenta') ?>
+  <form method="post" action="salir.php"><?= campo_csrf() ?><button class="navitem" type="submit">Cerrar sesión</button></form>
+  <div class="sideBottom"><?= h($u['nombre']) ?><br><?= h(ROLES[$u['rol']]) ?></div>
+</aside>
+<main class="main"><div class="top"><span class="topTitle"><?= h($titulo) ?></span><a class="btn btnline" href="../" target="_blank" rel="noopener">Ver sitio público ↗</a></div>
+<div class="mainContent">
+<?php else: ?>
+<main class="solo"><div class="mainContent">
+<?php endif; ?>
+<?php if ($aviso): ?><div class="flash <?= h($aviso[0]) ?>" role="status"><?= h($aviso[1]) ?></div><?php endif;
+}
+
+function pie(): void { echo "</div></main></body></html>"; }
+
+function estado_badge(string $e): string { return '<span class="status ' . h($e) . '">' . h(ESTADOS[$e] ?? $e) . '</span>'; }
