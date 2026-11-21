@@ -1,0 +1,8 @@
+# Servir la web estática del Centro Cultural Primero de Mayo
+DirectoryIndex index.html
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "max-age=300, must-revalidate"
+  </FilesMatch>
+</IfModule>
