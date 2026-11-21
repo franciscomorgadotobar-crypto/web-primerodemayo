@@ -314,3 +314,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .util-acciones .txt{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Botón «Deseo reservar un espacio» en el panel Agenda */
+.cal-reservar{margin-top:24px;padding:18px;background:var(--gris);border-left:4px solid var(--rojo);display:grid;gap:10px}
+.cal-reservar p{font-weight:600}
+.cal-reservar .btn{justify-content:center}

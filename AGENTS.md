@@ -7,9 +7,16 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 - `styles.css` — estilos. Colores del logo en `:root` (`--negro`, `--rojo`, `--blanco`). Fondos: degradados planos (`.f-via`, `.f-rojo`, `.f-gris`, `.f-estrella`), sin patrones ni efectos.
 - `app.js` — contenido y lógica. **Casi todos los cambios de contenido se hacen en los arreglos del inicio de este archivo:**
   - `EXPOS` — exposiciones (`desde`/`hasta` en `AAAA-MM-DD`; `futura` o `anterior` para clasificarlas).
-  - `ACTIVIDADES` — eventos. `dia: "AAAA-MM-DD"`; `hora: ""` muestra "Horario por confirmar"; `horaFin` opcional; `cat` ∈ `actividades | musica | eventos`; `inscripcion: true` muestra botón de inscripción.
-  - `EDUCACION`, `NOTICIAS`, `TIENDAS`, `CERRADOS` (días cerrados `MM-DD`).
+  - `EDUCACION`, `NOTICIAS`, `TIENDAS`.
   - Páginas en el objeto `PAGINAS` (rutas con hash: `#/exposiciones`, `#/actividades`, `#/centro`, etc.).
+  - `TICKETS_HABILITADOS` y `TIENDA_HABILITADA` están en `false`: tickets y tienda ocultos. No reactivar sin instrucción expresa. La cafetería fue eliminada.
+- `datos-agenda.js` — **eventos (`actividades`) y días cerrados (`cerrados`, `MM-DD`)**, compartidos por el sitio y por `/agendar`.
+  Evento: `dia: "AAAA-MM-DD"`; `hora: ""` = "Horario por confirmar" (en `/agendar` ocupa el día completo); `horaFin` opcional; `cat` ∈ `actividades | musica | eventos`.
+- `agendar/` — página pública de solicitud de espacios (`culturasanbernardo.cl/agendar/`), con disponibilidad en vivo.
+  - Bloques: mañana 09–13, tarde 14–18, noche 19–22 (definidos en `agendar/agendar.js` y `agendar/api/_comun.php`; mantener iguales).
+  - Ocupado = evento de `datos-agenda.js` o solicitud **aprobada**. Las pendientes no bloquean.
+  - API PHP + MySQL en `agendar/api/`: `disponibilidad.php` (sin datos personales), `solicitar.php` (guarda y avisa por correo), `gestionar.php` (aprobar/rechazar desde el enlace del correo).
+  - Credenciales MySQL FUERA de la web en Hostinger: `/domains/culturasanbernardo.cl/privado/agenda-config.php` (plantilla en `docs/agenda-config.ejemplo.php`). Nunca subir credenciales al repo.
 - `img/logo.webp` — logo.
 
 ## Reglas

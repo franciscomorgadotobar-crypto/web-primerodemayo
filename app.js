@@ -41,18 +41,8 @@
     { id: "durmientes", titulo: "Durmientes", sub: "Escultura en madera recuperada", desc: "Obras creadas con durmientes de ferrocarril en desuso, por artistas de la región.", sala: "Patio de Maniobras", horario: "10:00 a 19:00", desde: "2026-03-01", hasta: "2026-07-31", entrada: "Finalizada", reserva: false, anterior: true }
   ];
 
-  // dia: fecha única · semanal: día de la semana (0=domingo)
-  // hora vacía = horario por confirmar
-  const ACTIVIDADES = [
-    { id: "conferencia-bulboa", titulo: "Producciones musicales", tipo: "Conferencia", cat: "actividades", hora: "", dia: "2026-11-20", desc: "Conferencia de Felipe Bulboa sobre producciones musicales." },
-    { id: "mf-producciones-nov", titulo: "Jornada musical MF Producciones", tipo: "Música", cat: "musica", hora: "", dia: "2026-11-27", desc: "Jornada musical organizada por MF Producciones." },
-    { id: "ensamble-maestranza", titulo: "Ensamble Maestranza", tipo: "Concierto", cat: "musica", hora: "", dia: "2026-11-28", desc: "Concierto de Ensamble Maestranza." },
-    { id: "aniversario-grupo-flores", titulo: "4º aniversario de Grupo Flores", tipo: "Aniversario", cat: "eventos", hora: "", dia: "2026-12-04", desc: "Celebración del cuarto aniversario de Grupo Flores." },
-    { id: "aniversario-rehue-10", titulo: "Aniversario Rehue 10", tipo: "Aniversario", cat: "eventos", hora: "", dia: "2026-12-12", desc: "Aniversario Rehue 10, organizado por AUCAS." },
-    { id: "panel-gestion-cultural", titulo: "Panel de Gestión Cultural Comunitaria", tipo: "Panel", cat: "actividades", hora: "09:00", horaFin: "20:00", dia: "2026-12-13", desc: "Jornada de panel sobre gestión cultural comunitaria, con Wladimir Bolton." },
-    { id: "mf-producciones-dic", titulo: "Jornada musical MF Producciones", tipo: "Música", cat: "musica", hora: "", dia: "2026-12-18", desc: "Jornada musical organizada por MF Producciones." },
-    { id: "jimmy-fest", titulo: "Jimmy Fest", tipo: "Tocata", cat: "musica", hora: "", dia: "2026-12-19", desc: "Tocata con cuatro bandas en vivo." }
-  ];
+  // Eventos y días cerrados: ver datos-agenda.js (compartido con /agendar)
+  const ACTIVIDADES = window.CCPM_AGENDA.actividades;
   const horaTxt = (a) => (a.hora ? `${a.hora}${a.horaFin ? "–" + a.horaFin : ""} h` : "Horario por confirmar");
 
   const EDUCACION = [
@@ -74,7 +64,7 @@
     { titulo: "Artesanías del territorio", desc: "Piezas hechas a mano por artesanas y artesanos de la región.", horario: "Martes a domingo: 10:00 a 18:30 horas." }
   ];
 
-  const CERRADOS = ["01-01", "09-18", "09-19", "12-25"];
+  const CERRADOS = window.CCPM_AGENDA.cerrados;
 
   // ---------- Lógica de agenda ----------
   const estaCerrado = (f) => CERRADOS.includes(`${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`);
@@ -446,6 +436,8 @@
     if (expos.length) h += `<h3 style="margin-top:20px">Exposiciones abiertas</h3>` + expos.map((e) => `<div class="item-agenda"><span class="hora" style="font-size:1rem">10–19</span><div><b>${esc(e.titulo)}</b><small>${esc(e.sala)}</small><br>
       <a href="#/exposicion/${e.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && e.reserva ? ` · <button type="button" data-reservar="expo:${e.id}" data-fecha="${iso(f)}">Reservar</button>` : ""}</div></div>`).join("");
     $("#calLista").innerHTML = h;
+    // El botón «Deseo reservar» lleva la fecha elegida a /agendar (si no es pasada).
+    $("#btnReservarEspacio").href = f >= HOY ? `agendar/?fecha=${iso(f)}` : "agendar/";
   }
   $("#cal").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) { calSel = d(b.dataset.dia); renderCal(); } });
   $("#calPrev").addEventListener("click", () => { calRef.setMonth(calRef.getMonth() - 1); renderCal(); });

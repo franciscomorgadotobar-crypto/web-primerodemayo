@@ -27,6 +27,7 @@ jobs:
             **/.git*/**
             **/.github/**
             **/.claude/**
+            **/docs/**
             README.md
             AGENTS.md
             CLAUDE.md
