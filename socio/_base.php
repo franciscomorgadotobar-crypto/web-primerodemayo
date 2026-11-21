@@ -68,6 +68,33 @@ function verificar_csrf(): void {
     }
 }
 
+/* Envía por correo un enlace personal para crear (invitación) o restablecer (recuperar) la contraseña.
+   En la base se guarda solo la huella SHA-256 del enlace. Devuelve si el correo salió. */
+function enviar_enlace_clave(array $usr, string $tipo): bool {
+    $token = bin2hex(random_bytes(32));
+    $horas = $tipo === 'invitacion' ? 72 : 2;
+    db()->prepare("UPDATE socio_usuarios SET enlace_hash = ?, enlace_expira = (NOW() + INTERVAL {$horas} HOUR) WHERE id = ?")
+        ->execute([hash('sha256', $token), $usr['id']]);
+    $link = url_base() . "/socio/activar.php?u={$usr['id']}&t={$token}";
+    $rol = ROLES[$usr['rol']] ?? '';
+    if ($tipo === 'invitacion') {
+        $asunto = 'Te invitamos al portal «Soy socio» · Centro Cultural Primero de Mayo';
+        $cuerpo = "Hola {$usr['nombre']}:\n\n"
+            . "Te creamos una cuenta en «Soy socio», el portal privado del Centro Cultural Primero de Mayo.\n\n"
+            . "Usuario: {$usr['email']}\nRol: {$rol}\n\n"
+            . "Para activarla, crea tu contraseña en este enlace (válido por {$horas} horas):\n{$link}\n\n"
+            . "Después podrás entrar siempre desde " . url_base() . "/socio/ o con el botón «Soy socio» del sitio.\n\n"
+            . "Si no esperabas este correo, puedes ignorarlo.\n\nCentro Cultural Primero de Mayo\n";
+    } else {
+        $asunto = 'Restablecer tu contraseña · Soy socio';
+        $cuerpo = "Hola {$usr['nombre']}:\n\n"
+            . "Recibimos una solicitud para restablecer tu contraseña de «Soy socio».\n\n"
+            . "Crea una nueva en este enlace (válido por {$horas} horas):\n{$link}\n\n"
+            . "Si no fuiste tú, ignora este correo: tu contraseña actual sigue funcionando.\n\nCentro Cultural Primero de Mayo\n";
+    }
+    return enviar_correo($usr['email'], $asunto, $cuerpo, AVISO_EMAIL);
+}
+
 function aviso(string $texto, string $tipo = 'ok'): void { $_SESSION['aviso'] = [$tipo, $texto]; }
 function redirigir(string $url): void { header("Location: {$url}"); exit; }
 

@@ -17,14 +17,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nombre = limpiar((string)($_POST['nombre'] ?? ''), 120);
         $email = mb_strtolower(limpiar((string)($_POST['email'] ?? ''), 160));
         $rol = (string)($_POST['rol'] ?? 'socio');
-        $clave = (string)($_POST['clave'] ?? '');
         if (mb_strlen($nombre) < 3 || !filter_var($email, FILTER_VALIDATE_EMAIL) || !isset(ROLES[$rol])) aviso('Revisa nombre, correo y rol.', 'error');
-        elseif (mb_strlen($clave) < 10) aviso('La contraseña inicial debe tener al menos 10 caracteres.', 'error');
         else {
             try {
-                $pdo->prepare("INSERT INTO socio_usuarios (nombre, email, pass_hash, rol, activo, creado) VALUES (?, ?, ?, ?, 1, NOW())")
-                    ->execute([$nombre, $email, password_hash($clave, PASSWORD_DEFAULT), $rol]);
-                aviso("Cuenta creada para {$nombre}. Entrégale su contraseña inicial por un canal privado y pídele cambiarla en «Mi cuenta».");
+                // Contraseña aleatoria inutilizable: la persona crea la suya desde el enlace de invitación.
+                $pdo->prepare("INSERT INTO socio_usuarios (nombre, email, pass_hash, rol, activo, activada, creado) VALUES (?, ?, ?, ?, 1, 0, NOW())")
+                    ->execute([$nombre, $email, password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), $rol]);
+                $nuevo = ['id' => (int)$pdo->lastInsertId(), 'nombre' => $nombre, 'email' => $email, 'rol' => $rol];
+                if (enviar_enlace_clave($nuevo, 'invitacion')) aviso("Cuenta creada. Enviamos a {$email} un correo de invitación para que cree su contraseña (válido 72 horas).");
+                else aviso("Cuenta creada, pero no se pudo enviar el correo a {$email}. Usa «Reenviar invitación».", 'error');
             } catch (PDOException $e) {
                 if ($e->getCode() !== '23000') throw $e;
                 aviso('Ya existe una cuenta con ese correo.', 'error');
@@ -40,15 +41,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$activar && $objetivo['rol'] === 'admin' && $admins <= 1) aviso('Debe quedar al menos un administrador activo.', 'error');
         elseif ($uid === (int)$u['id']) aviso('No puedes desactivar tu propia cuenta.', 'error');
         else { $pdo->prepare("UPDATE socio_usuarios SET activo = ? WHERE id = ?")->execute([$activar ? 1 : 0, $uid]); aviso($activar ? 'Cuenta activada.' : 'Cuenta desactivada: ya no puede ingresar.'); }
-    } elseif ($objetivo && $accion === 'clave') {
-        $clave = (string)($_POST['clave'] ?? '');
-        if (mb_strlen($clave) < 10) aviso('La nueva contraseña debe tener al menos 10 caracteres.', 'error');
-        else { $pdo->prepare("UPDATE socio_usuarios SET pass_hash = ? WHERE id = ?")->execute([password_hash($clave, PASSWORD_DEFAULT), $uid]); aviso('Contraseña restablecida. Entrégala por un canal privado.'); }
+    } elseif ($objetivo && $accion === 'enlace') {
+        if (!$objetivo['activo']) aviso('Activa la cuenta antes de enviar el enlace.', 'error');
+        else {
+            $tipo = $objetivo['activada'] ? 'recuperar' : 'invitacion';
+            if (enviar_enlace_clave($objetivo, $tipo)) aviso(($tipo === 'invitacion' ? 'Invitación reenviada' : 'Enlace para nueva contraseña enviado') . " a {$objetivo['email']}.");
+            else aviso("No se pudo enviar el correo a {$objetivo['email']}.", 'error');
+        }
     }
     redirigir('usuarios.php');
 }
 
-$lista = $pdo->query("SELECT id, nombre, email, rol, activo, ultimo_acceso FROM socio_usuarios ORDER BY activo DESC, nombre")->fetchAll();
+$lista = $pdo->query("SELECT id, nombre, email, rol, activo, activada, enlace_expira, ultimo_acceso FROM socio_usuarios ORDER BY activo DESC, nombre")->fetchAll();
 cabecera('Usuarios y permisos', 'usuarios');
 ?>
 <div class="pageHeading"><div><div class="eyebrow">Administración</div><h1>Usuarios y permisos</h1>
@@ -63,15 +67,15 @@ cabecera('Usuarios y permisos', 'usuarios');
   <td><form method="post" style="display:flex;gap:6px"><?= campo_csrf() ?><input type="hidden" name="accion" value="rol"><input type="hidden" name="uid" value="<?= (int)$x['id'] ?>">
     <select class="field" name="rol" style="padding:6px" aria-label="Rol de <?= h($x['nombre']) ?>"><?php foreach (ROLES as $k => $t): ?><option value="<?= $k ?>" <?= $k === $x['rol'] ? 'selected' : '' ?>><?= h($t) ?></option><?php endforeach; ?></select>
     <button class="btn btnline" type="submit">Guardar</button></form></td>
-  <td><?= $x['activo'] ? '<span class="status aprobada">Activa</span>' : '<span class="status cancelada">Desactivada</span>' ?></td>
+  <td><?= !$x['activo'] ? '<span class="status cancelada">Desactivada</span>' : ($x['activada'] ? '<span class="status aprobada">Activa</span>' : '<span class="status pendiente">Invitación pendiente</span>') ?></td>
   <td class="mini muted"><?= $x['ultimo_acceso'] ? h(date('d-m-Y H:i', strtotime($x['ultimo_acceso']))) : 'Nunca' ?></td>
   <td>
     <form method="post" style="display:inline"><?= campo_csrf() ?><input type="hidden" name="accion" value="activo"><input type="hidden" name="uid" value="<?= (int)$x['id'] ?>">
       <button class="btn btnline" type="submit"><?= $x['activo'] ? 'Desactivar' : 'Activar' ?></button></form>
-    <details style="margin-top:6px"><summary class="mini" style="cursor:pointer">Restablecer contraseña</summary>
-      <form method="post" style="display:flex;gap:6px;margin-top:6px"><?= campo_csrf() ?><input type="hidden" name="accion" value="clave"><input type="hidden" name="uid" value="<?= (int)$x['id'] ?>">
-        <input class="field" type="password" name="clave" minlength="10" required autocomplete="new-password" placeholder="Nueva (mín. 10)" style="padding:6px">
-        <button class="btn btnline" type="submit">Cambiar</button></form></details>
+    <?php if ($x['activo']): ?>
+    <form method="post" style="display:inline"><?= campo_csrf() ?><input type="hidden" name="accion" value="enlace"><input type="hidden" name="uid" value="<?= (int)$x['id'] ?>">
+      <button class="btn btnline" type="submit"><?= $x['activada'] ? 'Enviar enlace de contraseña' : 'Reenviar invitación' ?></button></form>
+    <?php endif; ?>
   </td>
 </tr>
 <?php endforeach; ?>
@@ -79,15 +83,14 @@ cabecera('Usuarios y permisos', 'usuarios');
 
 <div class="panel" style="max-width:640px">
   <h2>Crear cuenta</h2>
-  <p class="mini muted">No hay registro público. Crea la cuenta con una contraseña inicial y entrégala por un canal privado.</p>
+  <p class="mini muted">No hay registro público. La persona recibirá un correo de invitación para crear su propia contraseña (el enlace dura 72 horas).</p>
   <form method="post"><?= campo_csrf() ?><input type="hidden" name="accion" value="crear">
     <div class="dos">
       <div><label class="label" for="n">Nombre</label><input class="field" id="n" name="nombre" required></div>
       <div><label class="label" for="em">Correo (usuario)</label><input class="field" id="em" name="email" type="email" required autocomplete="off"></div>
       <div><label class="label" for="r">Rol</label><select class="field" id="r" name="rol"><?php foreach (ROLES as $k => $t): ?><option value="<?= $k ?>" <?= $k === 'socio' ? 'selected' : '' ?>><?= h($t) ?></option><?php endforeach; ?></select></div>
-      <div><label class="label" for="c">Contraseña inicial</label><input class="field" id="c" name="clave" type="password" minlength="10" required autocomplete="new-password"></div>
     </div>
-    <button class="btn btnred btnblock" type="submit">Crear cuenta</button>
+    <button class="btn btnred btnblock" type="submit">Crear cuenta y enviar invitación</button>
   </form>
 </div>
 <?php pie();

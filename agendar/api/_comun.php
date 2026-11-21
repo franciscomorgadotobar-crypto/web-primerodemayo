@@ -66,7 +66,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 2;
+const ESQUEMA_VERSION = 3;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -110,6 +110,13 @@ function migrar(PDO $pdo): void {
         // Historial inicial para solicitudes existentes.
         $pdo->exec("INSERT INTO agenda_historial (solicitud_id, tipo, texto, autor, creada)
                     SELECT id, 'creada', 'Solicitud recibida desde la web.', nombre, creada FROM agenda_solicitudes");
+    }
+    if ($v < 3) {
+        // Invitaciones y recuperación de contraseña por enlace (se guarda solo la huella del enlace).
+        $pdo->exec("ALTER TABLE socio_usuarios
+            ADD COLUMN enlace_hash CHAR(64) NULL AFTER pass_hash,
+            ADD COLUMN enlace_expira DATETIME NULL AFTER enlace_hash,
+            ADD COLUMN activada TINYINT(1) NOT NULL DEFAULT 1 AFTER activo");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }

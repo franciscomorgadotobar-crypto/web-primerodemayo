@@ -18,7 +18,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
   - API PHP + MySQL en `agendar/api/`: `disponibilidad.php` (sin datos personales), `solicitar.php` (guarda y avisa por correo a `AVISO_EMAIL` = culturasanbdo@gmail.com, definido en `_comun.php`), `gestionar.php` (aprobar/rechazar desde el enlace del correo).
   - Credenciales MySQL FUERA de la web en Hostinger: `/domains/culturasanbernardo.cl/privado/agenda-config.php` (plantilla en `docs/agenda-config.ejemplo.php`). Nunca subir credenciales al repo.
 - `socio/` — portal privado **«Soy socio»** (PHP + sesiones + MySQL). Primer módulo real: **Solicitudes de espacios**.
-  - `index.php` login · `instalar.php` crea el primer admin (solo con código de instalación y si no hay usuarios) · `solicitudes.php` listado · `solicitud.php` ficha, historial y acciones · `usuarios.php` (solo admin) · `cuenta.php`.
+  - `index.php` login · `instalar.php` crea el primer admin (solo con código de instalación y si no hay usuarios) · `solicitudes.php` listado · `solicitud.php` ficha, historial y acciones · `usuarios.php` (solo admin; al crear una cuenta se envía invitación por correo) · `activar.php` (crear contraseña desde el enlace) · `recuperar.php` (¿olvidaste tu contraseña?) · `cuenta.php`.
   - Estados: `pendiente`, `info` (esperando respuesta), `propuesta` (otra fecha), `aprobada`, `rechazada`, `cancelada`. Solo `aprobada` ocupa horario (`clave_aprobada` única).
   - Acciones: aprobar, proponer otra fecha, pedir información, rechazar, cancelar aprobada (aviso opcional), notas internas.
   - Roles: admin (todo), editor (gestiona solicitudes), socio (ve y agrega notas). Permisos validados en el servidor.

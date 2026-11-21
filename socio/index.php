@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <input class="field" id="clave" name="clave" type="password" required autocomplete="current-password">
       <button class="btn btnblack btnblock" type="submit">Iniciar sesión</button>
     </form>
-    <p class="mini muted" style="margin-top:20px">¿Olvidaste tu contraseña? Pide a un administrador del centro que te asigne una nueva.</p>
+    <p class="mini" style="margin-top:20px"><a href="recuperar.php">¿Olvidaste tu contraseña?</a></p>
     <p class="mini"><a href="../">← Volver al sitio</a></p>
   </div>
 </section>
