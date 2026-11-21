@@ -319,3 +319,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .cal-reservar{margin-top:24px;padding:18px;background:var(--gris);border-left:4px solid var(--rojo);display:grid;gap:10px}
 .cal-reservar p{font-weight:600}
 .cal-reservar .btn{justify-content:center}
+
+/* Botón «Soy socio» en la barra superior */
+.util-acciones .btn-socio{color:var(--blanco);border:1px solid rgba(255,255,255,.65);background:transparent}
+.util-acciones .btn-socio:hover{background:var(--blanco);color:var(--negro)}
