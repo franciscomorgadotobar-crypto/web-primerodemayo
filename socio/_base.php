@@ -117,8 +117,14 @@ function cabecera(string $titulo, string $activo = ''): void {
   <a class="brand" href="solicitudes.php">Soy socio<b>Primero de Mayo</b></a>
   <div class="sideLabel">Gestión</div>
   <?= $nav('solicitudes.php', 'Solicitudes de espacios', 'solicitudes', $pend ? " <span class=\"contador\">{$pend}</span>" : '') ?>
+  <div class="sideLabel">Contenido del sitio</div>
+  <?= $nav('contenidos.php?tipo=evento', 'Agenda y actividades', 'mod-evento') ?>
+  <?= $nav('contenidos.php?tipo=exposicion', 'Exposiciones', 'mod-exposicion') ?>
+  <?= $nav('contenidos.php?tipo=noticia', 'Noticias', 'mod-noticia') ?>
+  <?= $nav('contenidos.php?tipo=educacion', 'Educación', 'mod-educacion') ?>
+  <?= $nav('medios.php', 'Biblioteca de fotos', 'medios') ?>
   <div class="sideLabel">Próximamente</div>
-  <span class="navitem off">Agenda y actividades</span><span class="navitem off">Exposiciones</span><span class="navitem off">Noticias</span><span class="navitem off">Páginas del sitio</span><span class="navitem off">Biblioteca multimedia</span>
+  <span class="navitem off">Páginas del sitio</span><span class="navitem off">Configuración</span>
   <div class="sideLabel">Cuenta</div>
   <?php if (puede('usuarios')) echo $nav('usuarios.php', 'Usuarios y permisos', 'usuarios'); ?>
   <?= $nav('cuenta.php', 'Mi cuenta', 'cuenta') ?>

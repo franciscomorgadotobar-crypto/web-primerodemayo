@@ -5,7 +5,8 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 ## Estructura
 - `index.html` — esqueleto: barra superior, cabecera/menú, newsletter, pie, paneles (Agenda, Mis tickets), modal de reserva y buscador.
 - `styles.css` — estilos. Colores del logo en `:root` (`--negro`, `--rojo`, `--blanco`). Fondos: degradados planos (`.f-via`, `.f-rojo`, `.f-gris`, `.f-estrella`), sin patrones ni efectos.
-- `app.js` — contenido y lógica. **Casi todos los cambios de contenido se hacen en los arreglos del inicio de este archivo:**
+- **El contenido (eventos, exposiciones, noticias, educación y fotos) se administra desde el panel `socio/`** y se guarda en MySQL. El sitio lo lee de `api/datos.php` (define `window.CCPM_DATOS` y `window.CCPM_AGENDA`). Los arreglos `*_RESPALDO` de `app.js` y `datos-agenda.js` son solo respaldo si la base no responde: **no editar contenido ahí**.
+- `app.js` — lógica y plantillas del sitio. Arreglos de respaldo al inicio:
   - `EXPOS` — exposiciones (`desde`/`hasta` en `AAAA-MM-DD`; `futura` o `anterior` para clasificarlas).
   - `EDUCACION`, `NOTICIAS`, `TIENDAS`.
   - Páginas en el objeto `PAGINAS` (rutas con hash: `#/exposiciones`, `#/actividades`, `#/centro`, etc.).
@@ -24,7 +25,11 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
   - Roles: admin (todo), editor (gestiona solicitudes), socio (ve y agrega notas). Permisos validados en el servidor.
   - La persona responde propuestas/preguntas en `agendar/respuesta.php` con su enlace personal (`token_persona`).
   - Esquema versionado en `migrar()` de `agendar/api/_comun.php` (tabla `agenda_meta`). Para cambiar tablas, subir `ESQUEMA_VERSION` y agregar el paso.
-  - El resto de módulos de la maqueta (rama `diseno/portal-soy-socio`) aún no está implementado.
+  - Módulos de contenido: `contenidos.php?tipo=evento|exposicion|noticia|educacion` (listado) y `editar.php` (formulario, fotos, galería, vista previa). Campos de cada tipo en `socio/_contenidos.php` (`MODULOS`).
+  - Flujo editorial: borrador → en revisión → publicado → archivado. Socio colaborador crea borradores y envía a revisión; editor/admin publica.
+  - `medios.php`: biblioteca de fotos. Se suben a `/media/AAAA/MM/` (fuera del repo, no se borra al desplegar), validadas y reducidas con GD (1600 px + miniatura 480 px, WEBP).
+  - Carga inicial del contenido: `socio/_semilla.json` (migración v4, solo si la tabla está vacía).
+  - Pendiente: «Páginas del sitio» (textos de El Centro, Contacto, etc.) y «Configuración».
 - `img/logo.webp` — logo.
 
 ## Reglas

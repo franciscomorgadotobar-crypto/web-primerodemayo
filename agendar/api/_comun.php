@@ -66,7 +66,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 3;
+const ESQUEMA_VERSION = 4;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -117,6 +117,60 @@ function migrar(PDO $pdo): void {
             ADD COLUMN enlace_hash CHAR(64) NULL AFTER pass_hash,
             ADD COLUMN enlace_expira DATETIME NULL AFTER enlace_hash,
             ADD COLUMN activada TINYINT(1) NOT NULL DEFAULT 1 AFTER activo");
+    }
+    if ($v < 4) {
+        // Gestor de contenidos: exposiciones, eventos, noticias y educación + biblioteca de fotos.
+        $pdo->exec("CREATE TABLE IF NOT EXISTS medios (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            archivo VARCHAR(200) NOT NULL,
+            miniatura VARCHAR(200) NOT NULL,
+            original VARCHAR(200) NOT NULL,
+            ancho INT UNSIGNED NOT NULL, alto INT UNSIGNED NOT NULL, bytes INT UNSIGNED NOT NULL,
+            alt VARCHAR(250) NOT NULL DEFAULT '',
+            subido_por INT UNSIGNED NULL,
+            creado DATETIME NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS contenidos (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            tipo ENUM('evento','exposicion','noticia','educacion') NOT NULL,
+            slug VARCHAR(120) NOT NULL,
+            titulo VARCHAR(200) NOT NULL,
+            estado ENUM('borrador','revision','publicado','archivado') NOT NULL DEFAULT 'borrador',
+            datos MEDIUMTEXT NOT NULL,
+            cuerpo MEDIUMTEXT NOT NULL,
+            imagen_id INT UNSIGNED NULL,
+            galeria TEXT NOT NULL,
+            orden INT NOT NULL DEFAULT 0,
+            creado DATETIME NOT NULL, creado_por INT UNSIGNED NULL,
+            actualizado DATETIME NOT NULL, actualizado_por INT UNSIGNED NULL,
+            publicado DATETIME NULL,
+            UNIQUE KEY uq_slug (tipo, slug),
+            KEY ix_tipo (tipo, estado)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS contenido_historial (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            contenido_id INT UNSIGNED NOT NULL,
+            accion VARCHAR(40) NOT NULL,
+            detalle VARCHAR(500) NOT NULL DEFAULT '',
+            usuario_id INT UNSIGNED NULL,
+            autor VARCHAR(120) NOT NULL,
+            creada DATETIME NOT NULL,
+            KEY ix_c (contenido_id, creada)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        // Carga inicial: el contenido que estaba escrito en app.js / datos-agenda.js, ya publicado.
+        $semilla = dirname(__DIR__, 2) . '/socio/_semilla.json';
+        if (is_file($semilla) && !(int)$pdo->query("SELECT COUNT(*) FROM contenidos")->fetchColumn()) {
+            $ins = $pdo->prepare("INSERT INTO contenidos (tipo, slug, titulo, estado, datos, cuerpo, galeria, orden, creado, actualizado, publicado)
+                                  VALUES (?, ?, ?, 'publicado', ?, ?, '[]', ?, NOW(), NOW(), NOW())");
+            foreach (json_decode((string)file_get_contents($semilla), true) ?: [] as $tipo => $items) {
+                foreach ($items as $i => $it) {
+                    $slug = $it['id'] ?? slug_de($it['titulo']);
+                    $titulo = $it['titulo'];
+                    unset($it['id'], $it['titulo'], $it['futura'], $it['anterior']);
+                    $ins->execute([$tipo, $slug, $titulo, json_encode($it, JSON_UNESCAPED_UNICODE), '', $i]);
+                }
+            }
+        }
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
@@ -200,4 +254,12 @@ function enviar_correo(string $para, string $asunto, string $cuerpo, ?string $re
 function limpiar(string $s, int $max): string {
     $s = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s) ?? '');
     return mb_substr($s, 0, $max);
+}
+
+/* Convierte un título en identificador para la URL: «Afiches de lucha» → afiches-de-lucha */
+function slug_de(string $t): string {
+    $t = mb_strtolower(trim($t));
+    $t = strtr($t, ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n','º'=>'','°'=>'']);
+    $t = preg_replace('/[^a-z0-9]+/', '-', $t) ?? '';
+    return trim(mb_substr($t, 0, 80), '-') ?: 'item';
 }

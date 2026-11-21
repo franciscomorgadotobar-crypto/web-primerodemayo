@@ -1,0 +1,206 @@
+{
+ "exposicion": [
+  {
+   "id": "rieles-memoria",
+   "titulo": "Rieles de la memoria",
+   "sub": "Historia ferroviaria y movimiento obrero",
+   "desc": "Fotografías, herramientas y testimonios de las y los trabajadores que levantaron la vía férrea y sus comunidades.",
+   "sala": "Sala Andén",
+   "horario": "10:00 a 19:00",
+   "desde": "2026-11-05",
+   "hasta": "2027-03-07",
+   "entrada": "Entrada liberada",
+   "reserva": true,
+   "destacada": true
+  },
+  {
+   "id": "estacion-oficios",
+   "titulo": "Estación de oficios",
+   "sub": "Manos que construyen",
+   "desc": "Una muestra sobre los oficios tradicionales: herrería, carpintería, tejido y tipografía, con demostraciones en vivo los fines de semana.",
+   "sala": "Galería Maestranza",
+   "horario": "10:00 a 19:00",
+   "desde": "2026-10-15",
+   "hasta": "2027-01-10",
+   "entrada": "Entrada liberada",
+   "reserva": false
+  },
+  {
+   "id": "jugar-en-el-anden",
+   "titulo": "Jugar en el andén",
+   "sub": "Un espacio de arte para jugar e imaginar",
+   "desc": "Instalación interactiva para infancias: trenes de cartón, mapas gigantes y sonidos del viaje.",
+   "sala": "Galería Vagón Infantil",
+   "horario": "Martes a domingo",
+   "desde": "2026-06-11",
+   "hasta": "2027-05-30",
+   "entrada": "Entrada gratuita",
+   "reserva": true
+  },
+  {
+   "id": "afiches-de-lucha",
+   "titulo": "Afiches de lucha",
+   "sub": "Gráfica social chilena 1960–2020",
+   "desc": "Serigrafías, carteles y panfletos que acompañaron organizaciones sindicales, vecinales y estudiantiles.",
+   "sala": "Sala Estrella Roja",
+   "horario": "10:00 a 19:00",
+   "desde": "2026-08-20",
+   "hasta": "2026-12-06",
+   "entrada": "Entrada liberada",
+   "reserva": false
+  },
+  {
+   "id": "voces-del-barrio",
+   "titulo": "Voces del barrio",
+   "sub": "Archivo oral comunitario",
+   "desc": "Instalación sonora con relatos de vecinas y vecinos sobre la vida del barrio y su estación.",
+   "sala": "Sala Andén",
+   "horario": "10:00 a 19:00",
+   "desde": "2027-01-15",
+   "hasta": "2027-04-30",
+   "entrada": "Próximamente",
+   "reserva": false,
+   "futura": true
+  },
+  {
+   "id": "durmientes",
+   "titulo": "Durmientes",
+   "sub": "Escultura en madera recuperada",
+   "desc": "Obras creadas con durmientes de ferrocarril en desuso, por artistas de la región.",
+   "sala": "Patio de Maniobras",
+   "horario": "10:00 a 19:00",
+   "desde": "2026-03-01",
+   "hasta": "2026-07-31",
+   "entrada": "Finalizada",
+   "reserva": false,
+   "anterior": true
+  }
+ ],
+ "noticia": [
+  {
+   "id": "n1",
+   "titulo": "Abre «Rieles de la memoria», nuestra gran muestra de verano",
+   "bajada": "Más de 200 piezas del archivo ferroviario se exhiben por primera vez.",
+   "fecha": "2026-11-05"
+  },
+  {
+   "id": "n2",
+   "titulo": "Convocatoria abierta para talleristas 2027",
+   "bajada": "Buscamos propuestas de talleres en oficios, artes y memoria comunitaria.",
+   "fecha": "2026-11-01"
+  },
+  {
+   "id": "n3",
+   "titulo": "El Centro recibe a 3.000 estudiantes en su programa escolar",
+   "bajada": "Los recorridos mediados se consolidan como el corazón del área educativa.",
+   "fecha": "2026-10-20"
+  }
+ ],
+ "educacion": [
+  {
+   "titulo": "Recorridos para comunidades",
+   "desc": "Visitas mediadas para colegios, juntas de vecinos, sindicatos y organizaciones sociales.",
+   "tipo": "Visitas mediadas",
+   "ruta": "#/contacto"
+  },
+  {
+   "titulo": "Material para leer y experimentar",
+   "desc": "Guías narradas y fichas descargables que profundizan los contenidos de cada exposición.",
+   "tipo": "Material educativo",
+   "ruta": "#/educacion"
+  },
+  {
+   "titulo": "Espacio Lector",
+   "desc": "Biblioteca abierta con libros, revistas y archivos sobre trabajo, arte y territorio.",
+   "tipo": "Espacio",
+   "ruta": "#/educacion"
+  },
+  {
+   "titulo": "Mochila de viaje",
+   "desc": "Material digital autónomo para recorrer las muestras en familia o con tu curso.",
+   "tipo": "Material educativo",
+   "ruta": "#/educacion"
+  },
+  {
+   "titulo": "Comunidades",
+   "desc": "Un espacio de acogida y trabajo conjunto con organizaciones del territorio.",
+   "tipo": "Programa",
+   "ruta": "#/centro"
+  }
+ ],
+ "evento": [
+  {
+   "id": "conferencia-bulboa",
+   "titulo": "Producciones musicales",
+   "tipo": "Conferencia",
+   "cat": "actividades",
+   "hora": "",
+   "dia": "2026-11-20",
+   "desc": "Conferencia de Felipe Bulboa sobre producciones musicales."
+  },
+  {
+   "id": "mf-producciones-nov",
+   "titulo": "Jornada musical MF Producciones",
+   "tipo": "Música",
+   "cat": "musica",
+   "hora": "",
+   "dia": "2026-11-27",
+   "desc": "Jornada musical organizada por MF Producciones."
+  },
+  {
+   "id": "ensamble-maestranza",
+   "titulo": "Ensamble Maestranza",
+   "tipo": "Concierto",
+   "cat": "musica",
+   "hora": "",
+   "dia": "2026-11-28",
+   "desc": "Concierto de Ensamble Maestranza."
+  },
+  {
+   "id": "aniversario-grupo-flores",
+   "titulo": "4º aniversario de Grupo Flores",
+   "tipo": "Aniversario",
+   "cat": "eventos",
+   "hora": "",
+   "dia": "2026-12-04",
+   "desc": "Celebración del cuarto aniversario de Grupo Flores."
+  },
+  {
+   "id": "aniversario-rehue-10",
+   "titulo": "Aniversario Rehue 10",
+   "tipo": "Aniversario",
+   "cat": "eventos",
+   "hora": "",
+   "dia": "2026-12-12",
+   "desc": "Aniversario Rehue 10, organizado por AUCAS."
+  },
+  {
+   "id": "panel-gestion-cultural",
+   "titulo": "Panel de Gestión Cultural Comunitaria",
+   "tipo": "Panel",
+   "cat": "actividades",
+   "hora": "09:00",
+   "horaFin": "20:00",
+   "dia": "2026-12-13",
+   "desc": "Jornada de panel sobre gestión cultural comunitaria, con Wladimir Bolton."
+  },
+  {
+   "id": "mf-producciones-dic",
+   "titulo": "Jornada musical MF Producciones",
+   "tipo": "Música",
+   "cat": "musica",
+   "hora": "",
+   "dia": "2026-12-18",
+   "desc": "Jornada musical organizada por MF Producciones."
+  },
+  {
+   "id": "jimmy-fest",
+   "titulo": "Jimmy Fest",
+   "tipo": "Tocata",
+   "cat": "musica",
+   "hora": "",
+   "dia": "2026-12-19",
+   "desc": "Tocata con cuatro bandas en vivo."
+  }
+ ]
+}

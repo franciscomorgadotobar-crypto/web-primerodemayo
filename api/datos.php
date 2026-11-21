@@ -1,0 +1,45 @@
+<?php
+/* Contenido PUBLICADO para el sitio público, como JavaScript:
+   define window.CCPM_DATOS (exposiciones, actividades, noticias, educacion) y window.CCPM_AGENDA.
+   Si esto falla, el sitio usa el contenido de respaldo escrito en app.js / datos-agenda.js. */
+require dirname(__DIR__) . '/agendar/api/_comun.php';
+
+header('Content-Type: application/javascript; charset=utf-8');
+header('Cache-Control: no-cache, must-revalidate');
+header('X-Content-Type-Options: nosniff');
+
+try {
+    $pdo = db();
+    $medios = [];
+    foreach ($pdo->query("SELECT id, archivo, miniatura, alt FROM medios") as $m) $medios[(int)$m['id']] = $m;
+    $foto = fn($id) => isset($medios[(int)$id]) ? ['url' => '/media/' . $medios[(int)$id]['archivo'], 'mini' => '/media/' . $medios[(int)$id]['miniatura'], 'alt' => $medios[(int)$id]['alt']] : null;
+
+    $hoy = date('Y-m-d');
+    $salida = ['exposiciones' => [], 'actividades' => [], 'noticias' => [], 'educacion' => []];
+    $clave = ['exposicion' => 'exposiciones', 'evento' => 'actividades', 'noticia' => 'noticias', 'educacion' => 'educacion'];
+    $filas = $pdo->query("SELECT tipo, slug, titulo, datos, cuerpo, imagen_id, galeria FROM contenidos WHERE estado = 'publicado' ORDER BY tipo, orden, id")->fetchAll();
+    foreach ($filas as $c) {
+        $it = (json_decode($c['datos'], true) ?: []);
+        $it = ['id' => $c['slug'], 'titulo' => $c['titulo']] + $it;
+        if ($c['cuerpo'] !== '') $it['cuerpo'] = $c['cuerpo'];
+        if ($f = $foto($c['imagen_id'])) $it['img'] = $f;
+        $gal = array_values(array_filter(array_map($foto, json_decode($c['galeria'], true) ?: [])));
+        if ($gal) $it['galeria'] = $gal;
+        if ($c['tipo'] === 'exposicion') {
+            $it['futura'] = ($it['desde'] ?? '') > $hoy;
+            $it['anterior'] = ($it['hasta'] ?? '9999') < $hoy;
+            $it['destacada'] = !empty($it['destacada']);
+        }
+        if ($c['tipo'] === 'evento') { $it['hora'] = $it['hora'] ?? ''; }
+        $salida[$clave[$c['tipo']]][] = $it;
+    }
+    usort($salida['noticias'], fn($a, $b) => strcmp($b['fecha'] ?? '', $a['fecha'] ?? ''));
+    usort($salida['exposiciones'], fn($a, $b) => strcmp($a['hasta'] ?? '', $b['hasta'] ?? ''));
+
+    $j = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+    echo "window.CCPM_DATOS = " . $j($salida) . ";\n";
+    echo "window.CCPM_AGENDA = { actividades: window.CCPM_DATOS.actividades, cerrados: " . $j(CERRADOS) . " };\n";
+} catch (Throwable $e) {
+    error_log('api/datos: ' . $e->getMessage());
+    echo "/* contenido dinámico no disponible: se usa el respaldo */\n";
+}

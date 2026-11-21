@@ -104,3 +104,33 @@ details.accion form{padding:0 16px 16px}
   .top{padding:10px 16px;position:static}.mainContent{padding:20px 16px 60px}
   .dos{grid-template-columns:1fr}dl.ficha{grid-template-columns:1fr}dl.ficha dt{margin-top:6px}
 }
+
+/* Editor de contenido y biblioteca */
+.foto-principal{border:1px dashed #ccc;border-radius:8px;min-height:120px;display:grid;place-items:center;overflow:hidden;background:#fafafa}
+.foto-principal img{width:100%;max-height:260px;object-fit:cover;display:block}
+.galeria-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.galeria-edit figure{position:relative;margin:0}
+.galeria-edit img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.galeria-edit button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:#000c;color:#fff;font-weight:800;line-height:1}
+.previa-tarjeta{border:1px solid #ddd;border-radius:8px;overflow:hidden;background:#fff;max-width:340px}
+.pv-img{aspect-ratio:2/1;background:linear-gradient(135deg,#0b0b0b,#4a0006)}
+.pv-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pv-cuerpo{padding:14px;display:grid;gap:4px}
+.pv-tipo{color:var(--red);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.pv-cuerpo b{font-family:"Barlow Condensed";font-size:22px;text-transform:uppercase;line-height:1}
+.pv-cuerpo p{margin:0;color:#555;font-size:13px}
+.selector{position:fixed;inset:0;background:#0009;z-index:50;display:grid;place-items:center;padding:16px}
+.selector[hidden]{display:none}
+.selector-caja{background:#fff;border-radius:10px;width:min(900px,100%);max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
+.selector-cab{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #eee}
+.selector-cab h2{margin:0}
+.selector-grid{padding:16px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.selector-grid button{border:0;padding:0;background:none;border-radius:6px;overflow:hidden}
+.selector-grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.selector-grid button:hover{outline:3px solid #181818}
+.biblioteca{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.biblioteca figure{margin:0;border:1px solid var(--edge);border-radius:9px;background:#fff;overflow:hidden}
+.biblioteca img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.biblioteca figcaption{padding:10px}
+.enlace-borrar{border:0;background:none;color:var(--red);font-size:12px;font-weight:700;padding:6px 0 0;cursor:pointer}
+fieldset[disabled] .btn{opacity:.5}

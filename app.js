@@ -32,7 +32,10 @@
   const FONDOS = ["f-via", "f-rojo", "f-estrella", "f-gris"];
 
   // ---------- Contenido ----------
-  const EXPOS = [
+  // El contenido publicado desde el panel «Soy socio» llega en window.CCPM_DATOS (api/datos.php).
+  // Los arreglos escritos aquí son solo un RESPALDO por si la base de datos no responde.
+  const DIN = window.CCPM_DATOS || null;
+  const EXPOS_RESPALDO = [
     { id: "rieles-memoria", titulo: "Rieles de la memoria", sub: "Historia ferroviaria y movimiento obrero", desc: "Fotografías, herramientas y testimonios de las y los trabajadores que levantaron la vía férrea y sus comunidades.", sala: "Sala Andén", horario: "10:00 a 19:00", desde: "2026-11-05", hasta: "2027-03-07", entrada: "Entrada liberada", reserva: true, destacada: true },
     { id: "estacion-oficios", titulo: "Estación de oficios", sub: "Manos que construyen", desc: "Una muestra sobre los oficios tradicionales: herrería, carpintería, tejido y tipografía, con demostraciones en vivo los fines de semana.", sala: "Galería Maestranza", horario: "10:00 a 19:00", desde: "2026-10-15", hasta: "2027-01-10", entrada: "Entrada liberada", reserva: false },
     { id: "jugar-en-el-anden", titulo: "Jugar en el andén", sub: "Un espacio de arte para jugar e imaginar", desc: "Instalación interactiva para infancias: trenes de cartón, mapas gigantes y sonidos del viaje.", sala: "Galería Vagón Infantil", horario: "Martes a domingo", desde: "2026-06-11", hasta: "2027-05-30", entrada: "Entrada gratuita", reserva: true },
@@ -41,11 +44,13 @@
     { id: "durmientes", titulo: "Durmientes", sub: "Escultura en madera recuperada", desc: "Obras creadas con durmientes de ferrocarril en desuso, por artistas de la región.", sala: "Patio de Maniobras", horario: "10:00 a 19:00", desde: "2026-03-01", hasta: "2026-07-31", entrada: "Finalizada", reserva: false, anterior: true }
   ];
 
-  // Eventos y días cerrados: ver datos-agenda.js (compartido con /agendar)
+  const EXPOS = (DIN ? DIN.exposiciones : EXPOS_RESPALDO).map((e) => Object.assign({}, e, { futura: d(e.desde) > HOY, anterior: d(e.hasta) < HOY }));
+
+  // Eventos y días cerrados: api/datos.php o, de respaldo, datos-agenda.js (compartido con /agendar)
   const ACTIVIDADES = window.CCPM_AGENDA.actividades;
   const horaTxt = (a) => (a.hora ? `${a.hora}${a.horaFin ? "–" + a.horaFin : ""} h` : "Horario por confirmar");
 
-  const EDUCACION = [
+  const EDUCACION_RESPALDO = [
     { titulo: "Recorridos para comunidades", desc: "Visitas mediadas para colegios, juntas de vecinos, sindicatos y organizaciones sociales.", tipo: "Visitas mediadas", ruta: "#/contacto" },
     { titulo: "Material para leer y experimentar", desc: "Guías narradas y fichas descargables que profundizan los contenidos de cada exposición.", tipo: "Material educativo", ruta: "#/educacion" },
     { titulo: "Espacio Lector", desc: "Biblioteca abierta con libros, revistas y archivos sobre trabajo, arte y territorio.", tipo: "Espacio", ruta: "#/educacion" },
@@ -53,11 +58,14 @@
     { titulo: "Comunidades", desc: "Un espacio de acogida y trabajo conjunto con organizaciones del territorio.", tipo: "Programa", ruta: "#/centro" }
   ];
 
-  const NOTICIAS = [
+  const NOTICIAS_RESPALDO = [
     { id: "n1", titulo: "Abre «Rieles de la memoria», nuestra gran muestra de verano", bajada: "Más de 200 piezas del archivo ferroviario se exhiben por primera vez.", fecha: "2026-11-05" },
     { id: "n2", titulo: "Convocatoria abierta para talleristas 2027", bajada: "Buscamos propuestas de talleres en oficios, artes y memoria comunitaria.", fecha: "2026-11-01" },
     { id: "n3", titulo: "El Centro recibe a 3.000 estudiantes en su programa escolar", bajada: "Los recorridos mediados se consolidan como el corazón del área educativa.", fecha: "2026-10-20" }
   ];
+
+  const EDUCACION = DIN ? DIN.educacion : EDUCACION_RESPALDO;
+  const NOTICIAS = DIN ? DIN.noticias : NOTICIAS_RESPALDO;
 
   const TIENDAS = [
     { titulo: "La Tienda", desc: "Una selección de diseño, libros, gráfica y objetos del centro.", horario: "Lunes a domingo: 10:00 a 19:00 horas." },
@@ -88,13 +96,17 @@
 
   // ---------- Plantillas ----------
   const meta = (items) => `<ul class="meta">${items.filter((x) => x && x[1]).map(([i, t]) => `<li>${ICO[i]}<span>${esc(t)}</span></li>`).join("")}</ul>`;
-  const imagen = (texto, i, estado, verde) =>
-    `<div class="imagen"><div class="fondo ${FONDOS[i % FONDOS.length]}"></div>${estado ? `<span class="estado${verde ? " verde" : ""}">${esc(estado)}</span>` : ""}<span class="marca-agua" aria-hidden="true">${esc(texto)}</span></div>`;
+  const imagen = (texto, i, estado, verde, foto) =>
+    `<div class="imagen">${foto ? `<img class="foto" src="${esc(foto.mini || foto.url)}" alt="${esc(foto.alt || "")}" loading="lazy">` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}${estado ? `<span class="estado${verde ? " verde" : ""}">${esc(estado)}</span>` : ""}<span class="marca-agua" aria-hidden="true">${esc(texto)}</span></div>`;
+  // Texto largo escrito en el panel: párrafos separados por línea en blanco.
+  const parrafos = (t) => String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const galeriaHtml = (g) => (g && g.length ? `<div class="galeria-pub">${g.map((f) => `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.mini)}" alt="${esc(f.alt || "")}" loading="lazy"></a>`).join("")}</div>` : "");
+  const fotoDetalle = (o) => (o.img ? `<img class="foto-detalle" src="${esc(o.img.url)}" alt="${esc(o.img.alt || o.titulo)}">` : "");
 
   function tarjetaExpo(e, i) {
     const vigente = !e.futura && !e.anterior;
     return `<article class="tarjeta">
-      ${imagen(e.titulo.split(" ")[0], i, e.futura ? "Próximamente" : e.anterior ? "Finalizada" : e.entrada, vigente)}
+      ${imagen(e.titulo.split(" ")[0], i, e.futura ? "Próximamente" : e.anterior ? "Finalizada" : e.entrada, vigente, e.img)}
       <div class="cuerpo">
         <span class="tipo">Exposición</span>
         <h3>${esc(e.titulo)}</h3>
@@ -108,7 +120,7 @@
   }
   function tarjetaAct(a, i) {
     return `<article class="tarjeta">
-      ${imagen(a.tipo, i + 1, a.inscripcion ? "Inscripciones abiertas" : "", true)}
+      ${imagen(a.tipo, i + 1, a.inscripcion ? "Inscripciones abiertas" : "", true, a.img)}
       <div class="cuerpo">
         <span class="tipo">${esc(a.tipo)}</span>
         <h3>${esc(a.titulo)}</h3>
@@ -121,7 +133,7 @@
   }
   function tarjetaSimple(o, i, tipo, ruta, extra) {
     return `<article class="tarjeta">
-      ${imagen(o.titulo.split(" ")[0], i + 2, extra || "", true)}
+      ${imagen(o.titulo.split(" ")[0], i + 2, extra || "", true, o.img)}
       <div class="cuerpo">
         <span class="tipo">${esc(tipo || o.tipo || "")}</span>
         <h3>${esc(o.titulo)}</h3>
@@ -146,26 +158,31 @@
 
   const PAGINAS = {
     inicio() {
-      const dest = EXPOS.find((e) => e.destacada);
+      const vig = vigentes();
+      const dest = vig.find((e) => e.destacada) || vig[0] || EXPOS.find((e) => e.futura) || EXPOS[0];
+      const otra = vig.find((e) => e !== dest);
+      const cierra = vig.filter((e) => e !== dest && e !== otra).sort((a, b) => d(a.hasta) - d(b.hasta))[0];
+      const prox = proximasActs()[0];
+      const fondoTile = (o, f) => (o && o.img ? `<img class="fondo foto" src="${esc(o.img.url)}" alt="" loading="lazy">` : `<div class="fondo ${f}"></div>`);
       return `
       <section class="hero"><div class="contenedor" style="padding:0">
         <div class="hero-grid">
-          <a class="tile f-sombra" href="#/exposicion/${dest.id}"><div class="fondo f-via"></div>
-            <span class="etiqueta">Nueva exposición</span>
+          ${dest ? `<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
+            <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2>
             <p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p>
-          </a>
-          <a class="tile f-sombra" href="#/exposicion/jugar-en-el-anden"><div class="fondo f-rojo"></div>
-            <span class="etiqueta" style="background:#0b0b0b">Infancias</span>
-            <h3>Jugar en el andén</h3><p>Un espacio de arte para jugar e imaginar · Martes a domingo · Gratuito</p>
-          </a>
-          <a class="tile f-sombra" href="#/actividades"><div class="fondo f-estrella"></div>
-            <span class="etiqueta">Extensión</span>
-            <h3>Actividades y eventos</h3><p>Conciertos, conversatorios y aniversarios</p>
+          </a>` : ""}
+          ${otra ? `<a class="tile f-sombra" href="#/exposicion/${esc(otra.id)}">${fondoTile(otra, "f-rojo")}
+            <span class="etiqueta" style="background:#0b0b0b">Exposición</span>
+            <h3>${esc(otra.titulo)}</h3><p>${esc(otra.sub || "")}</p>
+          </a>` : ""}
+          <a class="tile f-sombra" href="${prox ? `#/actividad/${esc(prox.id)}` : "#/actividades"}">${fondoTile(prox, "f-estrella")}
+            <span class="etiqueta">${prox ? "Próxima actividad" : "Extensión"}</span>
+            <h3>${prox ? esc(prox.titulo) : "Actividades y eventos"}</h3><p>${prox ? `${esc(textoFecha(prox))} · ${esc(horaTxt(prox))}` : "Conciertos, conversatorios y aniversarios"}</p>
           </a>
         </div>
         <div class="tile-fila">
-          <a class="tile f-sombra" href="#/exposicion/afiches-de-lucha"><div class="fondo f-gris"></div><span class="etiqueta">Últimas semanas</span><h3>Afiches de lucha</h3></a>
+          ${cierra ? `<a class="tile f-sombra" href="#/exposicion/${esc(cierra.id)}">${fondoTile(cierra, "f-gris")}<span class="etiqueta">Hasta el ${fmtCorto(d(cierra.hasta))}</span><h3>${esc(cierra.titulo)}</h3></a>` : ""}
           ${TIENDA_HABILITADA ? `<a class="tile f-sombra" href="#/tiendas"><div class="fondo f-rojo"></div><span class="etiqueta" style="background:#0b0b0b">La Tienda</span><h3>Diseño, arte y libros</h3><p>Lunes a domingo · 10:00 a 19:00 h</p></a>` : ""}
         </div>
       </div></section>
@@ -306,7 +323,7 @@
     if (!e) return null;
     return `${banner(e.titulo, e.sub, "f-via", `<a href="#/exposiciones">Exposiciones</a> / ${esc(e.titulo)}`)}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa"><p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p></div>
+        <div class="prosa">${fotoDetalle(e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}${galeriaHtml(e.galeria)}</div>
         <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["entrada", e.entrada]])}
           ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>
       </div></section>`;
@@ -316,7 +333,7 @@
     if (!a) return null;
     return `${banner(a.titulo, a.tipo, "f-estrella", `<a href="#/actividades">Actividades y talleres</a> / ${esc(a.titulo)}`)}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa"><p>${esc(a.desc)}</p></div>
+        <div class="prosa">${fotoDetalle(a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}${galeriaHtml(a.galeria)}</div>
         <div>${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
           ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>
       </div></section>`;
@@ -325,7 +342,7 @@
     const n = NOTICIAS.find((x) => x.id === id);
     if (!n) return null;
     return `${banner(n.titulo, fmt(d(n.fecha)), "f-gris", `<a href="#/noticias">Noticias</a>`)}
-      <section class="seccion"><div class="contenedor"><div class="prosa"><p><strong>${esc(n.bajada)}</strong></p><p>Texto completo de la noticia por completar.</p></div></div></section>`;
+      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria)}</div></div></section>`;
   }
 
   // ---------- Router ----------
