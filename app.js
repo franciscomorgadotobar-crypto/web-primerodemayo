@@ -16,6 +16,8 @@
   const HOY = new Date(); HOY.setHours(0, 0, 0, 0);
   // Reactivar en el futuro sin eliminar la funcionalidad de reservas y tickets.
   const TICKETS_HABILITADOS = false;
+  // Tienda oculta del sitio público; cambiar a true para volver a mostrarla.
+  const TIENDA_HABILITADA = false;
   const store = {
     get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -174,7 +176,7 @@
         </div>
         <div class="tile-fila">
           <a class="tile f-sombra" href="#/exposicion/afiches-de-lucha"><div class="fondo f-gris"></div><span class="etiqueta">Últimas semanas</span><h3>Afiches de lucha</h3></a>
-          <a class="tile f-sombra" href="#/tiendas"><div class="fondo f-rojo"></div><span class="etiqueta" style="background:#0b0b0b">La Tienda</span><h3>Diseño, arte y libros</h3><p>Lunes a domingo · 10:00 a 19:00 h</p></a>
+          ${TIENDA_HABILITADA ? `<a class="tile f-sombra" href="#/tiendas"><div class="fondo f-rojo"></div><span class="etiqueta" style="background:#0b0b0b">La Tienda</span><h3>Diseño, arte y libros</h3><p>Lunes a domingo · 10:00 a 19:00 h</p></a>` : ""}
         </div>
       </div></section>
       ${seccion("Exposiciones", `<div class="grilla g3">${vigentes().slice(0, 3).map(tarjetaExpo).join("")}</div>`, { link: "#/exposiciones", linkTxt: "Ver todas" })}
@@ -235,7 +237,7 @@
           <thead><tr><th>Espacio</th><th>Días</th><th>Horario</th></tr></thead>
           <tbody>
             <tr><td>Exposiciones</td><td>Martes a domingo</td><td>10:00 – 19:00 h</td></tr>
-            <tr><td>Tienda</td><td>Lunes a domingo</td><td>10:00 – 19:00 h</td></tr>
+            ${TIENDA_HABILITADA ? `<tr><td>Tienda</td><td>Lunes a domingo</td><td>10:00 – 19:00 h</td></tr>` : ""}
             <tr><td>Espacio Lector</td><td>Martes a sábado</td><td>10:30 – 18:00 h</td></tr>
             <tr><td>Cerrado</td><td colspan="2">01 de enero, 18 y 19 de septiembre y 25 de diciembre</td></tr>
           </tbody>
@@ -280,7 +282,7 @@
       const p = [
         ["¿Las exposiciones tienen costo?", "No. Todas nuestras exposiciones y la mayoría de las actividades son gratuitas."],
         ["¿Cómo participo en actividades con cupos limitados?", "Revisa la información de cada actividad o escríbenos desde Contacto para consultar sobre cupos y participación."],
-        ["¿Qué días abren?", "Las exposiciones abren de martes a domingo de 10:00 a 19:00 h. La tienda abren todos los días."],
+        ["¿Qué días abren?", "Las exposiciones abren de martes a domingo de 10:00 a 19:00 h."],
         ["¿Puedo venir con mi curso u organización?", "Sí. Agenda un recorrido mediado desde la página de contacto, eligiendo el motivo «Visitas mediadas»."],
         ["¿El centro es accesible?", "Contamos con rampas, ascensor y baños accesibles en todos los niveles."]
       ];
@@ -294,7 +296,7 @@
     trabaja: () => paginaTexto("Trabaja con nosotros", "Convocatorias abiertas.", ["Publicamos aquí las convocatorias para cargos, talleristas y voluntariado. Si quieres proponer un taller, escríbenos desde contacto eligiendo «Propuesta de taller»."], true),
 
     mapa() {
-      const links = [["Inicio", "#/"], ["Exposiciones", "#/exposiciones"], ["Actividades y talleres", "#/actividades"], ["Educación", "#/educacion"], ["El Centro", "#/centro"], ["Tienda", "#/tiendas"], ["Noticias", "#/noticias"], ["Contacto", "#/contacto"], ["Preguntas frecuentes", "#/faq"], ["Arriendo de espacios", "#/arriendo"], ["Transparencia", "#/transparencia"], ["Trabaja con nosotros", "#/trabaja"], ["Términos y condiciones", "#/terminos"]];
+      const links = [["Inicio", "#/"], ["Exposiciones", "#/exposiciones"], ["Actividades y talleres", "#/actividades"], ["Educación", "#/educacion"], ["El Centro", "#/centro"], ["Noticias", "#/noticias"], ["Contacto", "#/contacto"], ["Preguntas frecuentes", "#/faq"], ["Arriendo de espacios", "#/arriendo"], ["Transparencia", "#/transparencia"], ["Trabaja con nosotros", "#/trabaja"], ["Términos y condiciones", "#/terminos"]];
       return `${banner("Mapa del sitio", "", "f-gris")}
       <section class="seccion"><div class="contenedor"><ul class="prosa" style="list-style:none;display:grid;gap:10px">
         ${links.map(([t, h]) => `<li><a href="${h}" class="ver-todo">${t}</a></li>`).join("")}
@@ -346,6 +348,7 @@
     else if (ruta === "exposicion") html = detalleExpo(id);
     else if (ruta === "actividad") html = detalleAct(id);
     else if (ruta === "noticia") html = detalleNoticia(id);
+    else if (ruta === "tiendas" && !TIENDA_HABILITADA) html = null;
     else if (PAGINAS[ruta]) html = PAGINAS[ruta]();
     if (!html) html = paginaTexto("Página no encontrada", "", ["La página que buscas no existe o cambió de vía."], false);
     app.innerHTML = html;
@@ -437,7 +440,7 @@
     const acts = actividadesDel(f), expos = exposDel(f);
     let h = `<h3>${DIAS[f.getDay()]} ${fmt(f)}</h3>`;
     if (estaCerrado(f)) h += `<p class="vacio">El centro permanece cerrado este día.</p>`;
-    else if (!acts.length && !expos.length) h += `<p class="vacio">${f.getDay() === 1 ? "Los lunes las salas de exposición están cerradas. La tienda abren de 10:00 a 19:00 h." : "No hay actividades programadas este día."}</p>`;
+    else if (!acts.length && !expos.length) h += `<p class="vacio">${f.getDay() === 1 ? "Los lunes las salas de exposición están cerradas." : "No hay actividades programadas este día."}</p>`;
     h += acts.map((a) => `<div class="item-agenda"><span class="hora"${a.hora ? "" : ' style="font-size:.8rem;line-height:1.1"'}>${a.hora || "Hora por confirmar"}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.tipo)}${a.lugar ? " · " + esc(a.lugar) : ""}</small><br>
       <a href="#/actividad/${a.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && a.inscripcion ? ` · <button type="button" data-reservar="act:${a.id}" data-fecha="${iso(f)}">Inscribirme</button>` : ""}</div></div>`).join("");
     if (expos.length) h += `<h3 style="margin-top:20px">Exposiciones abiertas</h3>` + expos.map((e) => `<div class="item-agenda"><span class="hora" style="font-size:1rem">10–19</span><div><b>${esc(e.titulo)}</b><small>${esc(e.sala)}</small><br>
@@ -551,7 +554,7 @@
     ...ACTIVIDADES.map((a) => ({ t: a.titulo, s: a.tipo + " " + a.desc + " " + (a.lugar || ""), h: `#/actividad/${a.id}`, c: a.tipo })),
     ...NOTICIAS.map((n) => ({ t: n.titulo, s: n.bajada, h: `#/noticia/${n.id}`, c: "Noticia" })),
     ...EDUCACION.map((x) => ({ t: x.titulo, s: x.desc, h: x.ruta, c: "Educación" })),
-    ...TIENDAS.map((x) => ({ t: x.titulo, s: x.desc, h: "#/tiendas", c: "Tienda" })),
+    ...(TIENDA_HABILITADA ? TIENDAS.map((x) => ({ t: x.titulo, s: x.desc, h: "#/tiendas", c: "Tienda" })) : []),
     { t: "Contacto", s: "escríbenos mensaje correo", h: "#/contacto", c: "Página" },
     { t: "Preguntas frecuentes", s: "faq horarios accesibilidad actividades", h: "#/faq", c: "Página" },
     { t: "Horarios y visita", s: "visítanos horario abierto cerrado", h: "#/centro", c: "Página" },
@@ -571,6 +574,7 @@
   $("#anio").textContent = HOY.getFullYear();
   // Ocultar por defecto las interfaces de tickets y reservas hasta su habilitación.
   ["btnTickets", "panelTickets", "modalReserva"].forEach((id) => { document.getElementById(id).hidden = !TICKETS_HABILITADOS; });
+  $$("[data-tienda]").forEach((el) => { el.hidden = !TIENDA_HABILITADA; });
   guardarTickets();
   render();
 })();
