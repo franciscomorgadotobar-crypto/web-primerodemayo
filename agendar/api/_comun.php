@@ -42,6 +42,8 @@ function db(): PDO {
         error_log('agenda db: ' . $e->getMessage());
         responder(['ok' => false, 'error' => 'No pudimos conectar con la base de datos.'], 503);
     }
+    // Misma intercalación que las tablas, para que las comparaciones de texto no fallen.
+    $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_solicitudes (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         fecha DATE NOT NULL,

@@ -92,16 +92,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $galJson = json_encode($gal);
         if ($c && $id) {
             $pdo->prepare("UPDATE contenidos SET titulo = ?, datos = ?, cuerpo = ?, imagen_id = ?, galeria = ?, estado = ?, actualizado = NOW(), actualizado_por = ?,
-                           publicado = IF(? = 'publicado' AND publicado IS NULL, NOW(), publicado) WHERE id = ?")
-                ->execute([$titulo, $json, $cuerpo, $imagenId, $galJson, $destino, $u['id'], $destino, $id]);
+                           publicado = IF(? = 1 AND publicado IS NULL, NOW(), publicado) WHERE id = ?")
+                ->execute([$titulo, $json, $cuerpo, $imagenId, $galJson, $destino, $u['id'], (int)($destino === 'publicado'), $id]);
         } else {
             $base = slug_de($titulo); $slug = $base; $n = 2;
             $ex = $pdo->prepare("SELECT COUNT(*) FROM contenidos WHERE tipo = ? AND slug = ?");
             while (true) { $ex->execute([$tipo, $slug]); if (!(int)$ex->fetchColumn()) break; $slug = "{$base}-" . $n++; }
             $orden = (int)$pdo->query("SELECT COALESCE(MAX(orden),0)+1 FROM contenidos WHERE tipo = " . $pdo->quote($tipo))->fetchColumn();
             $pdo->prepare("INSERT INTO contenidos (tipo, slug, titulo, estado, datos, cuerpo, imagen_id, galeria, orden, creado, creado_por, actualizado, actualizado_por, publicado)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, NOW(), ?, IF(? = 'publicado', NOW(), NULL))")
-                ->execute([$tipo, $slug, $titulo, $destino, $json, $cuerpo, $imagenId, $galJson, $orden, $u['id'], $u['id'], $destino]);
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, NOW(), ?, IF(? = 1, NOW(), NULL))")
+                ->execute([$tipo, $slug, $titulo, $destino, $json, $cuerpo, $imagenId, $galJson, $orden, $u['id'], $u['id'], (int)($destino === 'publicado')]);
             $id = (int)$pdo->lastInsertId();
         }
         hist_contenido($id, $destino === 'publicado' ? 'publicado' : ($destino === 'revision' ? 'enviado a revisión' : 'guardado como borrador'));
