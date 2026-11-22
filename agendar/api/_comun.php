@@ -283,39 +283,137 @@ function bloque_txt(string $b): string {
     return "{$x['nombre']} ({$x['desde']} a {$x['hasta']} h)";
 }
 
-/* Envía un correo. Si se entrega $html, va como multipart/alternative (HTML + texto). */
+/* ================= CORREOS =================
+   Todos los correos del sitio usan la misma plantilla visual (cabecera negra con logo, franja roja, pie).
+   - Si se llama enviar_correo() solo con texto, el texto se convierte automáticamente a la plantilla:
+       · la primera línea «Hola …:» se destaca como saludo,
+       · líneas «Etiqueta: valor» seguidas se muestran como ficha,
+       · una línea que es solo un enlace se convierte en botón rojo,
+       · líneas en MAYÚSCULAS se muestran como subtítulo rojo.
+   - El newsletter arma su propio contenido con correo_plantilla(). */
+
+const CF = "font-family:Arial,Helvetica,sans-serif;";
+const CT = "font-family:'Arial Narrow','Helvetica Neue',Arial,sans-serif;";
+const CORREO_IG = 'https://www.instagram.com/centroculturalprimerodemayo/';
+
+function ch(string $v): string { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
+
+/* Saludo para correos automáticos a datos escritos por el público: si el nombre parece un enlace o correo, no se usa
+   (evita que alguien use los formularios para enviar textos a terceros). */
+function saludo_seguro(string $nombre): string {
+    $n = trim($nombre);
+    if ($n === '' || preg_match('~https?:|www\.|@|\.(com|cl|net|org|ru|xyz)~i', $n)) return 'Hola:';
+    return 'Hola ' . mb_substr($n, 0, 60) . ':';
+}
+
+function correo_boton(string $url, string $texto): string {
+    return '<tr><td style="padding:6px 32px 18px"><a href="' . ch($url) . '" style="display:inline-block;background:#e3000f;color:#ffffff;' . CT
+        . 'font-size:15px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:13px 24px">' . ch($texto) . '</a></td></tr>';
+}
+
+/* Plantilla común. $cuerpo son filas <tr> ya armadas (HTML seguro). $pieExtra: HTML seguro (ej. enlace de baja). */
+function correo_plantilla(string $titulo, string $subtitulo, string $cuerpo, string $preheader = '', string $pieExtra = ''): string {
+    $base = url_base();
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<meta name="color-scheme" content="light"><title>' . ch($titulo) . '</title></head>'
+        . '<body style="margin:0;padding:0;background:#ececec">'
+        . ($preheader !== '' ? '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' . ch($preheader) . '</div>' : '')
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ececec"><tr><td align="center" style="padding:24px 10px">'
+        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-collapse:collapse">'
+        . '<tr><td style="background:#0b0b0b;padding:26px 32px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+        . '<td width="64" valign="middle"><img src="' . ch($base) . '/img/logo-correo.png" width="56" height="56" alt="Centro Cultural Primero de Mayo" style="display:block;border:0"></td>'
+        . '<td valign="middle" style="padding-left:14px;' . CT . 'font-weight:bold;text-transform:uppercase;line-height:20px">'
+        . '<div style="color:#ffffff;font-size:18px;letter-spacing:1px">Centro Cultural</div><div style="color:#e3000f;font-size:15px;letter-spacing:3px">Primero de Mayo</div></td>'
+        . '</tr></table></td></tr>'
+        . '<tr><td style="background:#e3000f;height:6px;line-height:6px;font-size:6px">&nbsp;</td></tr>'
+        . '<tr><td style="padding:32px 32px 4px;' . CT . (mb_strlen($titulo) > 26 ? 'font-size:28px;line-height:32px;' : 'font-size:38px;line-height:40px;') . 'font-weight:bold;text-transform:uppercase;color:#111111">' . ch($titulo) . '</td></tr>'
+        . ($subtitulo !== '' ? '<tr><td style="padding:0 32px 6px;' . CT . 'font-size:15px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#e3000f">' . ch($subtitulo) . '</td></tr>' : '')
+        . '<tr><td style="padding:10px 0 0"></td></tr>'
+        . $cuerpo
+        . '<tr><td style="padding:22px 0 0"></td></tr>'
+        . '<tr><td style="background:#0b0b0b;padding:26px 32px;' . CF . 'font-size:13px;line-height:20px;color:#bbbbbb">'
+        . '<div style="' . CT . 'color:#ffffff;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Centro Cultural <span style="color:#e3000f">Primero de Mayo</span></div>'
+        . '1º de Mayo 147, San Bernardo<br>'
+        . '<a href="' . ch($base) . '" style="color:#ffffff">culturasanbernardo.cl</a> · <a href="' . CORREO_IG . '" style="color:#ffffff">Instagram</a> · <a href="mailto:' . REMITENTE . '" style="color:#ffffff">' . REMITENTE . '</a>'
+        . ($pieExtra !== '' ? '<div style="margin-top:16px;font-size:11px;color:#888888">' . $pieExtra . '</div>' : '')
+        . '</td></tr></table></td></tr></table></body></html>';
+}
+
+/* Texto de un botón según el destino del enlace. */
+function correo_texto_boton(string $url): string {
+    return match (true) {
+        str_contains($url, '/socio/activar.php') => 'Crear mi contraseña',
+        str_contains($url, '/socio/') => 'Abrir en el panel',
+        str_contains($url, '/agendar/respuesta.php') => 'Responder aquí',
+        str_contains($url, '/agendar/') => 'Ver disponibilidad',
+        str_contains($url, '/newsletter/baja.php') => 'Darme de baja',
+        default => 'Abrir enlace',
+    };
+}
+
+/* Convierte un correo de texto en la plantilla visual. */
+function correo_desde_texto(string $asunto, string $texto): string {
+    $titulo = trim(explode('·', $asunto)[0]);
+    $lineas = preg_split('/\R/u', trim($texto));
+    $html = '';
+    $parrafo = [];
+    $ficha = [];
+    $cerrarParrafo = function () use (&$parrafo, &$html) {
+        if (!$parrafo) return;
+        $t = implode("\n", $parrafo);
+        $t = preg_replace('~(https?://[^\s<]+)~', '<a href="$1" style="color:#e3000f">$1</a>', nl2br(ch($t), false));
+        $html .= '<tr><td style="padding:0 32px 14px;' . CF . 'font-size:16px;line-height:24px;color:#222222">' . $t . '</td></tr>';
+        $parrafo = [];
+    };
+    $cerrarFicha = function () use (&$ficha, &$html) {
+        if (!$ficha) return;
+        $filas = '';
+        foreach ($ficha as [$k, $v]) {
+            $filas .= '<tr><td valign="top" style="padding:8px 12px;' . CF . 'font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#777777;width:120px;border-bottom:1px solid #eeeeee">' . ch($k)
+                . '</td><td style="padding:8px 12px;' . CF . 'font-size:15px;color:#111111;border-bottom:1px solid #eeeeee">' . nl2br(ch($v), false) . '</td></tr>';
+        }
+        $html .= '<tr><td style="padding:4px 32px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-left:4px solid #e3000f;background:#f7f7f7">' . $filas . '</table></td></tr>';
+        $ficha = [];
+    };
+    foreach ($lineas as $i => $l) {
+        $l = rtrim($l);
+        if ($l === '' || $l === '--') { $cerrarParrafo(); $cerrarFicha(); continue; }
+        if ($i === 0 && preg_match('/^Hola\b.*:$/u', $l)) {
+            $html .= '<tr><td style="padding:0 32px 14px;' . CF . 'font-size:17px;font-weight:bold;color:#111111">' . ch($l) . '</td></tr>';
+            continue;
+        }
+        if (preg_match('~^\s*(https?://\S+)\s*$~', $l, $m)) { $cerrarParrafo(); $cerrarFicha(); $html .= correo_boton($m[1], correo_texto_boton($m[1])); continue; }
+        if (preg_match('/^([A-ZÁÉÍÓÚÑa-záéíóúñ][\wÁÉÍÓÚÑáéíóúñ ]{1,24}):\s{1,}(\S.*)$/u', $l, $m) && !str_contains($m[1], 'http')) { $cerrarParrafo(); $ficha[] = [trim($m[1]), trim($m[2])]; continue; }
+        if (mb_strlen($l) > 3 && $l === mb_strtoupper($l) && preg_match('/[A-ZÁÉÍÓÚÑ]{3}/u', $l) && !preg_match('/^[=\-•]/u', $l)) {
+            $cerrarParrafo(); $cerrarFicha();
+            $html .= '<tr><td style="padding:16px 32px 10px;' . CT . 'font-size:13px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:#e3000f">★&nbsp;&nbsp;' . ch($l) . '</td></tr>';
+            continue;
+        }
+        $cerrarFicha();
+        $parrafo[] = $l;
+    }
+    $cerrarParrafo(); $cerrarFicha();
+    return correo_plantilla($titulo, '', $html, mb_substr(preg_replace('/\s+/', ' ', $texto), 0, 120));
+}
+
+/* Envía un correo con la plantilla del centro (HTML + texto). Si no se entrega $html, se genera desde el texto. */
 function enviar_correo(string $para, string $asunto, string $cuerpo, ?string $responderA = null, array $extra = [], ?string $html = null): bool {
     $remitente = REMITENTE;
+    $html ??= correo_desde_texto($asunto, $cuerpo);
+    $b = 'ccpm-' . bin2hex(random_bytes(12));
     $cab = [
         'From: =?UTF-8?B?' . base64_encode('Centro Cultural Primero de Mayo') . "?= <{$remitente}>",
         'MIME-Version: 1.0',
+        "Content-Type: multipart/alternative; boundary=\"{$b}\"",
     ];
-    if ($html !== null) {
-        $b = 'ccpm-' . bin2hex(random_bytes(12));
-        $cab[] = "Content-Type: multipart/alternative; boundary=\"{$b}\"";
-        $cuerpo = "--{$b}
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: quoted-printable
-
-" . quoted_printable_encode($cuerpo)
-            . "
---{$b}
-Content-Type: text/html; charset=UTF-8
-Content-Transfer-Encoding: quoted-printable
-
-" . quoted_printable_encode($html)
-            . "
---{$b}--
-";
-    } else {
-        $cab[] = 'Content-Type: text/plain; charset=UTF-8';
-        $cab[] = 'Content-Transfer-Encoding: 8bit';
-    }
+    $nl = "\r\n";
+    $mensaje = "--{$b}{$nl}Content-Type: text/plain; charset=UTF-8{$nl}Content-Transfer-Encoding: quoted-printable{$nl}{$nl}" . quoted_printable_encode($cuerpo)
+        . "{$nl}--{$b}{$nl}Content-Type: text/html; charset=UTF-8{$nl}Content-Transfer-Encoding: quoted-printable{$nl}{$nl}" . quoted_printable_encode($html)
+        . "{$nl}--{$b}--{$nl}";
     if ($responderA && filter_var($responderA, FILTER_VALIDATE_EMAIL)) $cab[] = "Reply-To: {$responderA}";
-    foreach ($extra as $linea) if (!preg_match('/[
-]/', $linea)) $cab[] = $linea;
-    $ok = @mail($para, '=?UTF-8?B?' . base64_encode($asunto) . '?=', $cuerpo, implode("\r\n", $cab), "-f{$remitente}");
-    if (!$ok) error_log("agenda: fallo enviando correo a {$para}");
+    foreach ($extra as $linea) if (!preg_match('/[\r\n]/', $linea)) $cab[] = $linea;
+    $ok = @mail($para, '=?UTF-8?B?' . base64_encode($asunto) . '?=', $mensaje, implode($nl, $cab), "-f{$remitente}");
+    if (!$ok) error_log("correo: fallo enviando a {$para}");
     return $ok;
 }
 

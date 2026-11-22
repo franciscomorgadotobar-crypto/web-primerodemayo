@@ -70,4 +70,30 @@ $cuerpo = "Nueva solicitud de agendamiento N° {$id}\n\n"
     . "Puedes responder este correo para escribirle directamente a la persona.\n";
 enviar_correo(AVISO_EMAIL, "Solicitud de agendamiento N° {$id} · " . fecha_txt($fecha->format('Y-m-d')), $cuerpo, $email);
 
+// Acuse de recibo para la persona (sin repetir textos libres que escribió, para que el formulario no sirva para enviar spam).
+$tiposValidos = ['Reunión', 'Taller o clase', 'Ensayo', 'Evento cultural', 'Celebración', 'Otro'];
+enviar_correo($email, "Recibimos tu solicitud N° {$id} · Centro Cultural Primero de Mayo",
+    saludo_seguro($nombre) . "
+
+"
+    . "Recibimos tu solicitud para usar un espacio del Centro Cultural Primero de Mayo. El equipo la revisará y te responderemos por correo.
+
+"
+    . "Solicitud: N° {$id}
+"
+    . "Fecha: " . fecha_txt($fecha->format('Y-m-d')) . "
+"
+    . "Horario: " . bloque_txt($bloque) . "
+"
+    . (in_array($tipo, $tiposValidos, true) ? "Actividad: {$tipo}
+" : '')
+    . "Estado: Pendiente de revisión
+
+"
+    . "Importante: la fecha queda reservada solo cuando te confirmemos la aprobación. Puede que te propongamos otra fecha u horario, o que te pidamos más información.
+
+"
+    . "Si necesitas agregar algo, responde este correo.
+", AVISO_EMAIL);
+
 responder(['ok' => true, 'id' => $id]);

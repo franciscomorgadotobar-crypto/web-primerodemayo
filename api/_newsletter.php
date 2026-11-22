@@ -138,36 +138,11 @@ function cartelera_html(?array $c = null): string {
     return $h;
 }
 
-/* Plantilla completa. $intro es HTML ya escapado. */
+/* Plantilla del newsletter: usa la plantilla común de todos los correos (correo_plantilla en _comun.php). */
 function news_plantilla(string $titulo, string $subtitulo, string $intro, string $contenido, string $preheader): string {
-    $base = url_base();
-    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        . '<meta name="color-scheme" content="light"><title>' . nh($titulo) . '</title></head>'
-        . '<body style="margin:0;padding:0;background:#ececec">'
-        . '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' . nh($preheader) . '</div>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ececec"><tr><td align="center" style="padding:24px 10px">'
-        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-collapse:collapse">'
-        // Cabecera
-        . '<tr><td style="background:#0b0b0b;padding:26px 32px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
-        . '<td width="64" valign="middle"><img src="' . nh($base) . '/img/logo-correo.png" width="56" height="56" alt="Centro Cultural Primero de Mayo" style="display:block;border:0"></td>'
-        . '<td valign="middle" style="padding-left:14px;' . NT . 'font-weight:bold;text-transform:uppercase;line-height:20px">'
-        . '<div style="color:#ffffff;font-size:18px;letter-spacing:1px">Centro Cultural</div><div style="color:#e3000f;font-size:15px;letter-spacing:3px">Primero de Mayo</div></td>'
-        . '</tr></table></td></tr>'
-        . '<tr><td style="background:#e3000f;height:6px;line-height:6px;font-size:6px">&nbsp;</td></tr>'
-        // Título
-        . '<tr><td style="padding:34px 32px 6px;' . NT . 'font-size:44px;line-height:44px;font-weight:bold;text-transform:uppercase;color:#111111">' . nh($titulo) . '</td></tr>'
-        . '<tr><td style="padding:0 32px;' . NT . 'font-size:15px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#e3000f">' . nh($subtitulo) . '</td></tr>'
-        . '<tr><td style="padding:22px 32px 0;' . NF . 'font-size:16px;line-height:24px;color:#222222">{{SALUDO}}<br><br>' . $intro . '</td></tr>'
-        . $contenido
-        // Pie
-        . '<tr><td style="padding:30px 0 0"></td></tr>'
-        . '<tr><td style="background:#0b0b0b;padding:26px 32px;' . NF . 'font-size:13px;line-height:20px;color:#bbbbbb">'
-        . '<div style="' . NT . 'color:#ffffff;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Centro Cultural <span style="color:#e3000f">Primero de Mayo</span></div>'
-        . '1º de Mayo 147, San Bernardo<br>'
-        . '<a href="' . nh($base) . '" style="color:#ffffff">culturasanbernardo.cl</a> · <a href="' . NEWS_IG . '" style="color:#ffffff">Instagram</a> · <a href="mailto:' . REMITENTE . '" style="color:#ffffff">' . REMITENTE . '</a>'
-        . '<div style="margin-top:16px;font-size:11px;color:#888888">Recibes este correo porque te suscribiste en nuestro sitio. <a href="{{BAJA}}" style="color:#bbbbbb">Darse de baja</a>.</div>'
-        . '</td></tr>'
-        . '</table></td></tr></table></body></html>';
+    $cuerpo = '<tr><td style="padding:12px 32px 0;' . NF . 'font-size:16px;line-height:24px;color:#222222">{{SALUDO}}<br><br>' . $intro . '</td></tr>' . $contenido;
+    return correo_plantilla($titulo, $subtitulo, $cuerpo, $preheader,
+        'Recibes este correo porque te suscribiste en nuestro sitio. <a href="{{BAJA}}" style="color:#bbbbbb">Darse de baja</a>.');
 }
 
 function news_html_cartelera(?array $c = null): string {

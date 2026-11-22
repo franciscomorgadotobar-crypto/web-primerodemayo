@@ -18,4 +18,16 @@ if (limite_superado('contacto', 5, 60)) responder(['ok' => false, 'error' => 'Re
 
 $ok = enviar_correo(AVISO_EMAIL, "Contacto web: {$motivo} · {$nombre}",
     "Mensaje desde el formulario de contacto de " . url_base() . "\n\nNombre: {$nombre}\nCorreo: {$email}\nMotivo: {$motivo}\n\n{$msg}\n\n(Responde este correo para escribirle directamente.)\n", $email);
+// Acuse de recibo genérico (no repite el mensaje: así el formulario no sirve para enviar textos a terceros).
+if ($ok) {
+    enviar_correo($email, 'Recibimos tu mensaje · Centro Cultural Primero de Mayo',
+        saludo_seguro($nombre) . "
+
+Gracias por escribirnos. Recibimos tu mensaje y te responderemos a este correo a la brevedad.
+
+"
+        . "Mientras tanto, revisa la agenda del centro:
+" . url_base() . "/#/actividades
+", AVISO_EMAIL);
+}
 responder($ok ? ['ok' => true] : ['ok' => false, 'error' => 'No pudimos enviar tu mensaje. Escríbenos a ' . REMITENTE], $ok ? 200 : 500);

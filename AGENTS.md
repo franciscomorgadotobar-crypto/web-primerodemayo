@@ -42,7 +42,9 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 - Suscripción: `api/newsletter.php` (envía de inmediato la bienvenida con la cartelera actual). Baja: `newsletter/baja.php` (enlace en cada correo).
 - Cartelera solo texto, armada con lo publicado (`cartelera_texto()` en `api/_newsletter.php`). Sale los días 1 y 15 a las 10:00 (Chile) vía `.github/workflows/newsletter.yml` → `api/newsletter-cron.php` (clave en el secreto `NEWSLETTER_CLAVE`; en el código solo su SHA-256). Envía por tandas de 40.
 - Panel: `socio/newsletter.php` (suscriptores, vista previa, prueba, envío manual).
-- Formulario de contacto: `api/contacto.php` → correo a `AVISO_EMAIL`.
+- Formulario de contacto: `api/contacto.php` → correo a `AVISO_EMAIL` + acuse de recibo a la persona.
+- **Todos los correos** usan la plantilla común (`correo_plantilla` / `correo_desde_texto` en `agendar/api/_comun.php`): basta escribir el texto y `enviar_correo()` lo convierte (ficha «Etiqueta: valor», enlaces solos = botón rojo). Vista previa en `socio/correos.php`.
+- Al solicitar un espacio, la persona recibe «Recibimos tu solicitud» (sin repetir textos libres, para evitar abuso).
 
 ## Reglas
 - Idioma: español de Chile.
