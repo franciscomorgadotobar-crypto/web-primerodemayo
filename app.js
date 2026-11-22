@@ -241,7 +241,7 @@
         <div class="seccion-cab"><h2 class="titulo">Visítanos</h2></div>
         <div class="prosa">
           <p><strong>1º de Mayo 147</strong>, 8071501 San Bernardo, Región Metropolitana.</p>
-          <p>Por ahora no tenemos horario de atención fijo: revisa la <a href="#/actividades" style="color:var(--rojo);font-weight:700">agenda</a> para saber cuándo hay actividades, o escríbenos a <a href="mailto:contacto@culturasanbernardo.cl" style="color:var(--rojo);font-weight:700">contacto@culturasanbernardo.cl</a>.</p>
+          <p>Por ahora no tenemos horario de atención fijo: revisa la <a href="#/actividades" style="color:var(--rojo);font-weight:700">agenda</a> para saber cuándo hay actividades, o escríbenos a <a href="mailto:contactocc1m@culturasanbernardo.cl" style="color:var(--rojo);font-weight:700">contactocc1m@culturasanbernardo.cl</a>.</p>
           <p><a class="btn btn-negro" href="https://www.google.com/maps/search/?api=1&query=1%C2%BA+de+Mayo+147%2C+San+Bernardo%2C+Regi%C3%B3n+Metropolitana" target="_blank" rel="noopener">Cómo llegar (Google Maps)</a></p>
         </div>
       </div></section>
@@ -266,7 +266,7 @@
     contacto() {
       return `${banner("Contacto", "Escríbenos y te responderemos a la brevedad.", "f-estrella")}
       <section class="seccion"><div class="contenedor">
-        <p class="prosa" style="margin-bottom:24px"><strong>1º de Mayo 147</strong>, San Bernardo · <a href="mailto:contacto@culturasanbernardo.cl" style="color:var(--rojo);font-weight:700">contacto@culturasanbernardo.cl</a> · <a href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:700">Instagram</a></p>
+        <p class="prosa" style="margin-bottom:24px"><strong>1º de Mayo 147</strong>, San Bernardo · <a href="mailto:contactocc1m@culturasanbernardo.cl" style="color:var(--rojo);font-weight:700">contactocc1m@culturasanbernardo.cl</a> · <a href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:700">Instagram</a></p>
         <form id="formContacto" novalidate style="max-width:760px">
           <div class="form-grid">
             <div class="campo"><label for="cNombre">Nombre *</label><input id="cNombre" required autocomplete="name"></div>

@@ -34,7 +34,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 
 ## Datos del centro
 - Dirección: 1º de Mayo 147, 8071501 San Bernardo, Región Metropolitana. Sin teléfono ni horario de atención publicados (no inventarlos).
-- Correo público: contacto@culturasanbernardo.cl (`REMITENTE` en `agendar/api/_comun.php`; todos los correos salen desde ahí). Avisos internos a `AVISO_EMAIL`.
+- Correo público: contactocc1m@culturasanbernardo.cl (`REMITENTE` en `agendar/api/_comun.php`; todos los correos salen desde ahí). Avisos internos a `AVISO_EMAIL`.
 - Instagram: https://www.instagram.com/centroculturalprimerodemayo/
 - Páginas retiradas: Preguntas frecuentes, Transparencia, Trabaja con nosotros, Tienda, Cafetería, botón English. No reponer sin instrucción.
 

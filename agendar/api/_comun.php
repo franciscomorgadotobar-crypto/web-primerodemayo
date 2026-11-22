@@ -17,7 +17,7 @@ const MAX_SOLICITUDES_POR_HORA = 5;
 // Casilla del centro que recibe las solicitudes y a la que responden las personas.
 const AVISO_EMAIL = 'culturasanbdo@gmail.com';
 // Casilla del dominio desde la que salen todos los correos (debe existir en Hostinger).
-const REMITENTE = 'contacto@culturasanbernardo.cl';
+const REMITENTE = 'contactocc1m@culturasanbernardo.cl';
 
 function config(): array {
     static $cfg = null;
