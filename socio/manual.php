@@ -5,6 +5,6 @@ requiere_login();
 $ruta = __DIR__ . '/_manual.pdf';
 if (!is_file($ruta)) { aviso('El manual aún no está disponible.', 'error'); redirigir('solicitudes.php'); }
 header('Content-Type: application/pdf');
-header('Content-Disposition: inline; filename="Manual-Soy-socio.pdf"');
+header('Content-Disposition: inline; filename="manual web cc1m.pdf"');
 header('Content-Length: ' . filesize($ruta));
 readfile($ruta);
