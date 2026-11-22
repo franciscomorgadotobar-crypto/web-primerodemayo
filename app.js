@@ -154,6 +154,7 @@
 
   // ---------- Páginas ----------
   const vigentes = () => EXPOS.filter((e) => !e.futura && !e.anterior);
+  const pasadas = () => ACTIVIDADES.filter((a) => a.dia && d(a.dia) < HOY).sort((a, b) => d(b.dia) - d(a.dia));
   const proximasActs = () => ACTIVIDADES.slice().sort((a, b) => proximaFecha(a) - proximaFecha(b)).filter((a) => proximaFecha(a) >= HOY);
 
   const PAGINAS = {
@@ -211,6 +212,7 @@
       ${seccion("Programación", `
         <div class="filtros" role="group" aria-label="Filtrar por categoría">${cats.map(([k, t], i) => `<button type="button" data-filtro="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
         <div class="grilla g4" id="gridActs">${proximasActs().map(tarjetaAct).join("")}</div>`)}
+      ${pasadas().length ? seccion("Actividades realizadas", `<div class="grilla g4">${pasadas().slice(0, 12).map(tarjetaAct).join("")}</div>`, { clase: "gris" }) : ""}
       ${seccion("Espacio Comunitario", `<div class="prosa"><p>Un lugar de encuentro y estudio abierto a organizaciones sociales, sindicatos y agrupaciones del barrio. Solicita su uso escribiéndonos desde la página de <a href="#/contacto" style="color:var(--rojo);font-weight:700">contacto</a>.</p></div>`, { clase: "gris" })}`;
     },
 

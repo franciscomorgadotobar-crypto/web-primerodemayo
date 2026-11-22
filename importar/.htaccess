@@ -1,0 +1,2 @@
+# Paquete de importación: solo lo lee PHP (socio/importar.php), no es accesible desde la web
+Require all denied

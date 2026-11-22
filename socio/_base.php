@@ -146,6 +146,7 @@ function cabecera(string $titulo, string $activo = ''): void {
   <?= $nav('contenidos.php?tipo=noticia', 'Noticias', 'mod-noticia') ?>
   <?= $nav('contenidos.php?tipo=educacion', 'Educación', 'mod-educacion') ?>
   <?= $nav('medios.php', 'Biblioteca de fotos', 'medios') ?>
+  <?php if ($u['rol'] === 'admin' && is_file(dirname(__DIR__) . '/importar/instagram-2026/import.json')) echo $nav('importar.php', 'Importar Instagram', 'importar'); ?>
   <?php if (in_array($u['rol'], ['admin', 'editor'], true)): ?><div class="sideLabel">Comunicación</div><?= $nav('newsletter.php', 'Newsletter', 'newsletter') ?><?php if ($u['rol'] === 'admin') echo $nav('correos.php', 'Correos automáticos', 'correos'); ?><?php endif; ?>
   <div class="sideLabel">Próximamente</div>
   <span class="navitem off">Páginas del sitio</span><span class="navitem off">Configuración</span>
