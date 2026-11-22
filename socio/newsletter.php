@@ -18,10 +18,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
     $accion = (string)($_POST['accion'] ?? '');
     if ($accion === 'prueba') {
-        $ok = news_enviar(['id' => 0, 'token' => str_repeat('0', 64), 'email' => $u['email'], 'nombre' => $u['nombre']], '[PRUEBA] ' . news_asunto_cartelera(), cartelera_texto());
+        $c = cartelera_datos();
+        $ok = news_enviar(['id' => 0, 'token' => str_repeat('0', 64), 'email' => $u['email'], 'nombre' => $u['nombre']], '[PRUEBA] ' . news_asunto_cartelera(), cartelera_texto($c), news_html_cartelera($c));
         aviso($ok ? "Prueba enviada a {$u['email']}." : 'No se pudo enviar la prueba.', $ok ? 'ok' : 'error');
     } elseif ($accion === 'enviar' && $u['rol'] === 'admin') {
-        $id = news_crear_envio('manual-' . date('Y-m-d-His'), news_asunto_cartelera(), cartelera_texto());
+        $id = news_crear_cartelera('manual-' . date('Y-m-d-His'));
         aviso("Envío creado. No cierres esta página hasta que termine.");
         redirigir('newsletter.php?enviando=' . (int)$id);
     } elseif ($accion === 'baja') {
@@ -66,7 +67,10 @@ cabecera('Newsletter', 'newsletter');
     <div class="panel">
       <h2>Próxima cartelera (vista previa)</h2>
       <p class="mini muted">Se arma sola con los eventos y exposiciones <strong>publicados</strong> en el panel. Asunto: «<?= h(news_asunto_cartelera()) ?>»</p>
-      <pre style="white-space:pre-wrap;background:#f7f7f7;border-radius:7px;padding:14px;font-size:13px;max-height:460px;overflow:auto"><?= h(cartelera_texto()) ?></pre>
+      <?php $vista = str_replace(['{{SALUDO}}', '{{BAJA}}'], ['Hola ' . h($u['nombre']) . ':', '#'], news_html_cartelera()); ?>
+      <iframe title="Vista previa del correo" srcdoc="<?= h($vista) ?>" style="width:100%;height:640px;border:1px solid #ddd;border-radius:7px;background:#ececec" sandbox></iframe>
+      <details style="margin:10px 0"><summary class="mini" style="cursor:pointer">Ver versión solo texto</summary>
+      <pre style="white-space:pre-wrap;background:#f7f7f7;border-radius:7px;padding:14px;font-size:13px;max-height:360px;overflow:auto"><?= h(cartelera_texto()) ?></pre></details>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <form method="post"><?= campo_csrf() ?><input type="hidden" name="accion" value="prueba"><button class="btn btnblack" type="submit">Enviarme una prueba</button></form>
         <?php if ($u['rol'] === 'admin'): ?>

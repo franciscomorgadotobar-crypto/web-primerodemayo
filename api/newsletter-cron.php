@@ -13,7 +13,7 @@ $creado = null;
 $dia = (int)date('j');
 $forzar = ($_GET['forzar'] ?? '') === '1';
 if ($forzar || (in_array($dia, [1, 15], true) && (int)date('G') >= 10)) {
-    $creado = news_crear_envio('cartelera-' . date('Y-m-d'), news_asunto_cartelera(), cartelera_texto());
+    $creado = news_crear_cartelera('cartelera-' . date('Y-m-d'));
 }
 $quedan = news_procesar_cola();
 responder(['ok' => true, 'envio' => $creado, 'quedan' => $quedan, 'hora' => date('Y-m-d H:i')]);

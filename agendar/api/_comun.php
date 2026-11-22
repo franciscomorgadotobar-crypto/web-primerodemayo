@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 5;
+const ESQUEMA_VERSION = 6;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -216,6 +216,9 @@ function migrar(PDO $pdo): void {
             KEY ix (clave, creada)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
+    if ($v < 6) {
+        $pdo->exec("ALTER TABLE newsletter_envios ADD COLUMN html MEDIUMTEXT NULL AFTER cuerpo");
+    }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
 
@@ -280,14 +283,34 @@ function bloque_txt(string $b): string {
     return "{$x['nombre']} ({$x['desde']} a {$x['hasta']} h)";
 }
 
-function enviar_correo(string $para, string $asunto, string $cuerpo, ?string $responderA = null, array $extra = []): bool {
+/* Envía un correo. Si se entrega $html, va como multipart/alternative (HTML + texto). */
+function enviar_correo(string $para, string $asunto, string $cuerpo, ?string $responderA = null, array $extra = [], ?string $html = null): bool {
     $remitente = REMITENTE;
     $cab = [
         'From: =?UTF-8?B?' . base64_encode('Centro Cultural Primero de Mayo') . "?= <{$remitente}>",
         'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
     ];
+    if ($html !== null) {
+        $b = 'ccpm-' . bin2hex(random_bytes(12));
+        $cab[] = "Content-Type: multipart/alternative; boundary=\"{$b}\"";
+        $cuerpo = "--{$b}
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+" . quoted_printable_encode($cuerpo)
+            . "
+--{$b}
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+" . quoted_printable_encode($html)
+            . "
+--{$b}--
+";
+    } else {
+        $cab[] = 'Content-Type: text/plain; charset=UTF-8';
+        $cab[] = 'Content-Transfer-Encoding: 8bit';
+    }
     if ($responderA && filter_var($responderA, FILTER_VALIDATE_EMAIL)) $cab[] = "Reply-To: {$responderA}";
     foreach ($extra as $linea) if (!preg_match('/[
 ]/', $linea)) $cab[] = $linea;
