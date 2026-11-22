@@ -49,6 +49,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 - No publicar datos personales (teléfonos, nombres de contacto privados) ni eventos privados o reuniones internas.
 - Mantener la paleta negro/rojo/blanco y los fondos con degradado plano.
 - Probar localmente: `python -m http.server 5173` y abrir `http://localhost:5173`.
+- `index.html` y `agendar/index.html` cargan CSS/JS con `?v=__VERSION__`; el despliegue lo reemplaza por el commit (no quitarlo: evita que los navegadores usen versiones viejas).
 
 ## Despliegue
 Cada push a `main` publica automáticamente en Hostinger vía GitHub Actions (`.github/workflows/deploy.yml`, FTP).

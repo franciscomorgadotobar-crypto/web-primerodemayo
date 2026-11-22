@@ -15,6 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Versión de archivos (evita que el navegador use CSS/JS viejos)
+        run: sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html
+
       - name: Subir por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
