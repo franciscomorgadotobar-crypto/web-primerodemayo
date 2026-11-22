@@ -22,13 +22,15 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
   - `index.php` login · `instalar.php` crea el primer admin (solo con código de instalación y si no hay usuarios) · `solicitudes.php` listado · `solicitud.php` ficha, historial y acciones · `usuarios.php` (solo admin; al crear una cuenta se envía invitación por correo) · `activar.php` (crear contraseña desde el enlace) · `recuperar.php` (¿olvidaste tu contraseña?) · `cuenta.php`.
   - Estados: `pendiente`, `info` (esperando respuesta), `propuesta` (otra fecha), `aprobada`, `rechazada`, `cancelada`. Solo `aprobada` ocupa horario (`clave_aprobada` única).
   - Acciones: aprobar, proponer otra fecha, pedir información, rechazar, cancelar aprobada (aviso opcional), notas internas.
-  - Roles: admin (todo), editor (gestiona solicitudes), socio (ve y agrega notas). Permisos validados en el servidor.
+  - Roles: admin (todo), editor (gestiona solicitudes, publica contenido, newsletter sin envío masivo), socio (ve solicitudes, agrega notas, crea borradores y los envía a revisión). Permisos validados en el servidor.
   - La persona responde propuestas/preguntas en `agendar/respuesta.php` con su enlace personal (`token_persona`).
   - Esquema versionado en `migrar()` de `agendar/api/_comun.php` (tabla `agenda_meta`). Para cambiar tablas, subir `ESQUEMA_VERSION` y agregar el paso.
   - Módulos de contenido: `contenidos.php?tipo=evento|exposicion|noticia|educacion` (listado) y `editar.php` (formulario, fotos, galería, vista previa). Campos de cada tipo en `socio/_contenidos.php` (`MODULOS`).
   - Flujo editorial: borrador → en revisión → publicado → archivado. Socio colaborador crea borradores y envía a revisión; editor/admin publica.
   - `medios.php`: biblioteca de fotos. Se suben a `/media/AAAA/MM/` (fuera del repo, no se borra al desplegar), validadas y reducidas con GD (1600 px + miniatura 480 px, WEBP).
   - Carga inicial del contenido: `socio/_semilla.json` (migración v4, solo si la tabla está vacía).
+  - **Tutorial guiado** (`socio/tour.js`, estilos al final de `socio.css`): recorrido interactivo por varias páginas, adaptado al rol. Partes en `TOUR_PARTES` (`_base.php`); pasos y textos en `RECORRIDO` (`tour.js`), con elementos marcados con `data-tour="…"`. Se abre solo si la persona tiene partes pendientes (`socio_usuarios.tour_modulos`: `'auto'` = las de su rol, lista separada por comas, o NULL); cuentas nuevas quedan en `'auto'`. El admin asigna partes en `usuarios.php` (columna Tutorial). Al terminar u omitir, `tour.php` lo registra (`tour_visto`, `tour_resultado`). A voluntad: menú Ayuda → Tutorial guiado. Si se cambia la interfaz de una página, revisar que los selectores del tour sigan existiendo.
+  - **Manual en PDF**: `socio/manual.php` sirve `socio/_manual.pdf` solo con sesión. Fuente en `docs/manual-socio/` (HTML + capturas con datos de prueba); se genera con Playwright (`page.pdf`, A4) y se une portada + cuerpo. Actualizarlo cuando cambien funciones del panel.
   - Pendiente: «Páginas del sitio» (textos de El Centro, Contacto, etc.) y «Configuración».
 - `img/logo.webp` — logo.
 

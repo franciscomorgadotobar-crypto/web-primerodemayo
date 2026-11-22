@@ -45,7 +45,7 @@ function usuario(): ?array {
     $u = null;
     if (empty($_SESSION['uid'])) return null;
     if (time() - ($_SESSION['visto'] ?? 0) > SESION_MAX_INACTIVA) { cerrar_sesion(); return null; }
-    $st = db()->prepare("SELECT id, nombre, email, rol, activo FROM socio_usuarios WHERE id = ?");
+    $st = db()->prepare("SELECT id, nombre, email, rol, activo, tour_modulos, tour_visto, tour_resultado FROM socio_usuarios WHERE id = ?");
     $st->execute([$_SESSION['uid']]);
     $fila = $st->fetch();
     if (!$fila || !$fila['activo']) { cerrar_sesion(); return null; }
@@ -77,6 +77,26 @@ function puede(string $accion): bool {
         'notas'     => $rol !== '',
         default     => false,
     };
+}
+
+/* Tutorial guiado: partes disponibles y qué roles las ven (el recorrido está en tour.js). */
+const TOUR_PARTES = [
+    'inicio'      => ['Bienvenida y menú',        ['admin', 'editor', 'socio']],
+    'solicitudes' => ['Solicitudes de espacios',  ['admin', 'editor', 'socio']],
+    'contenidos'  => ['Publicar contenido',       ['admin', 'editor', 'socio']],
+    'fotos'       => ['Biblioteca de fotos',      ['admin', 'editor', 'socio']],
+    'newsletter'  => ['Newsletter',               ['admin', 'editor']],
+    'usuarios'    => ['Usuarios y tutoriales',    ['admin']],
+];
+function tour_partes_rol(string $rol): array {
+    return array_keys(array_filter(TOUR_PARTES, fn($p) => in_array($rol, $p[1], true)));
+}
+/* Partes que la persona tiene asignadas y aún no ve ('auto' = todas las de su rol). */
+function tour_pendiente(array $usr): array {
+    $v = (string)($usr['tour_modulos'] ?? '');
+    if ($v === '') return [];
+    $rol = tour_partes_rol((string)$usr['rol']);
+    return $v === 'auto' ? $rol : array_values(array_intersect($rol, explode(',', $v)));
 }
 
 function csrf(): string {
@@ -134,7 +154,12 @@ function cabecera(string $titulo, string $activo = ''): void {
 <meta name="robots" content="noindex,nofollow"><title><?= h($titulo) ?> · Soy socio</title>
 <link rel="icon" href="../img/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="socio.css"></head><body>
+<link rel="stylesheet" href="socio.css?v=<?= (int)@filemtime(__DIR__ . '/socio.css') ?>"></head>
+<?php if ($u): ?>
+<body data-rol="<?= h($u['rol']) ?>" data-tour="<?= h(implode(',', tour_pendiente($u))) ?>" data-csrf="<?= h(csrf()) ?>">
+<script>window.CCPM_TOUR_PARTES = <?= json_encode(array_map(fn($k) => ['id' => $k, 'nombre' => TOUR_PARTES[$k][0]], tour_partes_rol($u['rol'])), JSON_UNESCAPED_UNICODE) ?>;</script>
+<script src="tour.js?v=<?= (int)@filemtime(__DIR__ . '/tour.js') ?>" defer></script>
+<?php else: ?><body><?php endif; ?>
 <?php if ($u): ?>
 <aside class="sidebar">
   <a class="brand" href="solicitudes.php">Soy socio<b>Primero de Mayo</b></a>
@@ -149,6 +174,8 @@ function cabecera(string $titulo, string $activo = ''): void {
   <?php if (in_array($u['rol'], ['admin', 'editor'], true)): ?><div class="sideLabel">Comunicación</div><?= $nav('newsletter.php', 'Newsletter', 'newsletter') ?><?php if ($u['rol'] === 'admin') echo $nav('correos.php', 'Correos automáticos', 'correos'); ?><?php endif; ?>
   <div class="sideLabel">Próximamente</div>
   <span class="navitem off">Páginas del sitio</span><span class="navitem off">Configuración</span>
+  <div class="sideLabel">Ayuda</div>
+  <div data-tour="ayuda"><button class="navitem" type="button" id="abrirTour">Tutorial guiado</button><a class="navitem" href="manual.php" target="_blank" rel="noopener">Manual en PDF</a></div>
   <div class="sideLabel">Cuenta</div>
   <?php if (puede('usuarios')) echo $nav('usuarios.php', 'Usuarios y permisos', 'usuarios'); ?>
   <?= $nav('cuenta.php', 'Mi cuenta', 'cuenta') ?>

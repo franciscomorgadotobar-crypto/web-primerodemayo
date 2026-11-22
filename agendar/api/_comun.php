@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 6;
+const ESQUEMA_VERSION = 7;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -218,6 +218,15 @@ function migrar(PDO $pdo): void {
     }
     if ($v < 6) {
         $pdo->exec("ALTER TABLE newsletter_envios ADD COLUMN html MEDIUMTEXT NULL AFTER cuerpo");
+    }
+    if ($v < 7) {
+        // Tutorial guiado del panel: partes pendientes por usuario ('auto' = las de su rol; NULL = nada pendiente).
+        $pdo->exec("ALTER TABLE socio_usuarios
+            ADD COLUMN tour_modulos VARCHAR(200) NULL AFTER activada,
+            ADD COLUMN tour_visto DATETIME NULL AFTER tour_modulos,
+            ADD COLUMN tour_resultado VARCHAR(20) NULL AFTER tour_visto");
+        // Todas las cuentas existentes lo ven una vez al ingresar.
+        $pdo->exec("UPDATE socio_usuarios SET tour_modulos = 'auto'");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }

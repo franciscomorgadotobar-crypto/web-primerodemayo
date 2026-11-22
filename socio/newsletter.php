@@ -71,7 +71,7 @@ cabecera('Newsletter', 'newsletter');
       <iframe title="Vista previa del correo" srcdoc="<?= h($vista) ?>" style="width:100%;height:640px;border:1px solid #ddd;border-radius:7px;background:#ececec" sandbox></iframe>
       <details style="margin:10px 0"><summary class="mini" style="cursor:pointer">Ver versión solo texto</summary>
       <pre style="white-space:pre-wrap;background:#f7f7f7;border-radius:7px;padding:14px;font-size:13px;max-height:360px;overflow:auto"><?= h(cartelera_texto()) ?></pre></details>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap" data-tour="news-envio">
         <form method="post"><?= campo_csrf() ?><input type="hidden" name="accion" value="prueba"><button class="btn btnblack" type="submit">Enviarme una prueba</button></form>
         <?php if ($u['rol'] === 'admin'): ?>
         <form method="post" onsubmit="return confirm('¿Enviar la cartelera ahora a <?= $activos ?> suscriptores?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="enviar"><button class="btn btnred" type="submit" <?= $activos ? '' : 'disabled' ?>>Enviar ahora a todos</button></form>
@@ -86,7 +86,7 @@ cabecera('Newsletter', 'newsletter');
       </tbody></table></div><?php endif; ?>
     </div>
   </div>
-  <div class="panel">
+  <div class="panel" data-tour="news-subs">
     <h2>Suscriptores</h2>
     <?php if (!$subs): ?><p class="muted">Aún no hay suscriptores. El formulario está al final de cada página del sitio.</p><?php else: ?>
     <div class="tablewrap"><table class="table"><thead><tr><th>Nombre</th><th>Correo</th><th>Desde</th><th></th></tr></thead><tbody>

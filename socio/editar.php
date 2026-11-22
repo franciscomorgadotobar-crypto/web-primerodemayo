@@ -158,7 +158,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
       <textarea class="field" id="cuerpo" name="cuerpo" rows="10" placeholder="Deja una línea en blanco entre párrafos."><?= h($c['cuerpo'] ?? '') ?></textarea>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-tour="ed-fotos">
       <h2>Fotos</h2>
       <label class="label">Foto principal</label>
       <input type="hidden" name="imagen_id" id="imagen_id" value="<?= (int)($c['imagen_id'] ?? 0) ?: '' ?>">
@@ -185,7 +185,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
   </fieldset>
 
   <div class="acciones">
-    <div class="panel">
+    <div class="panel" data-tour="ed-publicar">
       <h2>Publicación</h2>
       <?php if (!$soloLectura): ?>
         <div style="display:grid;gap:8px">

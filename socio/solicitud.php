@@ -145,7 +145,7 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
     </div>
 
     <?php if (puede('gestionar') && $abierta): ?>
-    <details class="accion" open>
+    <details class="accion" open data-tour="sol-acciones">
       <summary>✔ Aprobar y reservar</summary>
       <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="aprobar">
         <label class="label" for="m1">Mensaje para la persona (opcional)</label>
@@ -212,7 +212,7 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
       <?php endforeach; ?>
       </ul>
     </div>
-    <div class="panel">
+    <div class="panel" data-tour="sol-nota">
       <h3>Nota interna</h3>
       <p class="mini muted">Solo la ve el equipo. No se envía a la persona.</p>
       <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="nota">

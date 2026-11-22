@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Manual del panel Soy socio</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:18mm 17mm 20mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,sans-serif;font-size:10pt;line-height:1.5;color:#1a1a1a}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;line-height:1.05;margin:0}
+.cap{break-before:page}
+.num{font-family:"Barlow Condensed";font-weight:800;color:#e3000f;font-size:13pt;letter-spacing:.12em}
+h1{font-size:30pt;margin:2px 0 12px;padding-bottom:10px;border-bottom:3px solid #e3000f}
+h2{font-size:16pt;margin:20px 0 6px;break-after:avoid}
+h3{font-size:12.5pt;margin:14px 0 4px;break-after:avoid}
+p{margin:0 0 8px}
+ul,ol{margin:0 0 10px;padding-left:18px}li{margin:2px 0}
+.lead{font-size:11pt;color:#444}
+figure{margin:10px 0 14px;break-inside:avoid}
+figure img{width:auto;max-width:100%;max-height:100mm;margin:0 auto;border:1px solid #d8d8d8;border-radius:6px;display:block}
+figcaption{font-size:8.5pt;color:#666;margin-top:4px}
+.media img{max-height:85mm}
+table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:9pt;break-inside:avoid}
+th{background:#151515;color:#fff;text-align:left;font-weight:600;padding:6px 8px}
+td{border-bottom:1px solid #e3e3e3;padding:6px 8px;vertical-align:top}
+tr{break-inside:avoid}
+td.si{color:#0f7a3a;font-weight:700;text-align:center}td.no{color:#b70009;text-align:center}
+.caja{border-left:4px solid #e3000f;background:#fbf2f2;padding:9px 12px;border-radius:4px;margin:10px 0;break-inside:avoid}
+.caja.gris{border-color:#151515;background:#f3f3f3}
+.caja b:first-child{display:block;font-family:"Barlow Condensed";text-transform:uppercase;font-size:11pt;margin-bottom:2px}
+.pasos{counter-reset:p;list-style:none;padding:0}
+.pasos li{counter-increment:p;position:relative;padding-left:30px;margin:6px 0}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#e3000f;color:#fff;font-weight:700;font-size:9pt;display:grid;place-items:center}
+.estado{display:inline-block;font-size:8pt;font-weight:700;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.e-pend{background:#fff2d5;color:#9b5b00}.e-info{background:#e8efff;color:#1d4ed8}.e-ok{background:#e6f6e7;color:#236d2e}.e-no{background:#fdecec;color:#a4000b}.e-gris{background:#eee;color:#555}
+.flujo{display:flex;align-items:center;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.flujo span{border:1.5px solid #151515;border-radius:6px;padding:6px 10px;font-weight:700;font-size:9pt}
+.flujo span.rojo{background:#e3000f;border-color:#e3000f;color:#fff}
+.flujo i{font-style:normal;color:#e3000f;font-weight:800}
+.indice{list-style:none;padding:0;columns:1}
+.indice li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #eee;font-size:11pt}
+.indice b{font-family:"Barlow Condensed";color:#e3000f;width:26px;font-size:13pt}
+kbd{font-family:inherit;font-size:8.5pt;border:1px solid #bbb;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fafafa}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+</style></head><body>
+
+<section>
+  <div class="num">Antes de empezar</div>
+  <h1>Contenido</h1>
+  <ol class="indice">
+    <li><b>1</b>Cómo funciona el sitio</li>
+    <li><b>2</b>Ingresar al panel</li>
+    <li><b>3</b>Roles y permisos</li>
+    <li><b>4</b>La pantalla del panel</li>
+    <li><b>5</b>Tutorial guiado</li>
+    <li><b>6</b>Solicitudes de espacios</li>
+    <li><b>7</b>Contenido del sitio: agenda, exposiciones, noticias y educación</li>
+    <li><b>8</b>Biblioteca de fotos</li>
+    <li><b>9</b>Newsletter</li>
+    <li><b>10</b>Correos automáticos</li>
+    <li><b>11</b>Usuarios y permisos</li>
+    <li><b>12</b>Mi cuenta</li>
+    <li><b>13</b>Buenas prácticas</li>
+    <li><b>14</b>Preguntas frecuentes</li>
+  </ol>
+  <div class="caja gris"><b>Sobre este manual</b>Explica cada sección del sitio culturasanbernardo.cl y cómo administrarla desde el panel privado «Soy socio». Algunas funciones dependen del rol de tu cuenta; cuando una sección es solo para ciertos roles, se indica al inicio. Las capturas usan datos de ejemplo.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 1</div>
+  <h1>Cómo funciona el sitio</h1>
+  <p class="lead">El sitio tiene dos partes: la <b>web pública</b> (culturasanbernardo.cl), que ve cualquier persona, y el <b>panel privado «Soy socio»</b> (culturasanbernardo.cl/socio), donde el equipo administra el contenido.</p>
+  <figure class="media"><img src="img/sitio.jpg" alt=""><figcaption>Portada del sitio público.</figcaption></figure>
+  <h2>Qué se administra desde el panel</h2>
+  <p>Todo lo que publicas en el panel aparece en la web <b>de inmediato</b>. No hace falta tocar archivos ni código.</p>
+  <table>
+    <tr><th style="width:30%">Sección de la web</th><th>De dónde sale / cómo se cambia</th></tr>
+    <tr><td><b>Portada</b></td><td>Muestra la exposición marcada como «Destacar en la portada», otras exposiciones vigentes y la próxima actividad. Se actualiza sola con lo publicado en <b>Exposiciones</b> y <b>Agenda y actividades</b>.</td></tr>
+    <tr><td><b>Exposiciones</b></td><td>Módulo <b>Exposiciones</b>. Según sus fechas «Desde» y «Hasta», el sitio las ordena como vigentes, futuras o anteriores.</td></tr>
+    <tr><td><b>Actividades y talleres</b> y botón <b>Agenda</b></td><td>Módulo <b>Agenda y actividades</b>. Cada evento aparece en el calendario según su fecha y categoría (Actividades, Música o Eventos).</td></tr>
+    <tr><td><b>Educación</b></td><td>Módulo <b>Educación</b>: programas y recursos educativos.</td></tr>
+    <tr><td><b>Noticias</b></td><td>Módulo <b>Noticias</b>.</td></tr>
+    <tr><td><b>Solicitar un espacio</b> (/agendar)</td><td>Formulario público con disponibilidad en vivo. Lo que llega se gestiona en <b>Solicitudes de espacios</b>.</td></tr>
+    <tr><td><b>Newsletter</b> (pie de página)</td><td>Las suscripciones se ven en <b>Newsletter</b>. La cartelera se arma sola con lo publicado.</td></tr>
+    <tr><td><b>Formulario de contacto</b></td><td>Llega por correo a la casilla del centro, y la persona recibe un acuse de recibo.</td></tr>
+    <tr><td><b>El Centro, Contacto, Arriendo, Términos</b></td><td>Textos fijos. Por ahora se cambian a pedido; el módulo «Páginas del sitio» está en preparación.</td></tr>
+  </table>
+  <div class="caja"><b>Importante</b>Solo se ve en la web lo que está en estado <b>Publicado</b>. Los borradores y lo que está en revisión quedan guardados en el panel, pero no se muestran.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 2</div>
+  <h1>Ingresar al panel</h1>
+  <p>Entra desde el botón <b>Soy socio</b> en la parte superior del sitio o directamente en <b>culturasanbernardo.cl/socio</b>.</p>
+  <figure class="media"><img src="img/login.jpg" alt=""><figcaption>Pantalla de ingreso.</figcaption></figure>
+  <h2>Primera vez: activar tu cuenta</h2>
+  <ol class="pasos">
+    <li>Un administrador crea tu cuenta. No existe registro público.</li>
+    <li>Te llega un correo «Te invitamos al portal Soy socio» con un enlace <b>válido por 72 horas</b>. Si no lo ves, revisa la carpeta de spam.</li>
+    <li>Abre el enlace y crea tu contraseña (mínimo 10 caracteres).</li>
+    <li>Entra con tu correo y tu contraseña. La primera vez verás el <b>tutorial guiado</b> de tu rol.</li>
+  </ol>
+  <p>Si el enlace venció, pide al administrador que use «Reenviar invitación».</p>
+  <h2>¿Olvidaste tu contraseña?</h2>
+  <p>En la pantalla de ingreso, haz clic en «¿Olvidaste tu contraseña?» y escribe tu correo. Te llegará un enlace para crear una nueva, válido por <b>2 horas</b>.</p>
+  <h2>Seguridad del ingreso</h2>
+  <ul>
+    <li>Después de 6 intentos fallidos, el ingreso se bloquea por 15 minutos.</li>
+    <li>La sesión se cierra sola tras 2 horas sin actividad.</li>
+    <li>Usa <b>Cerrar sesión</b> al terminar, sobre todo en computadores compartidos.</li>
+  </ul>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 3</div>
+  <h1>Roles y permisos</h1>
+  <p>Cada cuenta tiene uno de tres roles. El panel muestra solo las opciones que tu rol permite, y el servidor vuelve a validar cada acción.</p>
+  <table>
+    <tr><th>Función</th><th style="width:15%">Administrador</th><th style="width:13%">Editor</th><th style="width:16%">Socio colaborador</th></tr>
+    <tr><td>Ver solicitudes de espacios y agregar notas internas</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+    <tr><td>Aprobar, proponer otra fecha, pedir información, rechazar y cancelar reservas</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+    <tr><td>Crear y editar borradores; enviar a revisión</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+    <tr><td>Publicar, retirar del sitio y archivar contenido</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+    <tr><td>Modificar contenido ya publicado</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">Solo lectura</td></tr>
+    <tr><td>Subir fotos y usarlas</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+    <tr><td>Eliminar fotos que no están en uso</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+    <tr><td>Newsletter: ver suscriptores, vista previa y correo de prueba</td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+    <tr><td>Newsletter: envío manual a todos</td><td class="si">Sí</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>Correos automáticos (vista previa)</td><td class="si">Sí</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>Usuarios: crear cuentas, cambiar roles, activar o desactivar</td><td class="si">Sí</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>Asignar el tutorial guiado a otras personas</td><td class="si">Sí</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>Ver el tutorial y el manual; cambiar la propia contraseña</td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+  </table>
+  <div class="caja gris"><b>Reglas fijas</b>Siempre debe quedar al menos un administrador activo: el panel no deja quitarle el rol ni desactivar al último. Las cuentas nuevas se crean como «Socio colaborador» si no se elige otro rol.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 4</div>
+  <h1>La pantalla del panel</h1>
+  <figure><img src="img/panel.jpg" alt=""><figcaption>Menú a la izquierda, contenido a la derecha.</figcaption></figure>
+  <table>
+    <tr><th style="width:28%">Grupo del menú</th><th>Qué contiene</th></tr>
+    <tr><td><b>Gestión</b></td><td>Solicitudes de espacios. El número rojo indica cuántas hay pendientes.</td></tr>
+    <tr><td><b>Contenido del sitio</b></td><td>Agenda y actividades, Exposiciones, Noticias, Educación y Biblioteca de fotos.</td></tr>
+    <tr><td><b>Comunicación</b></td><td>Newsletter (administrador y editor) y Correos automáticos (solo administrador).</td></tr>
+    <tr><td><b>Próximamente</b></td><td>Páginas del sitio y Configuración, aún en preparación.</td></tr>
+    <tr><td><b>Ayuda</b></td><td>Tutorial guiado y este manual en PDF.</td></tr>
+    <tr><td><b>Cuenta</b></td><td>Usuarios y permisos (solo administrador), Mi cuenta y Cerrar sesión. Abajo aparecen tu nombre y tu rol.</td></tr>
+  </table>
+  <p>Arriba a la derecha, <b>Ver sitio público</b> abre la web en otra pestaña para revisar cómo se ve lo publicado.</p>
+  <p>En el celular, el menú aparece arriba como una lista de botones.</p>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 5</div>
+  <h1>Tutorial guiado</h1>
+  <p class="lead">Un recorrido interactivo por el panel: destaca cada parte de la pantalla y explica para qué sirve. Pasa por varias páginas y se adapta a tu rol.</p>
+  <figure><img src="img/tour-paso.jpg" alt=""><figcaption>Un paso del tutorial: la zona destacada y su explicación.</figcaption></figure>
+  <h2>Cuándo aparece</h2>
+  <ul>
+    <li><b>Al entrar por primera vez:</b> toda cuenta nueva tiene asignado el tutorial de su rol.</li>
+    <li><b>Cuando un administrador te lo asigna:</b> al entrar verás «Tienes un tutorial pendiente» con las partes elegidas para ti.</li>
+    <li><b>Cuando tú quieras:</b> en el menú, <b>Ayuda → Tutorial guiado</b>, eliges qué partes recorrer.</li>
+  </ul>
+  <h2>Cómo usarlo</h2>
+  <ul>
+    <li><b>Siguiente</b> y <b>Anterior</b> avanzan o retroceden. También puedes usar las flechas <kbd>→</kbd> y <kbd>←</kbd> del teclado.</li>
+    <li><b>Saltar tutorial</b> o la tecla <kbd>Esc</kbd> lo cierran (te pide confirmar).</li>
+    <li>«Más tarde» lo pospone: volverá a aparecer en tu próximo ingreso.</li>
+    <li>Mientras está abierto, la pantalla no responde a clics, para que no cambies nada sin querer. Si cambias de página, el tutorial sigue donde quedó.</li>
+  </ul>
+  <h2>Partes del tutorial</h2>
+  <table>
+    <tr><th style="width:32%">Parte</th><th>Qué muestra</th><th style="width:22%">Roles</th></tr>
+    <tr><td>Bienvenida y menú</td><td>El menú, tu rol, Ver sitio público, Ayuda, Mi cuenta y Cerrar sesión.</td><td>Todos</td></tr>
+    <tr><td>Solicitudes de espacios</td><td>Resumen, filtros, listado, ficha, acciones, historial y notas internas.</td><td>Todos</td></tr>
+    <tr><td>Publicar contenido</td><td>Estados, listado y el formulario completo de un evento.</td><td>Todos</td></tr>
+    <tr><td>Biblioteca de fotos</td><td>Subir fotos, descripciones y uso.</td><td>Todos</td></tr>
+    <tr><td>Newsletter</td><td>Cartelera, vista previa, prueba y suscriptores.</td><td>Administrador y editor</td></tr>
+    <tr><td>Usuarios y tutoriales</td><td>Cuentas, roles, enlaces y asignación del tutorial.</td><td>Administrador</td></tr>
+  </table>
+  <figure class="media"><img src="img/tour-elegir.jpg" alt=""><figcaption>Elegir qué partes recorrer desde «Tutorial guiado».</figcaption></figure>
+  <h2>Asignar el tutorial a otra persona (administrador)</h2>
+  <ol class="pasos">
+    <li>Ve a <b>Usuarios y permisos</b>.</li>
+    <li>En la columna <b>Tutorial</b> de la persona, haz clic en <b>Asignar</b>.</li>
+    <li>Marca las partes que necesita (solo aparecen las de su rol) y presiona <b>Guardar</b>.</li>
+    <li>La próxima vez que entre al panel, verá el aviso para comenzarlo.</li>
+  </ol>
+  <p>La misma columna muestra el estado: <span class="estado e-pend">Pendiente</span> (con cuántas partes), <span class="estado e-ok">Completado</span> u <span class="estado e-no">Omitido</span>, con la fecha. Si guardas sin marcar ninguna parte, se quita lo pendiente.</p>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 6</div>
+  <h1>Solicitudes de espacios</h1>
+  <p class="lead">Organizaciones y personas piden usar un espacio del centro desde <b>culturasanbernardo.cl/agendar</b>. Tú revisas cada solicitud y decides.</p>
+  <figure><img src="img/agendar.jpg" alt=""><figcaption>Formulario público para solicitar un espacio.</figcaption></figure>
+  <h2>Cómo funciona la reserva</h2>
+  <ul>
+    <li>Hay tres bloques por día: <b>mañana</b> (09:00 a 13:00), <b>tarde</b> (14:00 a 18:00) y <b>noche</b> (19:00 a 22:00).</li>
+    <li>Un bloque está ocupado si hay un evento publicado en la agenda o una solicitud <b>aprobada</b>. Las solicitudes pendientes no bloquean el horario.</li>
+    <li>Un evento con «Horario por confirmar» ocupa el día completo.</li>
+    <li>El centro está cerrado el 1 de enero, el 18 y 19 de septiembre y el 25 de diciembre.</li>
+    <li>La persona recibe de inmediato un correo «Recibimos tu solicitud», y el centro recibe un aviso con el enlace a la ficha.</li>
+  </ul>
+  <h2>Estados de una solicitud</h2>
+  <table>
+    <tr><th style="width:26%">Estado</th><th>Significado</th></tr>
+    <tr><td><span class="estado e-pend">Pendiente</span></td><td>Recién llegada o con respuesta nueva de la persona. Hay que revisarla.</td></tr>
+    <tr><td><span class="estado e-info">Esperando respuesta</span></td><td>Le pediste más información y esperas su respuesta.</td></tr>
+    <tr><td><span class="estado e-info">Otra fecha propuesta</span></td><td>Le ofreciste otra fecha u horario y esperas que acepte o rechace.</td></tr>
+    <tr><td><span class="estado e-ok">Aprobada</span></td><td>Reservada: el horario queda ocupado en la web.</td></tr>
+    <tr><td><span class="estado e-no">Rechazada</span></td><td>No se aprobó. Se avisó a la persona.</td></tr>
+    <tr><td><span class="estado e-no">Cancelada</span></td><td>Estaba aprobada y se canceló: el horario vuelve a quedar libre.</td></tr>
+  </table>
+  <h2>El listado</h2>
+  <figure><img src="img/solicitudes.jpg" alt=""><figcaption>Resumen, filtros y listado de solicitudes.</figcaption></figure>
+  <ul>
+    <li>Arriba, el <b>resumen</b>: pendientes, las que esperan a la persona, aprobadas próximas y total recibido.</li>
+    <li>Los <b>filtros</b> muestran cada estado. «Por resolver» junta pendientes, esperando respuesta y otra fecha propuesta. «Todas» sirve para buscar en el historial.</li>
+    <li>El aviso <b>⚠ otra(s) para el mismo horario</b> indica que hay más de una solicitud para ese bloque. Solo una puede aprobarse.</li>
+    <li>Haz clic en el número o en la fecha para abrir la ficha.</li>
+  </ul>
+  <h2>La ficha y sus acciones</h2>
+  <figure><img src="img/solicitud.jpg" alt=""><figcaption>Ficha de una solicitud: datos, acciones, historial y nota interna.</figcaption></figure>
+  <p>Las acciones están disponibles para administradores y editores. Todas permiten escribir un mensaje para la persona, que va en el correo.</p>
+  <table>
+    <tr><th style="width:28%">Acción</th><th>Qué pasa</th></tr>
+    <tr><td><b>✔ Aprobar y reservar</b></td><td>La solicitud queda aprobada, el horario se ocupa en la web y la persona recibe la confirmación. Si ya hay otra solicitud aprobada para ese horario, el panel no deja aprobar. Antes de aprobar, revisa también la agenda del centro.</td></tr>
+    <tr><td><b>↻ Proponer otra fecha u horario</b></td><td>Elige fecha y bloque. Si coinciden con un evento de la agenda, el panel te avisa. La persona recibe un enlace para aceptar o rechazar: si acepta y el horario sigue libre, la solicitud queda aprobada sola; si rechaza, vuelve a «Pendiente».</td></tr>
+    <tr><td><b>? Pedir más información</b></td><td>Escribe tu pregunta. La persona responde desde su enlace personal; la respuesta aparece en el historial y la solicitud vuelve a «Pendiente».</td></tr>
+    <tr><td><b>✖ Rechazar</b></td><td>Pide confirmación y avisa a la persona.</td></tr>
+    <tr><td><b>⊘ Cancelar reserva aprobada</b></td><td>Libera el horario. Escribe el motivo y elige si avisar a la persona por correo.</td></tr>
+  </table>
+  <h3>Historial y notas internas</h3>
+  <p>El historial registra todo con fecha y autor: cuándo llegó, cambios de estado, mensajes, propuestas y respuestas. Las <b>notas internas</b> (cualquier rol puede escribirlas) solo las ve el equipo; nunca se envían a la persona.</p>
+  <div class="caja"><b>Datos personales</b>Nombre, correo y teléfono de quien solicita se usan solo para responder la solicitud. No los copies a otros lugares ni los compartas fuera del equipo.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 7</div>
+  <h1>Contenido del sitio</h1>
+  <p class="lead">Los módulos <b>Agenda y actividades</b>, <b>Exposiciones</b>, <b>Noticias</b> y <b>Educación</b> funcionan igual: un listado y un formulario para crear o editar.</p>
+  <h2>Flujo editorial</h2>
+  <div class="flujo"><span>Borrador</span><i>→</i><span>En revisión</span><i>→</i><span class="rojo">Publicado</span><i>→</i><span>Archivado</span></div>
+  <table>
+    <tr><th style="width:22%">Estado</th><th>Significado</th></tr>
+    <tr><td><b>Borrador</b></td><td>Guardado, pero no se ve en la web. Puede quedar incompleto.</td></tr>
+    <tr><td><b>En revisión</b></td><td>Un socio colaborador lo envió para que un editor lo publique. Al enviarlo, llega un aviso por correo al centro.</td></tr>
+    <tr><td><b>Publicado</b></td><td>Visible en la web de inmediato.</td></tr>
+    <tr><td><b>Archivado</b></td><td>Retirado de la web, pero guardado. Se puede restaurar como borrador.</td></tr>
+  </table>
+  <h2>El listado</h2>
+  <figure><img src="img/contenidos.jpg" alt=""><figcaption>Listado de «Agenda y actividades».</figcaption></figure>
+  <ul>
+    <li>Arriba aparecen primero lo que está en revisión y los borradores, para que no se pierdan.</li>
+    <li>Filtra por estado o usa <b>Buscar</b> para encontrar por título o texto.</li>
+    <li>El botón rojo (por ejemplo, <b>+ Nuevo evento</b>) abre un formulario en blanco. Haz clic en un título para editarlo.</li>
+  </ul>
+  <h2>El formulario</h2>
+  <figure><img src="img/editar.jpg" alt=""><figcaption>Formulario de un evento: datos a la izquierda; publicación y vista previa a la derecha.</figcaption></figure>
+  <ol class="pasos">
+    <li>Escribe el <b>título</b> y completa los campos. Los que tienen <b>*</b> son obligatorios para publicar o enviar a revisión.</li>
+    <li>En <b>Texto completo</b> va lo que se lee al abrir la página. Deja una línea en blanco entre párrafos.</li>
+    <li>Agrega la <b>foto principal</b> y, si quieres, una <b>galería</b> (capítulo 8).</li>
+    <li>Revisa la <b>vista previa de la tarjeta</b>, que cambia mientras escribes.</li>
+    <li>Guarda con el botón que corresponda a tu rol.</li>
+  </ol>
+  <table>
+    <tr><th style="width:26%">Botón</th><th>Qué hace</th><th style="width:20%">Rol</th></tr>
+    <tr><td>Guardar y publicar</td><td>Guarda y lo deja visible en la web.</td><td>Administrador, editor</td></tr>
+    <tr><td>Guardar borrador</td><td>Guarda sin publicar.</td><td>Todos</td></tr>
+    <tr><td>Enviar a revisión</td><td>Lo deja «En revisión» y avisa al centro.</td><td>Socio colaborador</td></tr>
+    <tr><td>Retirar del sitio</td><td>Lo vuelve a borrador (deja de verse).</td><td>Administrador, editor</td></tr>
+    <tr><td>Archivar / Restaurar</td><td>Lo saca de la web y lo guarda / lo recupera como borrador.</td><td>Administrador, editor</td></tr>
+  </table>
+  <figure><img src="img/editar2.jpg" alt=""><figcaption>Fotos, galería e historial de cambios del contenido.</figcaption></figure>
+  <h2>Campos de cada módulo</h2>
+  <h3>Agenda y actividades (eventos)</h3>
+  <table>
+    <tr><td style="width:30%"><b>Etiqueta *</b></td><td>Tipo de actividad: Concierto, Taller, Conversatorio…</td></tr>
+    <tr><td><b>Categoría *</b></td><td>Actividades, Música o Eventos. Define el filtro en la agenda.</td></tr>
+    <tr><td><b>Fecha *</b></td><td>Día del evento.</td></tr>
+    <tr><td><b>Hora de inicio / término</b></td><td>Si dejas la hora de inicio vacía, la web muestra «Horario por confirmar» y el día completo queda ocupado para solicitudes de espacio.</td></tr>
+    <tr><td><b>Lugar o sala</b></td><td>Opcional.</td></tr>
+    <tr><td><b>Resumen *</b></td><td>Texto corto de la tarjeta.</td></tr>
+  </table>
+  <h3>Exposiciones</h3>
+  <table>
+    <tr><td style="width:30%"><b>Subtítulo, Sala, Horario, Entrada *</b></td><td>Datos de la ficha (ej.: «10:00 a 19:00», «Entrada liberada»).</td></tr>
+    <tr><td><b>Desde / Hasta *</b></td><td>Período de la muestra. «Hasta» no puede ser anterior a «Desde».</td></tr>
+    <tr><td><b>Resumen *</b></td><td>Texto corto de la tarjeta.</td></tr>
+    <tr><td><b>Destacar en la portada</b></td><td>Solo una exposición puede estar destacada: al publicar una, se quita la marca de la anterior.</td></tr>
+  </table>
+  <h3>Noticias</h3>
+  <table>
+    <tr><td style="width:30%"><b>Fecha de la noticia *</b></td><td>Ordena el listado de noticias.</td></tr>
+    <tr><td><b>Bajada *</b></td><td>Resumen corto que acompaña al título.</td></tr>
+  </table>
+  <h3>Educación</h3>
+  <table>
+    <tr><td style="width:30%"><b>Etiqueta *</b></td><td>Ej.: Visitas mediadas, Material educativo.</td></tr>
+    <tr><td><b>Descripción *</b></td><td>Texto del programa o recurso.</td></tr>
+    <tr><td><b>Enlace «Ver más»</b></td><td>Opcional. Una página del sitio (ej.: #/contacto) o una dirección web completa (https://…).</td></tr>
+  </table>
+  <div class="caja"><b>Qué no publicar</b>No publiques datos personales (teléfonos o nombres de contactos privados), reuniones internas ni eventos privados. Si tienes dudas, guárdalo como borrador y consulta.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 8</div>
+  <h1>Biblioteca de fotos</h1>
+  <p class="lead">Todas las fotos del panel están en un solo lugar y se pueden reutilizar en cualquier contenido.</p>
+  <figure><img src="img/medios.jpg" alt=""><figcaption>Subir fotos a la biblioteca.</figcaption></figure>
+  <ul>
+    <li>Formatos JPG, PNG o WEBP, hasta 12 MB cada una. Puedes subir varias a la vez.</li>
+    <li>El panel las reduce solo (1600 px y una miniatura) y las convierte a WEBP para que la web cargue rápido.</li>
+    <li>Escribe una <b>descripción breve</b>: ayuda a quienes usan lectores de pantalla.</li>
+    <li>Cada foto indica su tamaño, su peso y si está <b>en uso</b>. Puedes corregir la descripción en cualquier momento.</li>
+    <li>Administradores y editores pueden <b>eliminar</b> las fotos que no se usan en ningún contenido.</li>
+  </ul>
+  <h2>Fotos dentro de un contenido</h2>
+  <ul>
+    <li><b>Elegir de la biblioteca</b> abre las fotos ya subidas. <b>Subir nueva</b> sube una desde tu equipo; queda también en la biblioteca.</li>
+    <li>La <b>galería</b> admite hasta 40 fotos. La × de cada miniatura la quita del contenido, pero no la borra de la biblioteca.</li>
+  </ul>
+  <div class="caja gris"><b>Recomendación</b>Evita fotos donde se vean documentos, listas con datos o pantallas con información personal.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 9 · Administrador y editor</div>
+  <h1>Newsletter</h1>
+  <figure><img src="img/newsletter.jpg" alt=""><figcaption>Panel del newsletter: números, vista previa y envíos.</figcaption></figure>
+  <ul>
+    <li>Las personas se suscriben desde el formulario al pie de cada página de la web y reciben de inmediato la cartelera actual.</li>
+    <li>La <b>cartelera</b> sale sola los días <b>1 y 15 de cada mes a las 10:00</b>. Se arma con los eventos y exposiciones <b>publicados</b>.</li>
+    <li><b>Vista previa:</b> así se verá el próximo correo. También puedes ver la versión solo texto.</li>
+    <li><b>Enviarme una prueba</b> te manda el correo solo a ti.</li>
+    <li><b>Enviar ahora a todos</b> (solo administrador) adelanta el envío. Sale en tandas: no cierres la página hasta ver «Envío terminado».</li>
+    <li><b>Suscriptores:</b> puedes dar de baja a quien lo pida. Cada correo trae además un enlace para darse de baja.</li>
+  </ul>
+  <div class="caja"><b>Si algo no aparece en la cartelera</b>Revisa que el evento o la exposición esté en estado «Publicado» y que su fecha no haya pasado.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 10 · Administrador</div>
+  <h1>Correos automáticos</h1>
+  <p>Todos los correos que envía el sitio usan la misma plantilla con los colores del centro: confirmaciones de solicitudes, propuestas, invitaciones, contacto y newsletter. Esta sección muestra cómo se ve cada uno con datos de ejemplo.</p>
+  <figure><img src="img/correos.jpg" alt=""><figcaption>Vista previa de los correos automáticos.</figcaption></figure>
+  <p>Los correos salen desde la casilla del centro. Si una persona responde, la respuesta llega al centro.</p>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 11 · Administrador</div>
+  <h1>Usuarios y permisos</h1>
+  <figure><img src="img/usuarios.jpg" alt=""><figcaption>Listado de cuentas con rol, estado, último acceso, tutorial y acciones.</figcaption></figure>
+  <h2>Crear una cuenta</h2>
+  <ol class="pasos">
+    <li>Al final de la página, en <b>Crear cuenta</b>, escribe nombre, correo y rol.</li>
+    <li>Presiona <b>Crear cuenta y enviar invitación</b>. La persona recibe un enlace por 72 horas para crear su contraseña.</li>
+    <li>Al entrar por primera vez verá el tutorial guiado de su rol.</li>
+  </ol>
+  <figure class="media"><img src="img/usuarios2.jpg" alt=""><figcaption>Formulario para crear una cuenta.</figcaption></figure>
+  <h2>Gestionar cuentas</h2>
+  <table>
+    <tr><th style="width:30%">Acción</th><th>Qué hace</th></tr>
+    <tr><td><b>Rol + Guardar</b></td><td>Cambia el rol. Siempre debe quedar un administrador activo.</td></tr>
+    <tr><td><b>Desactivar / Activar</b></td><td>Impide o permite el ingreso, sin borrar el historial. No puedes desactivar tu propia cuenta.</td></tr>
+    <tr><td><b>Reenviar invitación</b></td><td>Para cuentas que aún no crean su contraseña.</td></tr>
+    <tr><td><b>Enviar enlace de contraseña</b></td><td>Para que la persona cree una contraseña nueva.</td></tr>
+    <tr><td><b>Tutorial → Asignar</b></td><td>Elige qué partes del tutorial verá la persona en su próximo ingreso (capítulo 5).</td></tr>
+  </table>
+  <p>La columna <b>Estado</b> indica si la cuenta está <span class="estado e-ok">Activa</span>, con <span class="estado e-pend">Invitación pendiente</span> o <span class="estado e-no">Desactivada</span>. <b>Último acceso</b> muestra cuándo entró por última vez.</p>
+  <div class="caja gris"><b>Buena práctica</b>Una cuenta por persona, nunca compartida. Cuando alguien deja el equipo, desactiva su cuenta.</div>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 12</div>
+  <h1>Mi cuenta</h1>
+  <figure class="media"><img src="img/cuenta.jpg" alt=""><figcaption>Cambiar la contraseña.</figcaption></figure>
+  <p>Escribe tu contraseña actual y la nueva dos veces (mínimo 10 caracteres). Si no recuerdas la actual, cierra sesión y usa «¿Olvidaste tu contraseña?».</p>
+
+  <div class="num" style="margin-top:28px">Capítulo 13</div>
+  <h1>Buenas prácticas</h1>
+  <ul>
+    <li><b>Privacidad:</b> no publiques teléfonos ni nombres de contactos privados. Los datos de las solicitudes son solo para responderlas.</li>
+    <li><b>Qué se publica:</b> no publiques reuniones internas ni eventos privados.</li>
+    <li><b>Revisa antes de publicar:</b> usa la vista previa y, después, <b>Ver en el sitio</b>.</li>
+    <li><b>Ante la duda, borrador:</b> guárdalo y consulta con un editor.</li>
+    <li><b>Responde a tiempo:</b> revisa las solicitudes pendientes con frecuencia; el número rojo del menú te avisa.</li>
+    <li><b>Usa las notas internas</b> para coordinar al equipo en cada solicitud.</li>
+    <li><b>Seguridad:</b> contraseña propia de al menos 10 caracteres, no compartas tu cuenta y cierra sesión al terminar.</li>
+    <li>No inventes datos del centro (horarios de atención, teléfonos) que no estén confirmados.</li>
+  </ul>
+</section>
+
+<section class="cap">
+  <div class="num">Capítulo 14</div>
+  <h1>Preguntas frecuentes</h1>
+  <h3>Publiqué algo y no aparece en la web</h3>
+  <p>Revisa que esté en estado <b>Publicado</b> (no «Borrador» ni «En revisión»). Recarga la web. En exposiciones, revisa las fechas «Desde» y «Hasta»; en eventos, que la fecha no haya pasado.</p>
+  <h3>Envié algo a revisión, ¿cuándo se publica?</h3>
+  <p>Cuando un editor o un administrador lo revise y presione «Guardar y publicar». Lo encuentran en el filtro «En revisión».</p>
+  <h3>No me llegó la invitación o el enlace de contraseña</h3>
+  <p>Revisa spam o promociones. La invitación dura 72 horas y el enlace de contraseña, 2 horas. Pide a un administrador que la reenvíe.</p>
+  <h3>Una persona dice que no puede elegir un horario en /agendar</h3>
+  <p>El bloque está ocupado por un evento publicado o una solicitud aprobada, o es un día en que el centro está cerrado. Si el horario debe liberarse, cancela la reserva aprobada o revisa el evento de la agenda.</p>
+  <h3>Aprobé una solicitud por error</h3>
+  <p>Abre la ficha y usa <b>Cancelar reserva aprobada</b>. Puedes cancelarla sin avisar a la persona, desmarcando la casilla.</p>
+  <h3>No veo Newsletter, Correos automáticos o Usuarios en el menú</h3>
+  <p>Esas secciones dependen del rol (capítulo 3). Si las necesitas, pide a un administrador que revise tu rol.</p>
+  <h3>Quiero repasar cómo se usa una sección</h3>
+  <p>Usa <b>Ayuda → Tutorial guiado</b> y elige solo esa parte, o vuelve a este manual desde <b>Ayuda → Manual en PDF</b>.</p>
+  <h3>¿Cómo cambio los textos de El Centro, Contacto o Arriendo?</h3>
+  <p>Por ahora se cambian a pedido. El módulo «Páginas del sitio» del panel está en preparación.</p>
+</section>
+
+</body></html>

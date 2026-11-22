@@ -50,7 +50,7 @@ cabecera('Biblioteca de fotos', 'medios');
 <div class="pageHeading"><div><div class="eyebrow">Contenido del sitio</div><h1>Biblioteca de fotos</h1>
 <p class="muted"><?= count($lista) ?> fotos. Se reducen a <?= MEDIA_LADO_MAX ?> px y se convierten para cargar rápido.</p></div></div>
 
-<div class="panel" style="margin-bottom:22px">
+<div class="panel" style="margin-bottom:22px" data-tour="med-subir">
   <h2>Subir fotos</h2>
   <form method="post" enctype="multipart/form-data" style="display:grid;gap:10px;max-width:640px"><?= campo_csrf() ?><input type="hidden" name="accion" value="subir">
     <input class="field" type="file" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple required>

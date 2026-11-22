@@ -134,3 +134,33 @@ details.accion form{padding:0 16px 16px}
 .biblioteca figcaption{padding:10px}
 .enlace-borrar{border:0;background:none;color:var(--red);font-size:12px;font-weight:700;padding:6px 0 0;cursor:pointer}
 fieldset[disabled] .btn{opacity:.5}
+
+/* Tutorial guiado (tour.js) */
+.tour-capa{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.62)}
+.tour-capa.transparente{background:transparent}
+.tour-foco{position:fixed;z-index:91;border-radius:9px;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 0 3px var(--red);pointer-events:none;transition:top .2s,left .2s,width .2s,height .2s}
+.tour-globo{position:fixed;z-index:92;width:min(360px,calc(100vw - 32px));background:#fff;border-radius:10px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);border-top:4px solid var(--red)}
+.tour-globo:focus{outline:0}
+.tour-globo.movil{width:auto;border-radius:0;max-height:55vh;overflow:auto}
+.tour-globo h3{font-size:22px;margin:8px 0 6px}
+.tour-globo p{margin:0 0 14px;color:#333}
+.tour-parte{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.tour-barra{height:4px;background:#eee;border-radius:4px;margin-top:8px;overflow:hidden}.tour-barra i{display:block;height:100%;background:var(--red)}
+.tour-botones{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tour-botones span{display:flex;gap:8px;margin-left:auto}
+.tour-link{border:0;background:none;color:var(--muted);font-weight:600;font-size:12px;padding:6px 0;text-decoration:underline}
+.tour-modal{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:16px}
+.tour-caja{background:#fff;border-radius:10px;width:min(460px,100%);padding:24px;border-top:4px solid var(--red);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.tour-caja h2{margin:6px 0 10px}
+.tour-lista{margin:0 0 18px;padding-left:18px}.tour-lista li{margin:3px 0}
+.tour-opciones{margin-bottom:18px}
+details.asignarTour{margin-top:8px}
+details.asignarTour summary{list-style:none;padding:5px 10px;font-size:12px}
+details.asignarTour summary::-webkit-details-marker{display:none}
+details.asignarTour form{margin-top:6px;min-width:200px}
+@media(max-width:760px){.sidebar [data-tour=ayuda]{display:flex;gap:4px;flex-wrap:wrap}}
+@media print{.tour-capa,.tour-foco,.tour-globo,.tour-modal{display:none}}
+.tablaUsuarios th,.tablaUsuarios td{padding:11px 10px}
+.tablaUsuarios td .btn{padding:6px 10px;font-size:12px}
+.tablaUsuarios td[data-tour=usr-acciones] form{display:block!important;margin-bottom:4px}
+.tablaUsuarios select.field{min-width:0!important;width:132px}

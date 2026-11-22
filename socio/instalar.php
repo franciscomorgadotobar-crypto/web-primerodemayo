@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (mb_strlen($clave) < 10) $error = 'La contraseña debe tener al menos 10 caracteres.';
     elseif ($clave !== (string)($_POST['clave2'] ?? '')) $error = 'Las contraseñas no coinciden.';
     else {
-        $pdo->prepare("INSERT INTO socio_usuarios (nombre, email, pass_hash, rol, activo, creado) VALUES (?, ?, ?, 'admin', 1, NOW())")
+        $pdo->prepare("INSERT INTO socio_usuarios (nombre, email, pass_hash, rol, activo, tour_modulos, creado) VALUES (?, ?, ?, 'admin', 1, 'auto', NOW())")
             ->execute([$nombre, $email, password_hash($clave, PASSWORD_DEFAULT)]);
         session_regenerate_id(true);
         $_SESSION['uid'] = (int)$pdo->lastInsertId();
