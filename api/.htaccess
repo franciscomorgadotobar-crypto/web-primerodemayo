@@ -1,0 +1,5 @@
+# Archivos internos (_newsletter.php) no accesibles desde la web
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>
+Options -Indexes

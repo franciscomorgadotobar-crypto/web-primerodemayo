@@ -196,7 +196,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 /* ---------- Pie ---------- */
 .pie{background:var(--negro);color:var(--blanco);padding-top:0}
-.pie-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:40px;padding:56px 0 40px}
+.pie-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;padding:56px 0 40px}
 .pie h4{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:1rem;color:var(--rojo);margin-bottom:14px}
 .pie p,.pie li{font-size:.9rem;opacity:.85}
 .pie ul{list-style:none;display:grid;gap:8px}

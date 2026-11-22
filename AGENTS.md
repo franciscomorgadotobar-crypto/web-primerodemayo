@@ -32,6 +32,18 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
   - Pendiente: «Páginas del sitio» (textos de El Centro, Contacto, etc.) y «Configuración».
 - `img/logo.webp` — logo.
 
+## Datos del centro
+- Dirección: 1º de Mayo 147, 8071501 San Bernardo, Región Metropolitana. Sin teléfono ni horario de atención publicados (no inventarlos).
+- Correo público: contacto@culturasanbernardo.cl (`REMITENTE` en `agendar/api/_comun.php`; todos los correos salen desde ahí). Avisos internos a `AVISO_EMAIL`.
+- Instagram: https://www.instagram.com/centroculturalprimerodemayo/
+- Páginas retiradas: Preguntas frecuentes, Transparencia, Trabaja con nosotros, Tienda, Cafetería, botón English. No reponer sin instrucción.
+
+## Newsletter y contacto
+- Suscripción: `api/newsletter.php` (envía de inmediato la bienvenida con la cartelera actual). Baja: `newsletter/baja.php` (enlace en cada correo).
+- Cartelera solo texto, armada con lo publicado (`cartelera_texto()` en `api/_newsletter.php`). Sale los días 1 y 15 a las 10:00 (Chile) vía `.github/workflows/newsletter.yml` → `api/newsletter-cron.php` (clave en el secreto `NEWSLETTER_CLAVE`; en el código solo su SHA-256). Envía por tandas de 40.
+- Panel: `socio/newsletter.php` (suscriptores, vista previa, prueba, envío manual).
+- Formulario de contacto: `api/contacto.php` → correo a `AVISO_EMAIL`.
+
 ## Reglas
 - Idioma: español de Chile.
 - No publicar datos personales (teléfonos, nombres de contacto privados) ni eventos privados o reuniones internas.

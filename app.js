@@ -224,7 +224,7 @@
     },
 
     centro() {
-      return `${banner("El Centro", "Quiénes somos, historia, horarios y servicios.", "f-via")}
+      return `${banner("El Centro", "Quiénes somos, dónde estamos y nuestros espacios.", "f-via")}
       <section class="seccion"><div class="contenedor">
         <div class="seccion-cab"><h2 class="titulo">Quiénes somos</h2></div>
         <div class="prosa">
@@ -239,22 +239,17 @@
       </div></section>
       <section class="seccion gris" id="visitanos"><div class="contenedor">
         <div class="seccion-cab"><h2 class="titulo">Visítanos</h2></div>
-        <p class="prosa">Revisa los horarios y planifica tu visita.</p>
-        <table class="horarios">
-          <thead><tr><th>Espacio</th><th>Días</th><th>Horario</th></tr></thead>
-          <tbody>
-            <tr><td>Exposiciones</td><td>Martes a domingo</td><td>10:00 – 19:00 h</td></tr>
-            ${TIENDA_HABILITADA ? `<tr><td>Tienda</td><td>Lunes a domingo</td><td>10:00 – 19:00 h</td></tr>` : ""}
-            <tr><td>Espacio Lector</td><td>Martes a sábado</td><td>10:30 – 18:00 h</td></tr>
-            <tr><td>Cerrado</td><td colspan="2">01 de enero, 18 y 19 de septiembre y 25 de diciembre</td></tr>
-          </tbody>
-        </table>
+        <div class="prosa">
+          <p><strong>1º de Mayo 147</strong>, 8071501 San Bernardo, Región Metropolitana.</p>
+          <p>Por ahora no tenemos horario de atención fijo: revisa la <a href="#/actividades" style="color:var(--rojo);font-weight:700">agenda</a> para saber cuándo hay actividades, o escríbenos a <a href="mailto:contacto@culturasanbernardo.cl" style="color:var(--rojo);font-weight:700">contacto@culturasanbernardo.cl</a>.</p>
+          <p><a class="btn btn-negro" href="https://www.google.com/maps/search/?api=1&query=1%C2%BA+de+Mayo+147%2C+San+Bernardo%2C+Regi%C3%B3n+Metropolitana" target="_blank" rel="noopener">Cómo llegar (Google Maps)</a></p>
+        </div>
       </div></section>
       <section class="bloques">
-        <a class="bloque" href="#/transparencia"><h3>Transparencia</h3><span>Información institucional →</span></a>
-        <a class="bloque" href="#/trabaja"><h3>Trabaja con nosotros</h3><span>Convocatorias →</span></a>
+        <a class="bloque" href="agendar/"><h3>Solicitar un espacio</h3><span>Revisa disponibilidad →</span></a>
         <a class="bloque" href="#/arriendo"><h3>Arriendo de espacios</h3><span>Salas y explanada →</span></a>
-        <a class="bloque" href="#/faq"><h3>Preguntas frecuentes</h3><span>Resuelve tus dudas →</span></a>
+        <a class="bloque" href="#/contacto"><h3>Contacto</h3><span>Escríbenos →</span></a>
+        <a class="bloque" href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener"><h3>Instagram</h3><span>@centroculturalprimerodemayo →</span></a>
       </section>`;
     },
 
@@ -271,6 +266,7 @@
     contacto() {
       return `${banner("Contacto", "Escríbenos y te responderemos a la brevedad.", "f-estrella")}
       <section class="seccion"><div class="contenedor">
+        <p class="prosa" style="margin-bottom:24px"><strong>1º de Mayo 147</strong>, San Bernardo · <a href="mailto:contacto@culturasanbernardo.cl" style="color:var(--rojo);font-weight:700">contacto@culturasanbernardo.cl</a> · <a href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:700">Instagram</a></p>
         <form id="formContacto" novalidate style="max-width:760px">
           <div class="form-grid">
             <div class="campo"><label for="cNombre">Nombre *</label><input id="cNombre" required autocomplete="name"></div>
@@ -278,6 +274,7 @@
             <div class="campo ancho"><label for="cMotivo">Motivo</label>
               <select id="cMotivo"><option>Consulta general</option><option>Visitas mediadas</option><option>Arriendo de espacios</option><option>Prensa</option><option>Propuesta de taller</option></select></div>
             <div class="campo ancho"><label for="cMsg">Mensaje *</label><textarea id="cMsg" rows="6" required></textarea></div>
+            <div class="ag-trampa" aria-hidden="true" style="position:absolute;left:-9999px"><label for="cWeb">No completar</label><input id="cWeb" tabindex="-1" autocomplete="off"></div>
           </div>
           <p class="aviso oculto" id="contactoMsg" role="status"></p>
           <button class="btn btn-rojo" type="submit" style="margin-top:16px">Enviar mensaje</button>
@@ -285,25 +282,11 @@
       </div></section>`;
     },
 
-    faq() {
-      const p = [
-        ["¿Las exposiciones tienen costo?", "No. Todas nuestras exposiciones y la mayoría de las actividades son gratuitas."],
-        ["¿Cómo participo en actividades con cupos limitados?", "Revisa la información de cada actividad o escríbenos desde Contacto para consultar sobre cupos y participación."],
-        ["¿Qué días abren?", "Las exposiciones abren de martes a domingo de 10:00 a 19:00 h."],
-        ["¿Puedo venir con mi curso u organización?", "Sí. Agenda un recorrido mediado desde la página de contacto, eligiendo el motivo «Visitas mediadas»."],
-        ["¿El centro es accesible?", "Contamos con rampas, ascensor y baños accesibles en todos los niveles."]
-      ];
-      return `${banner("Preguntas frecuentes", "", "f-gris")}
-      <section class="seccion"><div class="contenedor faq">${p.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join("")}</div></section>`;
-    },
-
     arriendo: () => paginaTexto("Arriendo de espacios", "Salas, explanada y auditorio disponibles para actividades culturales, sociales y comunitarias.", ["Contamos con espacios para charlas, lanzamientos, ensayos y ferias. Escríbenos con la fecha, el tipo de actividad y el número estimado de asistentes, y te enviaremos disponibilidad y condiciones."], true),
     terminos: () => paginaTexto("Términos y condiciones", "", ["La participación en las actividades puede estar sujeta a aforo y a condiciones informadas por la organización.", "El centro puede modificar horarios o actividades por razones de fuerza mayor, informando oportunamente en este sitio.", "Los datos entregados en los formularios se utilizan para responder consultas o enviar novedades si te suscribes."]),
-    transparencia: () => paginaTexto("Transparencia", "Información institucional del centro.", ["Aquí se publicarán la memoria anual, estados financieros, directorio y convenios vigentes del centro."]),
-    trabaja: () => paginaTexto("Trabaja con nosotros", "Convocatorias abiertas.", ["Publicamos aquí las convocatorias para cargos, talleristas y voluntariado. Si quieres proponer un taller, escríbenos desde contacto eligiendo «Propuesta de taller»."], true),
 
     mapa() {
-      const links = [["Inicio", "#/"], ["Exposiciones", "#/exposiciones"], ["Actividades y talleres", "#/actividades"], ["Educación", "#/educacion"], ["El Centro", "#/centro"], ["Noticias", "#/noticias"], ["Contacto", "#/contacto"], ["Preguntas frecuentes", "#/faq"], ["Arriendo de espacios", "#/arriendo"], ["Transparencia", "#/transparencia"], ["Trabaja con nosotros", "#/trabaja"], ["Términos y condiciones", "#/terminos"]];
+      const links = [["Inicio", "#/"], ["Exposiciones", "#/exposiciones"], ["Actividades y talleres", "#/actividades"], ["Educación", "#/educacion"], ["El Centro", "#/centro"], ["Noticias", "#/noticias"], ["Contacto", "#/contacto"], ["Solicitar un espacio", "agendar/"], ["Arriendo de espacios", "#/arriendo"], ["Términos y condiciones", "#/terminos"]];
       return `${banner("Mapa del sitio", "", "f-gris")}
       <section class="seccion"><div class="contenedor"><ul class="prosa" style="list-style:none;display:grid;gap:10px">
         ${links.map(([t, h]) => `<li><a href="${h}" class="ver-todo">${t}</a></li>`).join("")}
@@ -538,13 +521,24 @@
   });
 
   // ---------- Newsletter / contacto ----------
-  $("#formNews").addEventListener("submit", (e) => {
+  // Envía un formulario a la API del servidor (PHP). Devuelve { ok, error? }.
+  async function enviarApi(url, datos) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
+      const j = await r.json().catch(() => ({}));
+      return r.ok && j.ok ? j : { ok: false, error: j.error || "No pudimos enviar. Intenta de nuevo en unos minutos." };
+    } catch (err) { return { ok: false, error: "No pudimos conectar con el servidor. Revisa tu conexión." }; }
+  }
+  $("#formNews").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const n = $("#nNombre").value.trim(), m = $("#nEmail").value.trim(), out = $("#newsMsg");
+    const n = $("#nNombre").value.trim(), m = $("#nEmail").value.trim(), out = $("#newsMsg"), btn = e.target.querySelector("button");
     out.classList.remove("oculto");
     if (!n || !emailOk(m)) { out.textContent = "Ingresa tu nombre y un email válido."; return; }
-    const subs = store.get("ccpm_news", []); subs.push({ n, m, f: iso(HOY) }); store.set("ccpm_news", subs);
-    out.textContent = `¡Gracias, ${n}! Te suscribiste con ${m}.`;
+    btn.disabled = true; out.textContent = "Enviando…";
+    const r = await enviarApi("api/newsletter.php", { nombre: n, email: m, sitio_web: $("#nWeb").value });
+    btn.disabled = false;
+    if (!r.ok) { out.textContent = r.error; return; }
+    out.textContent = r.ya ? `${m} ya estaba suscrito. ¡Gracias, ${n}!` : `¡Gracias, ${n}! Te enviamos un correo de bienvenida con la cartelera a ${m}. Revisa también spam.`;
     e.target.reset();
   });
   app.addEventListener("submit", (e) => {
@@ -553,8 +547,10 @@
     const out = $("#contactoMsg");
     out.classList.remove("oculto");
     if (!$("#cNombre").value.trim() || !emailOk($("#cEmail").value.trim()) || !$("#cMsg").value.trim()) { out.textContent = "Completa todos los campos obligatorios con un email válido."; return; }
-    out.textContent = "Mensaje recibido. Te responderemos pronto.";
-    e.target.reset();
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.disabled = true; out.textContent = "Enviando…";
+    enviarApi("api/contacto.php", { nombre: $("#cNombre").value.trim(), email: $("#cEmail").value.trim(), motivo: $("#cMotivo").value, mensaje: $("#cMsg").value.trim(), sitio_web: $("#cWeb").value })
+      .then((r) => { btn.disabled = false; out.textContent = r.ok ? "Mensaje enviado. Te responderemos pronto a tu correo." : r.error; if (r.ok) e.target.reset(); });
   });
 
   // ---------- Buscador ----------
@@ -565,8 +561,8 @@
     ...EDUCACION.map((x) => ({ t: x.titulo, s: x.desc, h: x.ruta, c: "Educación" })),
     ...(TIENDA_HABILITADA ? TIENDAS.map((x) => ({ t: x.titulo, s: x.desc, h: "#/tiendas", c: "Tienda" })) : []),
     { t: "Contacto", s: "escríbenos mensaje correo", h: "#/contacto", c: "Página" },
-    { t: "Preguntas frecuentes", s: "faq horarios accesibilidad actividades", h: "#/faq", c: "Página" },
-    { t: "Horarios y visita", s: "visítanos horario abierto cerrado", h: "#/centro", c: "Página" },
+    { t: "Dirección y cómo llegar", s: "visítanos dirección 1 de mayo 147 san bernardo mapa ubicación", h: "#/centro", c: "Página" },
+    { t: "Solicitar un espacio", s: "agendar reservar sala espacio arriendo", h: "agendar/", c: "Página" },
     { t: "Arriendo de espacios", s: "salas arriendo explanada", h: "#/arriendo", c: "Página" }
   ];
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

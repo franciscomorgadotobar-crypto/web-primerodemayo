@@ -1,0 +1,39 @@
+name: Newsletter quincenal
+
+# Días 1 y 15 a las 10:00 de Chile. Chile cambia de horario (UTC-3 en verano, UTC-4 en invierno),
+# por eso corre a las 13:00 y 14:00 UTC: el servidor solo crea la cartelera desde las 10:00 hora local
+# y nunca la duplica (una por día); la segunda corrida solo termina de enviar lo pendiente.
+on:
+  schedule:
+    - cron: "0 13 1,15 * *"
+    - cron: "0 14 1,15 * *"
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Crear y enviar la cartelera hoy aunque no sea 1 o 15"
+        type: boolean
+        default: false
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Enviar por tandas hasta terminar
+        env:
+          CLAVE: ${{ secrets.NEWSLETTER_CLAVE }}
+          FORZAR: ${{ github.event.inputs.forzar == 'true' && '1' || '0' }}
+        run: |
+          url="https://culturasanbernardo.cl/api/newsletter-cron.php"
+          [ "$FORZAR" = "1" ] && url="$url?forzar=1"
+          for i in $(seq 1 60); do
+            r=$(curl -s -m 120 -H "X-Clave: $CLAVE" "$url")
+            echo "Tanda $i: $r"
+            echo "$r" | grep -q '"ok":true' || { echo "Error en la respuesta"; exit 1; }
+            echo "$r" | grep -q '"quedan":0' && break
+            sleep 90
+          done

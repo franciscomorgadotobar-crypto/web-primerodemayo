@@ -16,6 +16,8 @@ const CERRADOS = ['01-01', '09-18', '09-19', '12-25'];
 const MAX_SOLICITUDES_POR_HORA = 5;
 // Casilla del centro que recibe las solicitudes y a la que responden las personas.
 const AVISO_EMAIL = 'culturasanbdo@gmail.com';
+// Casilla del dominio desde la que salen todos los correos (debe existir en Hostinger).
+const REMITENTE = 'contacto@culturasanbernardo.cl';
 
 function config(): array {
     static $cfg = null;
@@ -68,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 4;
+const ESQUEMA_VERSION = 5;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -174,6 +176,46 @@ function migrar(PDO $pdo): void {
             }
         }
     }
+    if ($v < 5) {
+        // Newsletter: suscriptores, envíos y cola (para mandar por tandas).
+        $pdo->exec("CREATE TABLE IF NOT EXISTS newsletter (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            email VARCHAR(160) NOT NULL,
+            nombre VARCHAR(120) NOT NULL,
+            token CHAR(64) NOT NULL,
+            estado ENUM('activo','baja') NOT NULL DEFAULT 'activo',
+            ip_hash CHAR(64) NOT NULL DEFAULT '',
+            creado DATETIME NOT NULL,
+            baja DATETIME NULL,
+            UNIQUE KEY uq_email (email)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS newsletter_envios (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            clave VARCHAR(30) NOT NULL,
+            asunto VARCHAR(200) NOT NULL,
+            cuerpo MEDIUMTEXT NOT NULL,
+            total INT UNSIGNED NOT NULL DEFAULT 0,
+            enviados INT UNSIGNED NOT NULL DEFAULT 0,
+            fallidos INT UNSIGNED NOT NULL DEFAULT 0,
+            estado ENUM('enviando','terminado') NOT NULL DEFAULT 'enviando',
+            creado DATETIME NOT NULL,
+            terminado DATETIME NULL,
+            UNIQUE KEY uq_clave (clave)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS newsletter_cola (
+            envio_id INT UNSIGNED NOT NULL,
+            suscriptor_id INT UNSIGNED NOT NULL,
+            enviado DATETIME NULL,
+            ok TINYINT(1) NULL,
+            PRIMARY KEY (envio_id, suscriptor_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS limites (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            clave CHAR(64) NOT NULL,
+            creada DATETIME NOT NULL,
+            KEY ix (clave, creada)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
 
@@ -238,9 +280,8 @@ function bloque_txt(string $b): string {
     return "{$x['nombre']} ({$x['desde']} a {$x['hasta']} h)";
 }
 
-function enviar_correo(string $para, string $asunto, string $cuerpo, ?string $responderA = null): bool {
-    $c = config();
-    $remitente = $c['remitente'] ?? 'no-reply@culturasanbernardo.cl';
+function enviar_correo(string $para, string $asunto, string $cuerpo, ?string $responderA = null, array $extra = []): bool {
+    $remitente = REMITENTE;
     $cab = [
         'From: =?UTF-8?B?' . base64_encode('Centro Cultural Primero de Mayo') . "?= <{$remitente}>",
         'MIME-Version: 1.0',
@@ -248,6 +289,8 @@ function enviar_correo(string $para, string $asunto, string $cuerpo, ?string $re
         'Content-Transfer-Encoding: 8bit',
     ];
     if ($responderA && filter_var($responderA, FILTER_VALIDATE_EMAIL)) $cab[] = "Reply-To: {$responderA}";
+    foreach ($extra as $linea) if (!preg_match('/[
+]/', $linea)) $cab[] = $linea;
     $ok = @mail($para, '=?UTF-8?B?' . base64_encode($asunto) . '?=', $cuerpo, implode("\r\n", $cab), "-f{$remitente}");
     if (!$ok) error_log("agenda: fallo enviando correo a {$para}");
     return $ok;
@@ -264,4 +307,16 @@ function slug_de(string $t): string {
     $t = strtr($t, ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n','º'=>'','°'=>'']);
     $t = preg_replace('/[^a-z0-9]+/', '-', $t) ?? '';
     return trim(mb_substr($t, 0, 80), '-') ?: 'item';
+}
+
+/* Límite simple de uso por IP y acción (anti-abuso de formularios públicos). */
+function limite_superado(string $accion, int $max, int $minutos): bool {
+    $pdo = db();
+    $clave = hash('sha256', $accion . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+    if (random_int(1, 50) === 1) $pdo->exec("DELETE FROM limites WHERE creada < (NOW() - INTERVAL 2 DAY)");
+    $st = $pdo->prepare("SELECT COUNT(*) FROM limites WHERE clave = ? AND creada > (NOW() - INTERVAL {$minutos} MINUTE)");
+    $st->execute([$clave]);
+    if ((int)$st->fetchColumn() >= $max) return true;
+    $pdo->prepare("INSERT INTO limites (clave, creada) VALUES (?, NOW())")->execute([$clave]);
+    return false;
 }
