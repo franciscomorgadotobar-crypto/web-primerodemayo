@@ -183,14 +183,21 @@
       const dest = expos.find((e) => e.destacada) || expos[0];
 
       // Cuadro grande fijo: la última actividad realizada (con foto, si hay). Sin archivo, la exposición destacada.
-      // Fotos de la actividad (principal + galería, sin repetir): el cuadro grande las recorre como carrusel.
-      const fotosAsi = asiFue ? [asiFue.img].concat(asiFue.galeria || []).filter((f, i, a) => f && f.url && a.findIndex((x) => x && x.url === f.url) === i).slice(0, 15) : [];
-      const carrusel = fotosAsi.length > 1;
-      const principal = asiFue
-        ? `<a class="tile f-sombra hero-fotos" href="#/actividad/${esc(asiFue.id)}"${carrusel ? ' data-rota="fotos" data-intervalo="4500"' : ""}>
-            ${fotosAsi.length ? fotosAsi.map((f, i) => `<img class="fondo foto${carrusel ? ` diapo${i ? "" : " activa"}` : ""}" src="${esc(f.url)}" alt="${i ? "" : esc(f.alt || asiFue.titulo)}"${i ? ' loading="lazy"' : ""}>`).join("") : `<div class="fondo f-via"></div>`}
-            <span class="etiqueta">Así fue · ${esc(fmtCorto(d(asiFue.dia)))}</span>
-            <h2>${esc(asiFue.titulo)}</h2><p>${esc([asiFue.tipo, asiFue.lugar, carrusel ? `${fotosAsi.length} fotos` : ""].filter(Boolean).join(" · "))}</p>${carrusel ? VIA_LOCO : ""}</a>`
+      // Cuadro grande: solo «Así fue». Recorre las actividades realizadas y, de cada una, hasta 3 fotos (principal + galería).
+      const fotosDe = (a) => [a.img].concat(a.galeria || []).filter((f, i, l) => f && f.url && l.findIndex((x) => x && x.url === f.url) === i);
+      const diaposAsi = [];
+      archivo.slice(0, 6).forEach((a) => {
+        const fs = fotosDe(a).slice(0, 3);
+        (fs.length ? fs : [null]).forEach((f) => diaposAsi.push([a, f]));
+      });
+      const diapoAsi = ([a, f], i) => `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="#/actividad/${esc(a.id)}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
+            ${f ? `<img class="fondo foto" src="${esc(f.url)}" alt="${esc(f.alt || a.titulo)}"${i ? ' loading="lazy"' : ""}>` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}
+            <span class="etiqueta">Así fue · ${esc(fmtCorto(d(a.dia)))}</span>
+            <h2>${esc(a.titulo)}</h2><p>${esc([a.tipo, a.lugar].filter(Boolean).join(" · "))}</p></a>`;
+      const principal = diaposAsi.length > 1
+        ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="5000" aria-label="Así fue: actividades realizadas">${diaposAsi.slice(0, 12).map(diapoAsi).join("")}${VIA_LOCO}</div>`
+        : asiFue
+        ? diapoAsi(diaposAsi[0], 0).replace(' diapo activa', '')
         : dest ? `<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
             <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2><p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`
@@ -208,7 +215,6 @@
         expos.map(cuadro.expo),
         proximasActs().slice(0, 4).map(cuadro.act),
         NOTICIAS.slice(0, 3).map(cuadro.noticia),
-        archivo.slice(asiFue ? 1 : 0, 7).map(cuadro.pasada),
         EDUCACION.slice(0, 2).map(cuadro.educa)
       ];
       const pool = [];
@@ -221,7 +227,7 @@
       for (let k = 0; k < nCuadros; k++) {
         const diapos = pocos ? pool.slice(k).concat(pool.slice(0, k)) : pool.filter((_, i) => i % nCuadros === k);
         cuadros.push(diapos.length > 1
-          ? `<div class="hero-rota" data-rota="${k}"${pocos ? " data-juntos" : ""}>${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}${VIA_LOCO}</div>`
+          ? `<div class="hero-rota" data-rota="${k}"${pocos ? " data-juntos" : ""}>${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}</div>`
           : diapos[0]);
       }
 
