@@ -378,3 +378,18 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .pausa .loco{animation-play-state:paused!important}
 @keyframes rotaAvance{from{left:0;transform:translateX(0)}to{left:100%;transform:translateX(-100%)}}
 @media (max-width:900px){.hero-principal{grid-row:auto;min-height:380px}}
+
+/* Navegación de tarjetas en las secciones del Home */
+.seccion-acciones{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.carrusel-controles{display:flex;align-items:center;gap:8px}
+.carrusel-flecha{width:40px;height:40px;border:1px solid currentColor;border-radius:50%;font-size:1.8rem;line-height:1;display:grid;place-items:center;cursor:pointer;background:transparent;color:inherit}
+.carrusel-flecha:hover:not(:disabled){background:var(--rojo);border-color:var(--rojo);color:#fff}
+.carrusel-flecha:disabled{opacity:.3;cursor:default}
+.carrusel-flecha:focus-visible,.carrusel-home:focus-visible{outline:3px solid var(--rojo);outline-offset:3px}
+.carrusel-home{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--cols,3) - 1)*28px)/var(--cols,3));gap:28px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scroll-padding-inline:2px;padding-bottom:8px}
+.carrusel-home[data-columnas="2"]{--cols:2}
+.carrusel-home[data-columnas="3"]{--cols:3}
+.carrusel-home[data-columnas="4"]{--cols:4}
+.carrusel-home>.tarjeta{scroll-snap-align:start;min-width:0}
+@media(max-width:900px){.carrusel-home{--cols:2!important}}
+@media(max-width:640px){.carrusel-home{--cols:1!important}.carrusel-home{gap:16px;grid-auto-columns:calc(100% - 28px)}.seccion-acciones{width:100%;justify-content:space-between}}
