@@ -23,7 +23,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 - `socio/` — portal privado **«Soy socio»** (PHP + sesiones + MySQL). Primer módulo real: **Solicitudes de espacios**.
   - `index.php` login · `instalar.php` crea el primer admin (solo con código de instalación y si no hay usuarios) · `solicitudes.php` listado · `solicitud.php` ficha, historial y acciones · `usuarios.php` (solo admin; al crear una cuenta se envía invitación por correo) · `activar.php` (crear contraseña desde el enlace) · `recuperar.php` (¿olvidaste tu contraseña?) · `cuenta.php`.
   - Estados: `pendiente`, `info` (esperando respuesta), `propuesta` (otra fecha), `aprobada`, `rechazada`, `cancelada`. Solo `aprobada` ocupa horario (`clave_aprobada` única).
-  - Acciones: aprobar, proponer otra fecha, pedir información, rechazar, cancelar aprobada (aviso opcional), notas internas.
+  - Acciones: aprobar, proponer otra fecha, pedir información, rechazar, cancelar aprobada (aviso opcional), volver a pendiente (desde rechazada o cancelada, para corregir errores; aviso opcional), notas internas.
   - Roles: admin (todo), editor (gestiona solicitudes, publica contenido, newsletter sin envío masivo), socio (ve solicitudes, agrega notas, crea borradores y los envía a revisión). Permisos validados en el servidor.
   - La persona responde propuestas/preguntas en `agendar/respuesta.php` con su enlace personal (`token_persona`).
   - Esquema versionado en `migrar()` de `agendar/api/_comun.php` (tabla `agenda_meta`). Para cambiar tablas, subir `ESQUEMA_VERSION` y agregar el paso.

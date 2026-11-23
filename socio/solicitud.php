@@ -105,6 +105,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         aviso('Reserva cancelada: el horario volvió a quedar disponible' . ($avisar ? ' y se avisó a la persona.' : '. No se envió aviso.'));
     }
+    elseif ($accion === 'reabrir' && in_array($s['estado'], ['rechazada', 'cancelada'], true)) {
+        // Corrige un rechazo o una cancelación hecha por error: vuelve a «Pendiente» para decidir de nuevo.
+        $avisar = !empty($_POST['avisar']);
+        $cambiarEstado('pendiente', ['clave_aprobada' => null]);
+        historial($id, 'estado', 'Vuelta a pendiente (antes: ' . mb_strtolower(ESTADOS[$s['estado']]) . '). ' . ($avisar ? 'Se avisó a la persona.' : 'Sin aviso a la persona.') . ($msg ? "\nMotivo: {$msg}" : ''), $autor, (int)$u['id']);
+        if ($avisar) {
+            $correo('Estamos revisando de nuevo tu solicitud', $saludo . "Volvimos a revisar tu solicitud N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . '. Te escribiremos pronto con la respuesta.'
+                . ($msg ? "\n\n{$msg}" : '') . "\n\nSi tienes dudas, responde este correo." . $firma);
+        }
+        aviso('La solicitud volvió a «Pendiente»: ya puedes aprobarla, proponer otra fecha o pedir información.' . ($avisar ? ' Se avisó a la persona.' : ''));
+    }
     else { aviso('Esa acción no está disponible para el estado actual.', 'error'); }
 
     redirigir("solicitud.php?id={$id}");
@@ -198,6 +209,19 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
         <textarea class="field" id="m5" name="mensaje"></textarea>
         <label class="check"><input type="checkbox" name="avisar" value="1" checked> Avisar a la persona por correo (con el motivo)</label>
         <button class="btn btnline btnblock" type="submit">Cancelar reserva</button>
+      </form>
+    </details>
+    <?php endif; ?>
+
+    <?php if (puede('gestionar') && in_array($s['estado'], ['rechazada', 'cancelada'], true)): ?>
+    <details class="accion" open>
+      <summary>↺ Volver a pendiente</summary>
+      <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="reabrir">
+        <p class="mini muted">Para corregir un <?= $s['estado'] === 'rechazada' ? 'rechazo' : 'cancelación' ?> hecho por error. La solicitud vuelve a «Pendiente» y podrás aprobarla, proponer otra fecha o pedir información.</p>
+        <label class="label" for="m6">Motivo (opcional)</label>
+        <textarea class="field" id="m6" name="mensaje" placeholder="Ej.: Se rechazó por error."></textarea>
+        <label class="check"><input type="checkbox" name="avisar" value="1"> Avisar a la persona por correo que estamos revisando de nuevo</label>
+        <button class="btn btnblack btnblock" type="submit">Volver a pendiente</button>
       </form>
     </details>
     <?php endif; ?>
