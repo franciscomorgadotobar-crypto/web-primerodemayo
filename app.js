@@ -186,16 +186,18 @@
       // Cuadro grande: solo «Así fue». Recorre las actividades realizadas y, de cada una, hasta 3 fotos (principal + galería).
       const fotosDe = (a) => [a.img].concat(a.galeria || []).filter((f, i, l) => f && f.url && l.findIndex((x) => x && x.url === f.url) === i);
       const diaposAsi = [];
-      archivo.slice(0, 6).forEach((a) => {
+      archivo.slice(0, 6).forEach((a, g) => {
         const fs = fotosDe(a).slice(0, 3);
-        (fs.length ? fs : [null]).forEach((f) => diaposAsi.push([a, f]));
+        const grupo = fs.length ? fs : [null];
+        if (diaposAsi.length + grupo.length > 12) return;
+        grupo.forEach((f) => diaposAsi.push([a, f, g, grupo.length]));
       });
-      const diapoAsi = ([a, f], i) => `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="#/actividad/${esc(a.id)}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
+      const diapoAsi = ([a, f, g, n], i) => `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="#/actividad/${esc(a.id)}" data-grupo="${g}" data-n="${n}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
             ${f ? `<img class="fondo foto" src="${esc(f.url)}" alt="${esc(f.alt || a.titulo)}"${i ? ' loading="lazy"' : ""}>` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}
             <span class="etiqueta">Así fue · ${esc(fmtCorto(d(a.dia)))}</span>
             <h2>${esc(a.titulo)}</h2><p>${esc([a.tipo, a.lugar].filter(Boolean).join(" · "))}</p></a>`;
       const principal = diaposAsi.length > 1
-        ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="5000" aria-label="Así fue: actividades realizadas">${diaposAsi.slice(0, 12).map(diapoAsi).join("")}${VIA_LOCO}</div>`
+        ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="5000" aria-label="Así fue: actividades realizadas">${diaposAsi.map(diapoAsi).join("")}${VIA_LOCO}</div>`
         : asiFue
         ? diapoAsi(diaposAsi[0], 0).replace(' diapo activa', '')
         : dest ? `<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
@@ -447,11 +449,13 @@
           if (n === i) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
           else { el.setAttribute("tabindex", "-1"); el.setAttribute("aria-hidden", "true"); }
         });
-        andar(INTERVALO);
+        const actual = diapos[i], anterior = diapos[(i - 1 + diapos.length) % diapos.length];
+        if (!actual.dataset.grupo || actual.dataset.grupo !== anterior.dataset.grupo) andar(INTERVALO * (+actual.dataset.n || 1));
       };
-      // Desfase entre cuadros (salvo que cambien juntos) para que no se muevan todos a la vez.
-      const primero = 2500 + (caja.hasAttribute("data-juntos") ? 0 : k * 1500);
-      andar(primero);
+      // El carrusel «Así fue» parte con su intervalo completo; los cuadros chicos, desfasados para no moverse a la vez.
+      const porGrupos = !!diapos[0].dataset.grupo;
+      const primero = porGrupos ? INTERVALO : 2500 + (caja.hasAttribute("data-juntos") ? 0 : k * 1500);
+      andar(porGrupos ? INTERVALO * (+diapos[0].dataset.n || 1) : primero);
       rotaTimers.push(setTimeout(() => { paso(); rotaTimers.push(setInterval(paso, INTERVALO)); }, primero));
     });
   }
