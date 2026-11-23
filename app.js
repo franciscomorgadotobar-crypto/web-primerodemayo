@@ -145,8 +145,10 @@
   }
   const seccion = (titulo, contenido, opts = {}) =>
     `<section class="seccion ${opts.clase || ""}"><div class="contenedor">
-      <div class="seccion-cab"><h2 class="titulo">${esc(titulo)}</h2>${opts.link ? `<a class="ver-todo" href="${opts.link}">${opts.linkTxt || "Ver todos"}</a>` : ""}</div>
+      <div class="seccion-cab"><h2 class="titulo">${esc(titulo)}</h2><div class="seccion-acciones">${opts.carrusel ? `<div class="carrusel-controles" aria-label="Navegación de ${esc(titulo)}"><button type="button" class="carrusel-flecha" data-carrusel-dir="-1" aria-label="Anterior en ${esc(titulo)}" disabled>‹</button><button type="button" class="carrusel-flecha" data-carrusel-dir="1" aria-label="Siguiente en ${esc(titulo)}">›</button></div>` : ""}${opts.link ? `<a class="ver-todo" href="${opts.link}">${opts.linkTxt || "Ver todos"}</a>` : ""}</div></div>
       ${contenido}</div></section>`;
+  const carruselHome = (tarjetas, nombre, columnas) =>
+    `<div class="carrusel-home" data-carrusel data-columnas="${columnas}" role="region" aria-label="${esc(nombre)}" tabindex="0">${tarjetas.join("")}</div>`;
   const banner = (titulo, texto, fondo = "f-via", migas = "") =>
     `<section class="banner"><div class="fondo ${fondo} f-sombra"></div><div class="contenedor">
       <p class="migas"><a href="#/">Inicio</a> / ${migas || esc(titulo)}</p>
@@ -241,10 +243,10 @@
         <div class="hero-grid${cuadros.length < 2 ? " sin-lateral" : ""}">${principal}${cuadros.slice(0, 2).join("")}</div>
         ${cuadros[2] ? `<div class="tile-fila">${cuadros[2]}</div>` : ""}
       </div></section>
-      ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", `<div class="grilla g3">${expos.slice(0, 3).map(tarjetaExpo).join("")}</div>`, { link: "#/exposiciones", linkTxt: "Ver todas" })) : ""}
-      ${proximas.length ? sec(seccion("Actividades y talleres", `<div class="grilla g4">${proximas.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", clase: "oscura" })) : ""}
-      ${EDUCACION.length ? sec(seccion("Educación", `<div class="grilla g2">${EDUCACION.slice(0, 2).map((e, i) => tarjetaSimple(e, i)).join("")}</div>`, { link: "#/educacion" })) : ""}
-      ${NOTICIAS.length ? sec(seccion("Noticias", `<div class="grilla g3">${NOTICIAS.slice(0, 3).map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)).join("")}</div>`, { link: "#/noticias", clase: "gris" })) : ""}
+      ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
+      ${proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
+      ${EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i)), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
+      ${NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}
       ${!EDUCACION.length && !NOTICIAS.length && masArchivo.length ? sec(seccion("Del archivo", `<div class="grilla g4">${masArchivo.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", linkTxt: "Ver más" })) : ""}`;
     },
 
@@ -416,6 +418,7 @@
     detenerRota();
     if (typeof cerrarVisor === "function") cerrarVisor();
     app.innerHTML = html;
+    iniciarCarruseles();
     iniciarRota();
     observarAparece();
     $$(".nav-principal a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === ruta || (a.dataset.ruta === "exposiciones" && ruta === "exposicion") || (a.dataset.ruta === "actividades" && ruta === "actividad")));
@@ -425,6 +428,36 @@
     if (det && window.innerWidth < 900) det.style.gridTemplateColumns = "1fr";
   }
   window.addEventListener("hashchange", render);
+
+  // Carruseles manuales: controles por sección, teclado, desplazamiento táctil y estados accesibles.
+  function iniciarCarruseles() {
+    $("[data-carrusel]", app).forEach((pista) => {
+      const controles = pista.closest(".seccion").querySelectorAll("[data-carrusel-dir]");
+      const actualizar = () => {
+        const max = pista.scrollWidth - pista.clientWidth;
+        controles.forEach((b) => {
+          const previo = b.dataset.carruselDir === "-1";
+          b.disabled = previo ? pista.scrollLeft <= 2 : pista.scrollLeft >= max - 2;
+        });
+      };
+      controles.forEach((b) => b.addEventListener("click", () => {
+        const tarjeta = pista.querySelector(".tarjeta");
+        if (!tarjeta) return;
+        const paso = tarjeta.getBoundingClientRect().width + (parseFloat(getComputedStyle(pista).columnGap) || 0);
+        const visibles = Math.max(1, Math.round(pista.clientWidth / paso));
+        pista.scrollBy({ left: Number(b.dataset.carruselDir) * paso * visibles, behavior: SIN_MOV ? "instant" : "smooth" });
+      }));
+      pista.addEventListener("scroll", actualizar, { passive: true });
+      pista.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        const btn = Array.from(controles).find((b) => b.dataset.carruselDir === (e.key === "ArrowRight" ? "1" : "-1"));
+        if (btn && !btn.disabled) btn.click();
+      });
+      window.addEventListener("resize", actualizar, { passive: true, once: true });
+      actualizar();
+    });
+  }
 
   // ---------- Hero rotativo y aparición al bajar ----------
   const SIN_MOV = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
