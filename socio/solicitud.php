@@ -1,6 +1,7 @@
 <?php
 /* Ficha de una solicitud: datos, historial y acciones del equipo. */
 require __DIR__ . '/_base.php';
+require_once dirname(__DIR__) . '/agendar/api/_archivo.php';
 $u = requiere_login();
 $pdo = db();
 
@@ -42,9 +43,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $cambiarEstado('aprobada', ['clave_aprobada' => $s['fecha'] . '|' . $s['bloque'], 'prop_fecha' => null, 'prop_bloque' => null]);
             historial($id, 'estado', 'Aprobada.' . ($msg ? "\nMensaje a la persona: {$msg}" : ''), $autor, (int)$u['id']);
+            // Carpeta para el material de difusión y registro (Manual de difusión): el enlace va en el mismo correo.
+            $carpeta = archivo_para_solicitud($s);
             $correo('Tu solicitud fue aprobada', $saludo . "Tu solicitud N° {$id} fue APROBADA.\n\nFecha y horario: " . $detalle($s['fecha'], $s['bloque'])
-                . ($msg ? "\n\n{$msg}" : '') . "\n\nSi necesitas coordinar detalles, responde este correo." . $firma);
-            aviso('Solicitud aprobada: el horario quedó ocupado en la web y se avisó a la persona.');
+                . ($msg ? "\n\n{$msg}" : '') . "\n\n" . archivo_kit_texto($carpeta) . "\n\nSi necesitas coordinar detalles, responde este correo." . $firma);
+            historial($id, 'estado', 'Se creó la carpeta de material y se envió el kit de difusión.', $autor, (int)$u['id']);
+            aviso('Solicitud aprobada: el horario quedó ocupado en la web, se avisó a la persona y se le envió el kit de difusión con su carpeta para subir material.');
         } catch (PDOException $e) {
             if ($e->getCode() !== '23000') throw $e;
             aviso('No se pudo aprobar: ese horario ya está aprobado para otra solicitud. Puedes proponer otra fecha.', 'error');

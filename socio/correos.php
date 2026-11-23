@@ -1,6 +1,7 @@
 <?php
 /* Vista previa de los correos automáticos (solo administradores). Todos usan la misma plantilla. */
 require __DIR__ . '/_base.php';
+require_once dirname(__DIR__) . '/agendar/api/_archivo.php';
 $u = requiere_login();
 if ($u['rol'] !== 'admin') { aviso('Solo administradores.', 'error'); redirigir('solicitudes.php'); }
 
@@ -16,6 +17,11 @@ $ejemplos = [
         "Nueva solicitud de agendamiento N° 12\n\nFecha:    sábado 12 de diciembre de 2026\nHorario:  Tarde (14:00 a 18:00 h)\nTipo:     Ensayo\n\nNombre:   Ana Pérez\nCorreo:   ana@ejemplo.cl\nTeléfono: +56 9 0000 0000\n\nMotivo:\nEnsayo de la banda para el aniversario.\n\nRevísala en el panel «Soy socio» (aprobar, proponer otra fecha, pedir información o rechazar):\n{$b}/socio/solicitud.php?id=12\n"],
     'Invitación a Soy socio' => ['Te invitamos al portal «Soy socio» · Centro Cultural Primero de Mayo',
         "Hola Ana Pérez:\n\nTe creamos una cuenta en «Soy socio», el portal privado del Centro Cultural Primero de Mayo.\n\nUsuario: ana@ejemplo.cl\nRol: Editor\n\nPara activarla, crea tu contraseña en este enlace (válido por 72 horas):\n{$b}/socio/activar.php?u=1&t=ejemplo\n\nSi no esperabas este correo, puedes ignorarlo.\n"],
+    'Carpeta y kit de difusión (a la organización)' => ['Tu carpeta para el material de la actividad · Centro Cultural Primero de Mayo',
+        "Hola Ana Pérez:\n\nPreparamos una carpeta para el material de «Tocata solidaria» (" . fecha_txt(date('Y-m-d', strtotime('+20 days'))) . ").\n\n"
+        . archivo_kit_texto(['id' => 12, 'token' => str_repeat('0', 64), 'fecha' => date('Y-m-d', strtotime('+20 days'))])],
+    'Recordatorio de registro (a la organización)' => ['¿Cómo te fue? Comparte el registro de «Tocata solidaria» · Centro Cultural Primero de Mayo',
+        "Hola Ana Pérez:\n\nGracias por realizar «Tocata solidaria» en el centro. Sube las fotos y videos de la actividad en tu carpeta (no necesitas crear un Drive):\n\n{$b}/entrega/?c=12&t=ejemplo\n\nTambién te pedimos una publicación de cierre o agradecimiento etiquetando a " . INSTAGRAM_CENTRO . ".\n\nCon tu autorización, el material pasa a formar parte del archivo cultural del centro, siempre con los créditos de autoría.\n"],
     'Mensaje de contacto recibido (a la persona)' => ['Recibimos tu mensaje · Centro Cultural Primero de Mayo',
         "Hola Ana Pérez:\n\nGracias por escribirnos. Recibimos tu mensaje y te responderemos a este correo a la brevedad.\n\nMientras tanto, revisa la agenda del centro:\n{$b}/#/actividades\n"],
 ];

@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 7;
+const ESQUEMA_VERSION = 8;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -228,6 +228,55 @@ function migrar(PDO $pdo): void {
         // Todas las cuentas existentes lo ven una vez al ingresar.
         $pdo->exec("UPDATE socio_usuarios SET tour_modulos = 'auto'");
     }
+    if ($v < 8) {
+        // Archivo de actividades: una carpeta privada por actividad, donde la organización sube su material
+        // (afiche, fotos, videos) con un enlace personal. Los archivos viven fuera de la web (privado/archivo).
+        $pdo->exec("CREATE TABLE IF NOT EXISTS archivo_carpetas (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            nombre VARCHAR(200) NOT NULL,
+            fecha DATE NOT NULL,
+            organizacion VARCHAR(160) NOT NULL DEFAULT '',
+            contacto VARCHAR(120) NOT NULL,
+            email VARCHAR(160) NOT NULL,
+            solicitud_id INT UNSIGNED NULL,
+            token CHAR(64) NOT NULL,
+            carpeta VARCHAR(200) NOT NULL,
+            estado ENUM('abierta','cerrada') NOT NULL DEFAULT 'abierta',
+            autoriza TINYINT(1) NOT NULL DEFAULT 0,
+            autoriza_fecha DATETIME NULL,
+            creditos VARCHAR(300) NOT NULL DEFAULT '',
+            rec_previo DATETIME NULL,
+            rec_post DATETIME NULL,
+            rec_post2 DATETIME NULL,
+            aviso_equipo DATETIME NULL,
+            ultima_subida DATETIME NULL,
+            creada DATETIME NOT NULL,
+            creada_por INT UNSIGNED NULL,
+            KEY ix_fecha (fecha),
+            KEY ix_sol (solicitud_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS archivo_archivos (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            carpeta_id INT UNSIGNED NOT NULL,
+            nombre VARCHAR(255) NOT NULL,
+            ruta VARCHAR(255) NOT NULL,
+            mini VARCHAR(255) NULL,
+            tipo VARCHAR(80) NOT NULL,
+            bytes BIGINT UNSIGNED NOT NULL,
+            medio_id INT UNSIGNED NULL,
+            subido DATETIME NOT NULL,
+            KEY ix_carpeta (carpeta_id, subido)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS archivo_subidas (
+            id CHAR(32) PRIMARY KEY,
+            carpeta_id INT UNSIGNED NOT NULL,
+            nombre VARCHAR(255) NOT NULL,
+            bytes BIGINT UNSIGNED NOT NULL,
+            recibido BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            creada DATETIME NOT NULL,
+            KEY ix_creada (creada)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
 
@@ -351,6 +400,9 @@ function correo_plantilla(string $titulo, string $subtitulo, string $cuerpo, str
 /* Texto de un botón según el destino del enlace. */
 function correo_texto_boton(string $url): string {
     return match (true) {
+        str_contains($url, '/entrega/') => 'Subir material',
+        str_contains($url, '/difusion/manual') => 'Descargar el manual de difusión',
+        str_contains($url, '/difusion/') => 'Ver kit de difusión',
         str_contains($url, '/socio/activar.php') => 'Crear mi contraseña',
         str_contains($url, '/socio/') => 'Abrir en el panel',
         str_contains($url, '/agendar/respuesta.php') => 'Responder aquí',

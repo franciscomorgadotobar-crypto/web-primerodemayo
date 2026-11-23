@@ -164,3 +164,11 @@ details.asignarTour form{margin-top:6px;min-width:200px}
 .tablaUsuarios td .btn{padding:6px 10px;font-size:12px}
 .tablaUsuarios td[data-tour=usr-acciones] form{display:block!important;margin-bottom:4px}
 .tablaUsuarios select.field{min-width:0!important;width:132px}
+
+/* Archivo de actividades */
+.archivos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.archivos-grid figure{margin:0;border:1px solid var(--edge);border-radius:8px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.arch-prev{display:block;aspect-ratio:4/3;background:#151515}
+.arch-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.arch-ico{display:grid;place-items:center;height:100%;color:#fff;font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.archivos-grid figcaption{padding:8px 10px;display:grid;gap:3px}

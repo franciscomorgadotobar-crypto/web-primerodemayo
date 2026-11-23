@@ -165,6 +165,7 @@ function cabecera(string $titulo, string $activo = ''): void {
   <a class="brand" href="solicitudes.php">Soy socio<b>Primero de Mayo</b></a>
   <div class="sideLabel">Gestión</div>
   <?= $nav('solicitudes.php', 'Solicitudes de espacios', 'solicitudes', $pend ? " <span class=\"contador\">{$pend}</span>" : '') ?>
+  <?= $nav('archivo.php', 'Archivo de actividades', 'archivo') ?>
   <div class="sideLabel">Contenido del sitio</div>
   <?= $nav('contenidos.php?tipo=evento', 'Agenda y actividades', 'mod-evento') ?>
   <?= $nav('contenidos.php?tipo=exposicion', 'Exposiciones', 'mod-exposicion') ?>

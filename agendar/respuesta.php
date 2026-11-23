@@ -1,7 +1,7 @@
 <?php
 /* Página para la PERSONA que solicitó: aceptar/rechazar una fecha propuesta o responder una pregunta del centro.
    Acceso con el enlace personal del correo (token_persona). Las acciones solo se ejecutan con POST. */
-require __DIR__ . '/api/_comun.php';
+require __DIR__ . '/api/_archivo.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Frame-Options: DENY');
@@ -33,7 +33,10 @@ if ($valido && $_SERVER['REQUEST_METHOD'] === 'POST') {
             enviar_correo(AVISO_EMAIL, "Solicitud N° {$id}: aceptó la fecha propuesta",
                 "{$quien} aceptó la propuesta para la solicitud N° {$id}.\nQuedó APROBADA: " . fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque']) . "\n"
                 . ($texto ? "\nComentario: {$texto}\n" : '') . "\nVer en el panel: " . url_base() . "/socio/solicitud.php?id={$id}\n", $s['email']);
-            $mensaje = '¡Listo! Tu reserva quedó confirmada para el ' . fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque']) . '.';
+            // Carpeta de material + kit de difusión (Manual de difusión).
+            $st->execute([$id]);
+            archivo_enviar_enlace(archivo_para_solicitud($st->fetch()));
+            $mensaje = '¡Listo! Tu reserva quedó confirmada para el ' . fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque']) . '. Te enviamos por correo el kit de difusión y el enlace para subir tu material.';
         } catch (PDOException $ex) {
             if ($ex->getCode() !== '23000') throw $ex;
             $pdo->prepare("UPDATE agenda_solicitudes SET estado = 'pendiente', actualizada = NOW() WHERE id = ?")->execute([$id]);

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de difusión · Centro Cultural Primero de Mayo</title>
+<meta name="description" content="Logo, redes sociales y orientaciones para difundir actividades realizadas en el Centro Cultural Primero de Mayo.">
+<link rel="icon" href="../img/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=__VERSION__">
+<style>
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.kit .caja{border:1px solid var(--gris-2);border-top:6px solid var(--rojo);border-radius:var(--radio);padding:24px;display:grid;gap:10px;align-content:start;background:#fff}
+.kit h2{font-family:var(--display);text-transform:uppercase;font-size:1.6rem;line-height:1}
+.kit ul{margin:0;padding-left:20px}.kit li{margin:4px 0}
+.kit .logo{display:flex;gap:16px;align-items:center}.kit .logo img{width:110px;height:110px}
+.kit .dato{font-weight:700;font-size:1.05rem}
+.pasos-dif{counter-reset:p;list-style:none;padding:0;display:grid;gap:14px;max-width:820px}
+.pasos-dif li{counter-increment:p;position:relative;padding-left:52px}
+.pasos-dif li::before{content:counter(p);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--rojo);color:#fff;font-family:var(--display);font-weight:800;font-size:1.2rem;display:grid;place-items:center}
+.pasos-dif b{display:block;font-family:var(--display);text-transform:uppercase;font-size:1.2rem}
+</style>
+</head><body>
+<header class="cabecera"><div class="contenedor"><a href="../#/" class="marca"><img src="../img/logo.webp" alt="Logo Centro Cultural Primero de Mayo"><span>Centro Cultural<small>Primero de Mayo</small></span></a></div></header>
+<section class="banner"><div class="fondo f-via f-sombra"></div><div class="contenedor">
+  <p class="migas"><a href="../#/">Inicio</a> / Kit de difusión</p>
+  <h1>Kit de difusión</h1>
+  <p>Todo lo que necesitas para difundir y registrar tu actividad en el Centro Cultural Primero de Mayo.</p>
+</div></section>
+
+<main>
+<section class="seccion"><div class="contenedor"><div class="kit">
+  <div class="caja">
+    <h2>Logo oficial</h2>
+    <div class="logo"><img src="../img/logo.webp" alt="Logo Centro Cultural Primero de Mayo"><p>Inclúyelo en afiches y piezas gráficas, sin cambiar sus proporciones ni colores.</p></div>
+    <a class="btn btn-rojo" href="logo-centro-cultural-primero-de-mayo.png" download style="justify-self:start">Descargar logo (PNG)</a>
+  </div>
+  <div class="caja">
+    <h2>Redes sociales</h2>
+    <p>Etiqueta al centro en todas las publicaciones e invítanos como colaborador en Instagram.</p>
+    <p class="dato">@centroculturalprimerodemayo</p>
+    <a class="btn btn-borde" href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="justify-self:start">Ir a Instagram</a>
+  </div>
+  <div class="caja">
+    <h2>Cómo nombrar el lugar</h2>
+    <p class="dato">Centro Cultural Primero de Mayo</p>
+    <p>1º de Mayo 147, San Bernardo, Región Metropolitana.</p>
+    <p>Correo: <a href="mailto:contactocc1m@culturasanbernardo.cl" style="color:var(--rojo);font-weight:700">contactocc1m@culturasanbernardo.cl</a></p>
+  </div>
+</div></div></section>
+
+<section class="seccion gris"><div class="contenedor">
+  <div class="seccion-cab"><h2 class="titulo">Paso a paso</h2></div>
+  <ol class="pasos-dif">
+    <li><b>Envía la información</b>Nombre y descripción, fecha, horario y duración, organización responsable, contacto de comunicaciones, afiche y enlaces de inscripción o entradas.</li>
+    <li><b>Difunde antes del evento</b>Al menos una publicación principal y dos historias, con el logo y la etiqueta del centro. Envía el afiche idealmente 7 días antes.</li>
+    <li><b>Registra la actividad</b>Fotos generales del espacio y del público, artistas o participantes, momentos importantes, videos breves y fotos donde se vea el centro.</li>
+    <li><b>Sube el material</b>Si tu actividad fue aprobada en el centro, te enviamos por correo un enlace a tu carpeta personal: sube ahí el afiche, las fotos y los videos. No necesitas crear un Drive.</li>
+    <li><b>Publica el cierre</b>Una publicación de cierre o agradecimiento, etiquetando al centro y mencionando el espacio.</li>
+  </ol>
+  <p style="margin-top:24px"><a class="btn btn-negro" href="manual-difusion.pdf" target="_blank" rel="noopener">Descargar el manual de difusión (PDF)</a></p>
+</div></section>
+</main>
+<footer style="padding:30px 0;text-align:center;color:var(--texto-suave);font-size:.9rem"><a href="../#/">Volver al sitio</a></footer>
+</body></html>
