@@ -431,30 +431,36 @@
 
   // Carruseles manuales: controles por sección, teclado, desplazamiento táctil y estados accesibles.
   function iniciarCarruseles() {
-    $("[data-carrusel]", app).forEach((pista) => {
-      const controles = pista.closest(".seccion").querySelectorAll("[data-carrusel-dir]");
+    $$("[data-carrusel]", app).forEach((pista) => {
+      const fichas = $$(".tarjeta", pista);
+      const controles = $$("[data-carrusel-dir]", pista.closest(".seccion"));
+      let pagina = 0;
+      const porPagina = () => window.innerWidth <= 640 ? 1 : window.innerWidth <= 900 ? 2 : 4;
       const actualizar = () => {
-        const max = pista.scrollWidth - pista.clientWidth;
-        controles.forEach((b) => {
-          const previo = b.dataset.carruselDir === "-1";
-          b.disabled = previo ? pista.scrollLeft <= 2 : pista.scrollLeft >= max - 2;
+        const cantidad = porPagina();
+        const total = Math.max(1, Math.ceil(fichas.length / cantidad));
+        pagina = Math.min(pagina, total - 1);
+        fichas.forEach((ficha, i) => {
+          const visible = i >= pagina * cantidad && i < (pagina + 1) * cantidad;
+          ficha.hidden = !visible;
+          if (visible) ficha.removeAttribute("aria-hidden");
+          else ficha.setAttribute("aria-hidden", "true");
+        });
+        controles.forEach((boton) => {
+          boton.disabled = boton.dataset.carruselDir === "-1" ? pagina === 0 : pagina >= total - 1;
         });
       };
-      controles.forEach((b) => b.addEventListener("click", () => {
-        const tarjeta = pista.querySelector(".tarjeta");
-        if (!tarjeta) return;
-        const paso = tarjeta.getBoundingClientRect().width + (parseFloat(getComputedStyle(pista).columnGap) || 0);
-        const visibles = Math.max(1, Math.round(pista.clientWidth / paso));
-        pista.scrollBy({ left: Number(b.dataset.carruselDir) * paso * visibles, behavior: SIN_MOV ? "instant" : "smooth" });
+      controles.forEach((boton) => boton.addEventListener("click", () => {
+        pagina += Number(boton.dataset.carruselDir);
+        actualizar();
       }));
-      pista.addEventListener("scroll", actualizar, { passive: true });
       pista.addEventListener("keydown", (e) => {
+        if (e.target.closest("a,button,input,select,textarea")) return;
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        e.preventDefault();
-        const btn = Array.from(controles).find((b) => b.dataset.carruselDir === (e.key === "ArrowRight" ? "1" : "-1"));
-        if (btn && !btn.disabled) btn.click();
+        const boton = controles.find((b) => b.dataset.carruselDir === (e.key === "ArrowRight" ? "1" : "-1"));
+        if (boton && !boton.disabled) { e.preventDefault(); boton.click(); }
       });
-      if ("ResizeObserver" in window) new ResizeObserver(actualizar).observe(pista);
+      window.addEventListener("resize", actualizar, { passive: true });
       actualizar();
     });
   }
