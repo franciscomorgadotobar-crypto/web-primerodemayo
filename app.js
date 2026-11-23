@@ -235,7 +235,7 @@
           : diapos[0]);
       }
 
-      const proximas = proximasActs().slice(0, 4);
+      const proximas = proximasActs();
       const masArchivo = archivo.slice(4, 8);
       const sec = (html) => html.replace('<section class="seccion', '<section class="seccion aparece');
       return `
@@ -454,7 +454,7 @@
         const btn = Array.from(controles).find((b) => b.dataset.carruselDir === (e.key === "ArrowRight" ? "1" : "-1"));
         if (btn && !btn.disabled) btn.click();
       });
-      window.addEventListener("resize", actualizar, { passive: true, once: true });
+      if ("ResizeObserver" in window) new ResizeObserver(actualizar).observe(pista);
       actualizar();
     });
   }
