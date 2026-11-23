@@ -155,6 +155,18 @@
   // ---------- Páginas ----------
   const vigentes = () => EXPOS.filter((e) => !e.futura && !e.anterior);
   const pasadas = () => ACTIVIDADES.filter((a) => a.dia && d(a.dia) < HOY).sort((a, b) => d(b.dia) - d(a.dia));
+  function fotosPublicas() {
+    const vistas = new Set(), out = [];
+    const agregar = (o, cat, ruta, fecha) => [o.img].concat(o.galeria || []).forEach((f) => {
+      if (!f || !f.url || vistas.has(f.url)) return;
+      vistas.add(f.url);
+      out.push({ url: f.url, mini: f.mini || f.url, alt: f.alt || "", titulo: o.titulo, cat, ruta, fecha: fecha || "" });
+    });
+    ACTIVIDADES.filter((a) => a.id).forEach((a) => agregar(a, "actividad", `#/actividad/${a.id}`, a.dia));
+    EXPOS.forEach((e) => agregar(e, "exposicion", `#/exposicion/${e.id}`, e.desde));
+    NOTICIAS.forEach((n) => agregar(n, "noticia", `#/noticia/${n.id}`, n.fecha));
+    return out.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  }
   const fotoDe = (o) => (o && (o.img || (o.galeria && o.galeria[0]))) || null;
   // Actividades realizadas, de la más reciente a la más antigua; primero las que tienen foto.
   const realizadas = () => { const p = pasadas(); return p.filter(fotoDe).concat(p.filter((a) => !fotoDe(a))); };
@@ -163,68 +175,74 @@
   const PAGINAS = {
     inicio() {
       const vig = vigentes();
-      const dest = vig.find((e) => e.destacada) || vig[0] || EXPOS.find((e) => e.futura) || null;
-      const otra = vig.find((e) => e !== dest);
-      const cierra = vig.filter((e) => e !== dest && e !== otra).sort((a, b) => d(a.hasta) - d(b.hasta))[0];
-      const prox = proximasActs()[0];
       const fondoTile = (o, f) => { const ft = fotoDe(o); return ft ? `<img class="fondo foto" src="${esc(ft.url)}" alt="" loading="lazy">` : `<div class="fondo ${f}"></div>`; };
-      // Material ya realizado: se reparte entre el hero, los cuadros libres y «Así fue», sin repetir.
       const archivo = realizadas();
-      let pos = 0;
-      const tomar = (soloFoto) => { while (pos < archivo.length) { const a = archivo[pos++]; if (!soloFoto || fotoDe(a)) return a; } return null; };
-      const tileAsiFue = (a, f, grande) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, f)}
-            <span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span>
-            ${grande ? `<h2>${esc(a.titulo)}</h2>` : `<h3>${esc(a.titulo)}</h3>`}<p>${esc(a.tipo || "")}</p></a>`;
-
-      // Hero rotativo: exposición destacada + hasta 3 actividades realizadas con foto.
-      const diapos = [];
-      if (dest) diapos.push(`<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
-            <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
-            <h2>${esc(dest.titulo)}</h2>
-            <p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`);
-      for (let i = 0; i < 3; i++) { const a = tomar(true); if (a) diapos.push(tileAsiFue(a, "f-via", true)); }
-      if (!diapos.length) diapos.push(`<a class="tile f-sombra" href="#/actividades"><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h2>Primero de Mayo</h2><p>Memoria del trabajo, los oficios y la vida comunitaria.</p></a>`);
-      const hero = `<div class="hero-rota" data-rota aria-roledescription="carrusel" aria-label="Destacados">
-          ${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}
-          ${diapos.length > 1 ? `<div class="rota-puntos">${diapos.map((_, i) => `<button type="button" aria-label="Ver destacado ${i + 1} de ${diapos.length}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</div>` : ""}
-        </div>`;
-
-      const lateral2 = prox
-        ? `<a class="tile f-sombra" href="#/actividad/${esc(prox.id)}">${fondoTile(prox, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(prox.titulo)}</h3><p>${esc(textoFecha(prox))} · ${esc(horaTxt(prox))}</p></a>`
-        : (() => { const a = tomar(false); return a ? tileAsiFue(a, "f-estrella") : `<a class="tile f-sombra" href="#/actividades"><div class="fondo f-estrella"></div><span class="etiqueta">Extensión</span><h3>Actividades y eventos</h3><p>Conciertos, conversatorios y aniversarios</p></a>`; })();
-      const lateral1 = otra
-        ? `<a class="tile f-sombra" href="#/exposicion/${esc(otra.id)}">${fondoTile(otra, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">Exposición</span><h3>${esc(otra.titulo)}</h3><p>${esc(otra.sub || "")}</p></a>`
-        : (() => { const a = tomar(false); return a ? tileAsiFue(a, "f-rojo") : ""; })();
-      const fila = cierra
-        ? `<a class="tile f-sombra" href="#/exposicion/${esc(cierra.id)}">${fondoTile(cierra, "f-gris")}<span class="etiqueta">Hasta el ${fmtCorto(d(cierra.hasta))}</span><h3>${esc(cierra.titulo)}</h3></a>`
-        : "";
-
-      // «Así fue»: mosaico con lo realizado que no salió arriba (si queda poco, repite desde el inicio).
-      let mosaico = archivo.slice(pos, pos + 5);
-      if (mosaico.length < 3) mosaico = archivo.slice(0, 5);
-      pos = Math.max(pos, archivo.indexOf(mosaico[mosaico.length - 1]) + 1);
-      const asiFue = mosaico.length ? `<section class="seccion gris aparece"><div class="contenedor">
-          <div class="seccion-cab"><h2 class="titulo">Así fue</h2><a class="ver-todo" href="#/actividades">Ver todo lo realizado</a></div>
-          <p class="bajada-seccion">Lo que ya pasó por el centro: conciertos, encuentros y aniversarios de nuestra comunidad.</p>
-          <div class="mosaico n${mosaico.length}">${mosaico.map((a, i) => tileAsiFue(a, FONDOS[i % FONDOS.length], false)).join("")}</div>
-        </div></section>` : "";
-
-      // Secciones vacías: no se muestran; si faltan Educación y Noticias, se llena con más archivo.
-      const proximas = proximasActs().slice(0, 4);
+      const asiFue = archivo[0];
       const expos = vig.length ? vig : EXPOS.filter((e) => e.futura);
-      const masArchivo = archivo.slice(pos, pos + 4);
+      const dest = expos.find((e) => e.destacada) || expos[0];
+
+      // Cuadro grande fijo: la última actividad realizada (con foto, si hay). Sin archivo, la exposición destacada.
+      const principal = asiFue
+        ? `<a class="tile f-sombra" href="#/actividad/${esc(asiFue.id)}">${fondoTile(asiFue, "f-via")}
+            <span class="etiqueta">Así fue · ${esc(fmtCorto(d(asiFue.dia)))}</span>
+            <h2>${esc(asiFue.titulo)}</h2><p>${esc([asiFue.tipo, asiFue.lugar].filter(Boolean).join(" · "))}</p></a>`
+        : dest ? `<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
+            <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
+            <h2>${esc(dest.titulo)}</h2><p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`
+        : `<a class="tile f-sombra" href="#/actividades"><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h2>Primero de Mayo</h2><p>Memoria del trabajo, los oficios y la vida comunitaria.</p></a>`;
+
+      // Cuadros chicos: van rotando entre categorías (exposición, actividad, noticia, así fue).
+      const cuadro = {
+        expo: (e) => `<a class="tile f-sombra" href="#/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
+        act: (a) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
+        noticia: (n) => `<a class="tile f-sombra" href="#/noticia/${esc(n.id)}">${fondoTile(n, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
+        pasada: (a) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
+      };
+      const listas = [
+        expos.map(cuadro.expo),
+        proximasActs().slice(0, 4).map(cuadro.act),
+        NOTICIAS.slice(0, 3).map(cuadro.noticia),
+        archivo.slice(asiFue ? 1 : 0, 4).map(cuadro.pasada)
+      ];
+      const pool = [];
+      for (let i = 0; listas.some((l) => l[i]); i++) listas.forEach((l) => l[i] && pool.push(l[i]));
+      const nCuadros = Math.min(3, pool.length);
+      const cuadros = [];
+      for (let k = 0; k < nCuadros; k++) {
+        const diapos = pool.filter((_, i) => i % nCuadros === k);
+        cuadros.push(diapos.length > 1
+          ? `<div class="hero-rota" data-rota="${k}">${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}</div>`
+          : diapos[0]);
+      }
+
+      const proximas = proximasActs().slice(0, 4);
+      const masArchivo = archivo.slice(4, 8);
       const sec = (html) => html.replace('<section class="seccion', '<section class="seccion aparece');
       return `
       <section class="hero"><div class="contenedor" style="padding:0">
-        <div class="hero-grid${lateral1 ? "" : " sin-lateral"}">${hero}${lateral1}${lateral2}</div>
-        ${fila ? `<div class="tile-fila">${fila}</div>` : ""}
+        <div class="hero-grid${cuadros.length < 2 ? " sin-lateral" : ""}">${principal}${cuadros.slice(0, 2).join("")}</div>
+        ${cuadros[2] ? `<div class="tile-fila">${cuadros[2]}</div>` : ""}
       </div></section>
       ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", `<div class="grilla g3">${expos.slice(0, 3).map(tarjetaExpo).join("")}</div>`, { link: "#/exposiciones", linkTxt: "Ver todas" })) : ""}
-      ${proximas.length ? sec(seccion("Próximas actividades", `<div class="grilla g4">${proximas.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", clase: "oscura" })) : ""}
-      ${asiFue}
+      ${proximas.length ? sec(seccion("Actividades y talleres", `<div class="grilla g4">${proximas.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", clase: "oscura" })) : ""}
       ${EDUCACION.length ? sec(seccion("Educación", `<div class="grilla g2">${EDUCACION.slice(0, 2).map((e, i) => tarjetaSimple(e, i)).join("")}</div>`, { link: "#/educacion" })) : ""}
       ${NOTICIAS.length ? sec(seccion("Noticias", `<div class="grilla g3">${NOTICIAS.slice(0, 3).map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)).join("")}</div>`, { link: "#/noticias", clase: "gris" })) : ""}
       ${!EDUCACION.length && !NOTICIAS.length && masArchivo.length ? sec(seccion("Del archivo", `<div class="grilla g4">${masArchivo.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", linkTxt: "Ver más" })) : ""}`;
+    },
+
+    galeria() {
+      const fotos = fotosPublicas();
+      const cats = [["todas", "Todas"], ["actividad", "Actividades"], ["exposicion", "Exposiciones"], ["noticia", "Noticias"]]
+        .filter(([k]) => k === "todas" || fotos.some((f) => f.cat === k));
+      return `${banner("Galería", "Fotos de las actividades, exposiciones y encuentros del centro.", "f-gris")}
+      <section class="seccion"><div class="contenedor">
+        ${fotos.length ? `
+        ${cats.length > 2 ? `<div class="filtros" role="group" aria-label="Filtrar fotos">${cats.map(([k, t], i) => `<button type="button" data-filtro-foto="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>` : ""}
+        <p class="galeria-total" id="galTotal">${fotos.length} fotos</p>
+        <div class="galeria-grande" id="galGrid">${fotos.map((f, i) => `<button type="button" class="gal-item" data-foto="${i}" data-cat="${f.cat}" aria-label="Ver foto: ${esc(f.titulo)}">
+            <img src="${esc(f.mini)}" alt="${esc(f.alt || f.titulo)}" loading="lazy"><span class="gal-pie"><b>${esc(f.titulo)}</b>${f.fecha ? `<small>${esc(fmtCorto(d(f.fecha)))}</small>` : ""}</span></button>`).join("")}</div>`
+        : `<p class="vacio">Pronto publicaremos fotos de nuestras actividades. Mientras tanto, revisa nuestro <a href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:700">Instagram</a>.</p>`}
+      </div></section>`;
     },
 
     exposiciones() {
@@ -378,6 +396,7 @@
     else if (PAGINAS[ruta]) html = PAGINAS[ruta]();
     if (!html) html = paginaTexto("Página no encontrada", "", ["La página que buscas no existe o cambió de vía."], false);
     detenerRota();
+    if (typeof cerrarVisor === "function") cerrarVisor();
     app.innerHTML = html;
     iniciarRota();
     observarAparece();
@@ -391,27 +410,28 @@
 
   // ---------- Hero rotativo y aparición al bajar ----------
   const SIN_MOV = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let rotaTimer = null;
-  function detenerRota() { clearInterval(rotaTimer); rotaTimer = null; }
+  let rotaTimers = [];
+  function detenerRota() { rotaTimers.forEach((t) => { clearInterval(t); clearTimeout(t); }); rotaTimers = []; }
   function iniciarRota() {
-    const caja = $("[data-rota]");
-    if (!caja) return;
-    const diapos = $$(".diapo", caja), puntos = $$(".rota-puntos button", caja);
-    if (diapos.length < 2) return;
-    let i = 0, pausa = false;
-    const ir = (n) => {
-      i = (n + diapos.length) % diapos.length;
-      diapos.forEach((el, k) => {
-        el.classList.toggle("activa", k === i);
-        if (k === i) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
-        else { el.setAttribute("tabindex", "-1"); el.setAttribute("aria-hidden", "true"); }
-      });
-      puntos.forEach((p, k) => (k === i ? p.setAttribute("aria-current", "true") : p.removeAttribute("aria-current")));
-    };
-    puntos.forEach((p, k) => p.addEventListener("click", () => ir(k)));
-    ["mouseenter", "focusin"].forEach((t) => caja.addEventListener(t, () => (pausa = true)));
-    ["mouseleave", "focusout"].forEach((t) => caja.addEventListener(t, () => (pausa = false)));
-    if (!SIN_MOV) rotaTimer = setInterval(() => { if (!pausa && !document.hidden) ir(i + 1); }, 6000);
+    if (SIN_MOV) return;
+    $$("[data-rota]").forEach((caja, k) => {
+      const diapos = $$(".diapo", caja);
+      if (diapos.length < 2) return;
+      let i = 0, pausa = false;
+      ["mouseenter", "focusin"].forEach((t) => caja.addEventListener(t, () => (pausa = true)));
+      ["mouseleave", "focusout"].forEach((t) => caja.addEventListener(t, () => (pausa = false)));
+      const paso = () => {
+        if (pausa || document.hidden) return;
+        i = (i + 1) % diapos.length;
+        diapos.forEach((el, n) => {
+          el.classList.toggle("activa", n === i);
+          if (n === i) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
+          else { el.setAttribute("tabindex", "-1"); el.setAttribute("aria-hidden", "true"); }
+        });
+      };
+      // Cada cuadro cambia en un momento distinto para que no se muevan todos a la vez.
+      rotaTimers.push(setTimeout(() => rotaTimers.push(setInterval(paso, 6000)), 1500 + k * 2000));
+    });
   }
   function observarAparece() {
     const els = $$(".aparece", app);
@@ -429,6 +449,61 @@
     const lista = proximasActs().filter((a) => k === "todas" || a.cat === k);
     $("#gridActs").innerHTML = lista.map(tarjetaAct).join("") || `<p class="vacio">No hay actividades en esta categoría.</p>`;
   });
+
+  // Galería: filtros y visor de fotos
+  app.addEventListener("click", (ev) => {
+    const f = ev.target.closest("[data-filtro-foto]");
+    if (f) {
+      const k = f.dataset.filtroFoto;
+      $$("[data-filtro-foto]").forEach((x) => x.setAttribute("aria-pressed", x === f));
+      let n = 0;
+      $$("#galGrid .gal-item").forEach((it) => { const ver = k === "todas" || it.dataset.cat === k; it.hidden = !ver; n += ver; });
+      $("#galTotal").textContent = `${n} fotos`;
+      return;
+    }
+    const it = ev.target.closest("[data-foto]");
+    if (it) abrirVisor(+it.dataset.foto, it);
+  });
+  let visor = null, visorFotos = [], visorI = 0, visorOrigen = null;
+  function pintarVisor() {
+    const f = visorFotos[visorI];
+    $(".visor-img", visor).src = f.url;
+    $(".visor-img", visor).alt = f.alt || f.titulo;
+    $(".visor-pie", visor).innerHTML = `<b>${esc(f.titulo)}</b>${f.fecha ? ` · ${esc(fmt(d(f.fecha)))}` : ""} · <a href="${esc(f.ruta)}">Ver ${f.cat === "exposicion" ? "exposición" : f.cat === "noticia" ? "noticia" : "actividad"}</a><span>${visorI + 1} / ${visorFotos.length}</span>`;
+  }
+  function abrirVisor(i, origen) {
+    const visibles = $$("#galGrid .gal-item:not([hidden])").map((x) => +x.dataset.foto);
+    const todas = fotosPublicas();
+    visorFotos = visibles.map((k) => todas[k]);
+    visorI = Math.max(0, visibles.indexOf(i));
+    visorOrigen = origen;
+    if (!visor) {
+      visor = document.createElement("div");
+      visor.className = "visor"; visor.setAttribute("role", "dialog"); visor.setAttribute("aria-modal", "true"); visor.setAttribute("aria-label", "Foto ampliada");
+      visor.innerHTML = `<button type="button" class="visor-cerrar" aria-label="Cerrar">×</button>
+        <button type="button" class="visor-nav ant" aria-label="Foto anterior">‹</button>
+        <figure><img class="visor-img" alt=""><figcaption class="visor-pie"></figcaption></figure>
+        <button type="button" class="visor-nav sig" aria-label="Foto siguiente">›</button>`;
+      document.body.appendChild(visor);
+      visor.addEventListener("click", (e) => {
+        if (e.target.closest(".visor-cerrar") || e.target === visor) cerrarVisor();
+        else if (e.target.closest(".ant")) moverVisor(-1);
+        else if (e.target.closest(".sig")) moverVisor(1);
+        else if (e.target.closest(".visor-pie a")) cerrarVisor();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (!visor || visor.hidden) return;
+        if (e.key === "Escape") cerrarVisor();
+        else if (e.key === "ArrowLeft") moverVisor(-1);
+        else if (e.key === "ArrowRight") moverVisor(1);
+      });
+    }
+    visor.hidden = false; document.body.style.overflow = "hidden";
+    pintarVisor();
+    $(".visor-cerrar", visor).focus();
+  }
+  function moverVisor(n) { visorI = (visorI + n + visorFotos.length) % visorFotos.length; pintarVisor(); }
+  function cerrarVisor() { if (!visor) return; visor.hidden = true; document.body.style.overflow = ""; if (visorOrigen) visorOrigen.focus(); }
 
   // ---------- Paneles / modales ----------
   const velo = $("#velo");

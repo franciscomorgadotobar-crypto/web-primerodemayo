@@ -6,3 +6,6 @@ Thumbs.db
 # Descargas de datos (Instagram, respaldos): nunca al repositorio
 *.zip
 instagram-*/
+
+# Fotos subidas desde el panel (viven solo en el servidor)
+media/
