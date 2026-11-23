@@ -14,17 +14,16 @@ if ($clave === '' || !hash_equals(CLAVE_CRON_SHA256, hash('sha256', $clave))) re
 $pdo = db();
 $hecho = ['previo' => 0, 'registro' => 0, 'ultimo' => 0, 'tmp_borrados' => 0];
 $marcar = fn(string $col, int $id) => $pdo->prepare("UPDATE archivo_carpetas SET {$col} = NOW() WHERE id = ?")->execute([$id]);
-$firma = "\n\nGracias por ser parte del centro.\nCentro Cultural Primero de Mayo\n" . url_base() . "\n";
+$firma = "\n\nSaludos,\nCentro Cultural Primero de Mayo\n" . url_base() . "\n";
 
 // 1) Antes: faltan entre 6 y 9 días y la carpeta está vacía.
 $st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta' AND c.rec_previo IS NULL
     AND c.fecha BETWEEN (CURDATE() + INTERVAL 6 DAY) AND (CURDATE() + INTERVAL 9 DAY)
     AND NOT EXISTS (SELECT 1 FROM archivo_archivos a WHERE a.carpeta_id = c.id)");
 foreach ($st->fetchAll() as $c) {
-    $ok = archivo_correo($c, "Falta una semana: «{$c['nombre']}»", "Hola {$c['contacto']}:\n\n"
-        . "Se acerca «{$c['nombre']}» (" . fecha_txt($c['fecha']) . "). Para ayudarte con la difusión, sube tu afiche en tu carpeta:\n\n"
-        . archivo_enlace($c) . "\n\nRecuerda etiquetar a " . INSTAGRAM_CENTRO . ", incluir nuestro logo y hacer al menos una publicación principal y dos historias.\n\n"
-        . url_base() . "/difusion/" . $firma);
+    $ok = archivo_correo($c, "Se acerca «{$c['nombre']}»", "Hola {$c['contacto']}:\n\n"
+        . "Falta poco para «{$c['nombre']}» (" . fecha_txt($c['fecha']) . "). Si ya tienes el afiche, súbelo aquí y lo compartimos en nuestras redes:\n\n"
+        . archivo_enlace($c) . $firma);
     if ($ok) { $marcar('rec_previo', (int)$c['id']); $hecho['previo']++; }
 }
 
@@ -33,10 +32,9 @@ $st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta'
     AND c.fecha < CURDATE() AND c.fecha >= (CURDATE() - INTERVAL 30 DAY)
     AND NOT EXISTS (SELECT 1 FROM archivo_archivos a WHERE a.carpeta_id = c.id AND DATE(a.subido) >= c.fecha)");
 foreach ($st->fetchAll() as $c) {
-    $ok = archivo_correo($c, "¿Cómo te fue? Comparte el registro de «{$c['nombre']}»", "Hola {$c['contacto']}:\n\n"
-        . "Gracias por realizar «{$c['nombre']}» en el centro. Sube las fotos y videos de la actividad en tu carpeta (no necesitas crear un Drive):\n\n"
-        . archivo_enlace($c) . "\n\nTambién te pedimos una publicación de cierre o agradecimiento etiquetando a " . INSTAGRAM_CENTRO . ".\n\n"
-        . "Con tu autorización, el material pasa a formar parte del archivo cultural del centro, siempre con los créditos de autoría." . $firma);
+    $ok = archivo_correo($c, "Gracias por «{$c['nombre']}»", "Hola {$c['contacto']}:\n\n"
+        . "Gracias por realizar «{$c['nombre']}» en el centro. Si tienes fotos o videos, nos encantaría guardarlos en el archivo del centro. Puedes subirlos aquí:\n\n"
+        . archivo_enlace($c) . "\n\nSiempre mencionaremos a quien tomó las fotos." . $firma);
     if ($ok) { $marcar('rec_post', (int)$c['id']); $hecho['registro']++; }
 }
 
@@ -45,8 +43,8 @@ $st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta'
     AND c.rec_post < (NOW() - INTERVAL 7 DAY)
     AND NOT EXISTS (SELECT 1 FROM archivo_archivos a WHERE a.carpeta_id = c.id AND DATE(a.subido) >= c.fecha)");
 foreach ($st->fetchAll() as $c) {
-    $ok = archivo_correo($c, "Último recordatorio: registro de «{$c['nombre']}»", "Hola {$c['contacto']}:\n\n"
-        . "Aún no recibimos fotos ni videos de «{$c['nombre']}» (" . fecha_txt($c['fecha']) . "). Nos ayudan a construir la memoria del centro. Puedes subirlos aquí:\n\n"
+    $ok = archivo_correo($c, "Fotos de «{$c['nombre']}»", "Hola {$c['contacto']}:\n\n"
+        . "Aún estás a tiempo de compartir fotos o videos de «{$c['nombre']}» (" . fecha_txt($c['fecha']) . "). Nos ayudan a guardar la memoria del centro:\n\n"
         . archivo_enlace($c) . "\n\nSi no tienes registro, no te preocupes: puedes ignorar este correo." . $firma);
     if ($ok) { $marcar('rec_post2', (int)$c['id']); $hecho['ultimo']++; }
 }

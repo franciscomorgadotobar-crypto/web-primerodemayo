@@ -67,34 +67,11 @@ $pasada = $c && $c['fecha'] < date('Y-m-d');
   </div>
 
   <div class="panel-r">
-    <div class="dos">
-      <div>
-        <h2><?= $pasada ? 'Después de la actividad' : 'Antes de la actividad' ?></h2>
-        <?php if (!$pasada): ?>
-        <ul>
-          <li>Sube el <strong>afiche</strong> idealmente 7 días antes.</li>
-          <li>Incluye el logo del centro (está en el <a href="../difusion/" target="_blank" rel="noopener">kit de difusión</a>).</li>
-          <li>Etiqueta <strong><?= e(INSTAGRAM_CENTRO) ?></strong> e invítanos como colaborador.</li>
-          <li>Al menos una publicación principal y dos historias antes del evento.</li>
-        </ul>
-        <?php else: ?>
-        <ul>
-          <li>Sube aquí las <strong>fotos y videos</strong> de la actividad.</li>
-          <li>Haz una publicación de cierre o agradecimiento etiquetándonos.</li>
-          <li>No necesitas crear una carpeta en Drive: esta es tu carpeta.</li>
-        </ul>
-        <?php endif; ?>
-      </div>
-      <div>
-        <h2>Qué registrar</h2>
-        <ul>
-          <li>Fotos generales del espacio y del público.</li>
-          <li>Artistas, expositores o participantes.</li>
-          <li>Momentos importantes y videos breves.</li>
-          <li>Fotos donde se vea el centro o su escenario.</li>
-        </ul>
-      </div>
-    </div>
+    <h2>Tu material nos ayuda a llegar a más personas</h2>
+    <p><?= $pasada
+      ? 'Las fotos y videos de tu actividad nos permiten mostrar lo que pasa en el centro, invitar a nuevas personas y guardar la memoria de lo que hacemos juntos. Siempre mencionaremos a quien los tomó.'
+      : 'Con tu afiche podemos difundir la actividad en nuestras redes y llegar a más gente. Después, las fotos y videos nos ayudan a mostrar lo que pasa en el centro y a guardar su memoria.' ?></p>
+    <p>Súbelo aquí mismo: es tu carpeta, no necesitas crear un Drive.</p>
   </div>
 
   <?php if ($c['estado'] === 'abierta'): ?>

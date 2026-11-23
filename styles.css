@@ -368,8 +368,12 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .visor button:focus-visible{outline:2px solid var(--rojo)}
 @media (max-width:600px){.visor{padding:50px 8px 20px}.galeria-grande{grid-template-columns:repeat(2,1fr)}.visor-nav{font-size:2.4rem;padding:6px}}
 
-/* Barra de avance de los cuadros que rotan */
-.rota-barra{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18);z-index:3;pointer-events:none}
-.rota-barra i{display:block;height:100%;width:0;background:var(--rojo)}
-.hero-rota.pausa .rota-barra i{animation-play-state:paused!important}
-@keyframes rotaAvance{from{width:0}to{width:100%}}
+/* Carrusel de fotos de «Así fue» y avance con locomotora */
+.hero-fotos .fondo.diapo{opacity:0;transition:opacity 1.2s ease}
+.hero-fotos .fondo.diapo.activa{opacity:1}
+.rota-via{position:absolute;left:16px;right:16px;bottom:9px;height:13px;z-index:3;pointer-events:none;border-bottom:1px solid rgba(255,255,255,.3)}
+.loco{position:absolute;left:0;bottom:1px;width:26px;height:12px;color:rgba(255,255,255,.92)}
+.loco svg{display:block;width:100%;height:100%}
+.pausa .loco{animation-play-state:paused!important}
+@keyframes rotaAvance{from{left:0;transform:translateX(0)}to{left:100%;transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.hero-fotos .fondo.diapo{transition:none}}

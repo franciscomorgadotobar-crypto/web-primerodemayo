@@ -167,6 +167,7 @@
     NOTICIAS.forEach((n) => agregar(n, "noticia", `#/noticia/${n.id}`, n.fecha));
     return out.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   }
+  const VIA_LOCO = `<span class="rota-via" aria-hidden="true"><span class="loco"><svg viewBox="0 0 26 12" fill="currentColor"><rect x="0" y="1" width="7" height="7" rx="1"/><rect x="7" y="3" width="14" height="5" rx="2"/><rect x="16.5" y="0" width="3" height="3.5"/><polygon points="21,7 25.5,10.5 21,10.5"/><rect x="0" y="8" width="22" height="1.6"/><circle cx="3.5" cy="10.4" r="1.6"/><circle cx="9.5" cy="10.4" r="1.6"/><circle cx="15.5" cy="10.4" r="1.6"/></svg></span></span>`;
   const fotoDe = (o) => (o && (o.img || (o.galeria && o.galeria[0]))) || null;
   // Actividades realizadas, de la más reciente a la más antigua; primero las que tienen foto.
   const realizadas = () => { const p = pasadas(); return p.filter(fotoDe).concat(p.filter((a) => !fotoDe(a))); };
@@ -182,10 +183,14 @@
       const dest = expos.find((e) => e.destacada) || expos[0];
 
       // Cuadro grande fijo: la última actividad realizada (con foto, si hay). Sin archivo, la exposición destacada.
+      // Fotos de la actividad (principal + galería, sin repetir): el cuadro grande las recorre como carrusel.
+      const fotosAsi = asiFue ? [asiFue.img].concat(asiFue.galeria || []).filter((f, i, a) => f && f.url && a.findIndex((x) => x && x.url === f.url) === i).slice(0, 15) : [];
+      const carrusel = fotosAsi.length > 1;
       const principal = asiFue
-        ? `<a class="tile f-sombra" href="#/actividad/${esc(asiFue.id)}">${fondoTile(asiFue, "f-via")}
+        ? `<a class="tile f-sombra hero-fotos" href="#/actividad/${esc(asiFue.id)}"${carrusel ? ' data-rota="fotos" data-intervalo="4500"' : ""}>
+            ${fotosAsi.length ? fotosAsi.map((f, i) => `<img class="fondo foto${carrusel ? ` diapo${i ? "" : " activa"}` : ""}" src="${esc(f.url)}" alt="${i ? "" : esc(f.alt || asiFue.titulo)}"${i ? ' loading="lazy"' : ""}>`).join("") : `<div class="fondo f-via"></div>`}
             <span class="etiqueta">Así fue · ${esc(fmtCorto(d(asiFue.dia)))}</span>
-            <h2>${esc(asiFue.titulo)}</h2><p>${esc([asiFue.tipo, asiFue.lugar].filter(Boolean).join(" · "))}</p></a>`
+            <h2>${esc(asiFue.titulo)}</h2><p>${esc([asiFue.tipo, asiFue.lugar, carrusel ? `${fotosAsi.length} fotos` : ""].filter(Boolean).join(" · "))}</p>${carrusel ? VIA_LOCO : ""}</a>`
         : dest ? `<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
             <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2><p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`
@@ -216,7 +221,7 @@
       for (let k = 0; k < nCuadros; k++) {
         const diapos = pocos ? pool.slice(k).concat(pool.slice(0, k)) : pool.filter((_, i) => i % nCuadros === k);
         cuadros.push(diapos.length > 1
-          ? `<div class="hero-rota" data-rota="${k}"${pocos ? " data-juntos" : ""}>${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}<span class="rota-barra" aria-hidden="true"><i></i></span></div>`
+          ? `<div class="hero-rota" data-rota="${k}"${pocos ? " data-juntos" : ""}>${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}${VIA_LOCO}</div>`
           : diapos[0]);
       }
 
@@ -418,13 +423,13 @@
   let rotaTimers = [];
   function detenerRota() { rotaTimers.forEach((t) => { clearInterval(t); clearTimeout(t); }); rotaTimers = []; }
   function iniciarRota() {
-    const INTERVALO = SIN_MOV ? 9000 : 6000;
     $$("[data-rota]").forEach((caja, k) => {
       const diapos = $$(".diapo", caja);
       if (diapos.length < 2) return;
-      const barra = $(".rota-barra i", caja);
+      const INTERVALO = (+caja.dataset.intervalo || 6000) * (SIN_MOV ? 1.5 : 1);
+      const loco = $(".loco", caja);
       let i = 0, pausa = false;
-      const reiniciarBarra = () => { if (!barra) return; barra.style.animation = "none"; void barra.offsetWidth; barra.style.animation = `rotaAvance ${INTERVALO}ms linear`; };
+      const andar = (ms) => { if (!loco) return; loco.style.animation = "none"; void loco.offsetWidth; loco.style.animation = `rotaAvance ${ms}ms linear both`; };
       ["mouseenter", "focusin"].forEach((t) => caja.addEventListener(t, () => { pausa = true; caja.classList.add("pausa"); }));
       ["mouseleave", "focusout"].forEach((t) => caja.addEventListener(t, () => { pausa = false; caja.classList.remove("pausa"); }));
       const paso = () => {
@@ -432,18 +437,16 @@
         i = (i + 1) % diapos.length;
         diapos.forEach((el, n) => {
           el.classList.toggle("activa", n === i);
+          if (el.tagName === "IMG") return;
           if (n === i) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
           else { el.setAttribute("tabindex", "-1"); el.setAttribute("aria-hidden", "true"); }
         });
-        reiniciarBarra();
+        andar(INTERVALO);
       };
       // Desfase entre cuadros (salvo que cambien juntos) para que no se muevan todos a la vez.
-      const desfase = caja.hasAttribute("data-juntos") ? 0 : k * 2000;
-      rotaTimers.push(setTimeout(() => {
-        paso();
-        rotaTimers.push(setInterval(paso, INTERVALO));
-      }, 2500 + desfase));
-      if (barra) { barra.style.animation = `rotaAvance ${2500 + desfase}ms linear`; }
+      const primero = 2500 + (caja.hasAttribute("data-juntos") ? 0 : k * 1500);
+      andar(primero);
+      rotaTimers.push(setTimeout(() => { paso(); rotaTimers.push(setInterval(paso, INTERVALO)); }, primero));
     });
   }
   function observarAparece() {

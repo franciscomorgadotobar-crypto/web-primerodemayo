@@ -97,17 +97,11 @@ function archivo_miniatura(string $abs, string $relBase): ?string {
 
 /* Texto común del kit de difusión (va en los correos). */
 function archivo_kit_texto(array $c): string {
-    $limite = (new DateTimeImmutable($c['fecha']))->modify('-7 days');
-    $hoy = new DateTimeImmutable('today');
-    $plazo = $limite > $hoy ? 'Envíanos el afiche idealmente antes del ' . fecha_txt($limite->format('Y-m-d')) . ' (7 días antes).' : 'Envíanos el afiche lo antes posible.';
-    return "Para la difusión, según nuestro manual:\n\n"
-        . "Instagram: " . INSTAGRAM_CENTRO . " (etiquétanos e invítanos como colaborador)\n"
-        . "Lugar: " . NOMBRE_ESPACIO . "\n"
-        . "Logo: descárgalo en el kit de difusión\n\n"
-        . "{$plazo} Te pedimos al menos una publicación principal y dos historias antes del evento.\n\n"
-        . url_base() . "/difusion/\n\n"
-        . "Sube el afiche y, después de la actividad, las fotos y videos en tu carpeta personal (no necesitas crear un Drive):\n\n"
-        . archivo_enlace($c);
+    return "Tu material es muy importante para nosotros: con tu afiche difundimos la actividad en nuestras redes, y con tus fotos y videos seguimos llegando a más personas y guardamos la memoria del centro.\n\n"
+        . "Súbelo en tu carpeta, sin crear un Drive:\n\n"
+        . archivo_enlace($c) . "\n\n"
+        . "Si quieres usar nuestro logo o etiquetarnos (" . INSTAGRAM_CENTRO . "), está todo en el kit de difusión:\n\n"
+        . url_base() . "/difusion/";
 }
 
 function archivo_correo(array $c, string $asunto, string $cuerpo): bool {
@@ -117,10 +111,10 @@ function archivo_correo(array $c, string $asunto, string $cuerpo): bool {
 /* Correo de bienvenida a la carpeta (al crearla o al reenviar el enlace). */
 function archivo_enviar_enlace(array $c): bool {
     $cuerpo = "Hola {$c['contacto']}:\n\n"
-        . "Preparamos una carpeta para el material de «{$c['nombre']}» (" . fecha_txt($c['fecha']) . ").\n\n"
+        . "Te escribimos por «{$c['nombre']}» (" . fecha_txt($c['fecha']) . ").\n\n"
         . archivo_kit_texto($c) . "\n\n"
-        . "Centro Cultural Primero de Mayo\n" . url_base() . "\n";
-    return archivo_correo($c, 'Tu carpeta para el material de la actividad', $cuerpo);
+        . "Cualquier duda, responde este correo.\n\nSaludos,\nCentro Cultural Primero de Mayo\n" . url_base() . "\n";
+    return archivo_correo($c, 'Material para difundir tu actividad', $cuerpo);
 }
 
 function archivo_borrar_carpeta_fisica(string $rel): void {
