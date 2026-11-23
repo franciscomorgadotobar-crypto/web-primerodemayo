@@ -155,42 +155,76 @@
   // ---------- Páginas ----------
   const vigentes = () => EXPOS.filter((e) => !e.futura && !e.anterior);
   const pasadas = () => ACTIVIDADES.filter((a) => a.dia && d(a.dia) < HOY).sort((a, b) => d(b.dia) - d(a.dia));
+  const fotoDe = (o) => (o && (o.img || (o.galeria && o.galeria[0]))) || null;
+  // Actividades realizadas, de la más reciente a la más antigua; primero las que tienen foto.
+  const realizadas = () => { const p = pasadas(); return p.filter(fotoDe).concat(p.filter((a) => !fotoDe(a))); };
   const proximasActs = () => ACTIVIDADES.slice().sort((a, b) => proximaFecha(a) - proximaFecha(b)).filter((a) => proximaFecha(a) >= HOY);
 
   const PAGINAS = {
     inicio() {
       const vig = vigentes();
-      const dest = vig.find((e) => e.destacada) || vig[0] || EXPOS.find((e) => e.futura) || EXPOS[0];
+      const dest = vig.find((e) => e.destacada) || vig[0] || EXPOS.find((e) => e.futura) || null;
       const otra = vig.find((e) => e !== dest);
       const cierra = vig.filter((e) => e !== dest && e !== otra).sort((a, b) => d(a.hasta) - d(b.hasta))[0];
       const prox = proximasActs()[0];
-      const fondoTile = (o, f) => (o && o.img ? `<img class="fondo foto" src="${esc(o.img.url)}" alt="" loading="lazy">` : `<div class="fondo ${f}"></div>`);
-      return `
-      <section class="hero"><div class="contenedor" style="padding:0">
-        <div class="hero-grid">
-          ${dest ? `<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
+      const fondoTile = (o, f) => { const ft = fotoDe(o); return ft ? `<img class="fondo foto" src="${esc(ft.url)}" alt="" loading="lazy">` : `<div class="fondo ${f}"></div>`; };
+      // Material ya realizado: se reparte entre el hero, los cuadros libres y «Así fue», sin repetir.
+      const archivo = realizadas();
+      let pos = 0;
+      const tomar = (soloFoto) => { while (pos < archivo.length) { const a = archivo[pos++]; if (!soloFoto || fotoDe(a)) return a; } return null; };
+      const tileAsiFue = (a, f, grande) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, f)}
+            <span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span>
+            ${grande ? `<h2>${esc(a.titulo)}</h2>` : `<h3>${esc(a.titulo)}</h3>`}<p>${esc(a.tipo || "")}</p></a>`;
+
+      // Hero rotativo: exposición destacada + hasta 3 actividades realizadas con foto.
+      const diapos = [];
+      if (dest) diapos.push(`<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
             <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2>
-            <p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p>
-          </a>` : ""}
-          ${otra ? `<a class="tile f-sombra" href="#/exposicion/${esc(otra.id)}">${fondoTile(otra, "f-rojo")}
-            <span class="etiqueta" style="background:#0b0b0b">Exposición</span>
-            <h3>${esc(otra.titulo)}</h3><p>${esc(otra.sub || "")}</p>
-          </a>` : ""}
-          <a class="tile f-sombra" href="${prox ? `#/actividad/${esc(prox.id)}` : "#/actividades"}">${fondoTile(prox, "f-estrella")}
-            <span class="etiqueta">${prox ? "Próxima actividad" : "Extensión"}</span>
-            <h3>${prox ? esc(prox.titulo) : "Actividades y eventos"}</h3><p>${prox ? `${esc(textoFecha(prox))} · ${esc(horaTxt(prox))}` : "Conciertos, conversatorios y aniversarios"}</p>
-          </a>
-        </div>
-        <div class="tile-fila">
-          ${cierra ? `<a class="tile f-sombra" href="#/exposicion/${esc(cierra.id)}">${fondoTile(cierra, "f-gris")}<span class="etiqueta">Hasta el ${fmtCorto(d(cierra.hasta))}</span><h3>${esc(cierra.titulo)}</h3></a>` : ""}
-          ${TIENDA_HABILITADA ? `<a class="tile f-sombra" href="#/tiendas"><div class="fondo f-rojo"></div><span class="etiqueta" style="background:#0b0b0b">La Tienda</span><h3>Diseño, arte y libros</h3><p>Lunes a domingo · 10:00 a 19:00 h</p></a>` : ""}
-        </div>
+            <p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`);
+      for (let i = 0; i < 3; i++) { const a = tomar(true); if (a) diapos.push(tileAsiFue(a, "f-via", true)); }
+      if (!diapos.length) diapos.push(`<a class="tile f-sombra" href="#/actividades"><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h2>Primero de Mayo</h2><p>Memoria del trabajo, los oficios y la vida comunitaria.</p></a>`);
+      const hero = `<div class="hero-rota" data-rota aria-roledescription="carrusel" aria-label="Destacados">
+          ${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}
+          ${diapos.length > 1 ? `<div class="rota-puntos">${diapos.map((_, i) => `<button type="button" aria-label="Ver destacado ${i + 1} de ${diapos.length}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</div>` : ""}
+        </div>`;
+
+      const lateral2 = prox
+        ? `<a class="tile f-sombra" href="#/actividad/${esc(prox.id)}">${fondoTile(prox, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(prox.titulo)}</h3><p>${esc(textoFecha(prox))} · ${esc(horaTxt(prox))}</p></a>`
+        : (() => { const a = tomar(false); return a ? tileAsiFue(a, "f-estrella") : `<a class="tile f-sombra" href="#/actividades"><div class="fondo f-estrella"></div><span class="etiqueta">Extensión</span><h3>Actividades y eventos</h3><p>Conciertos, conversatorios y aniversarios</p></a>`; })();
+      const lateral1 = otra
+        ? `<a class="tile f-sombra" href="#/exposicion/${esc(otra.id)}">${fondoTile(otra, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">Exposición</span><h3>${esc(otra.titulo)}</h3><p>${esc(otra.sub || "")}</p></a>`
+        : (() => { const a = tomar(false); return a ? tileAsiFue(a, "f-rojo") : ""; })();
+      const fila = cierra
+        ? `<a class="tile f-sombra" href="#/exposicion/${esc(cierra.id)}">${fondoTile(cierra, "f-gris")}<span class="etiqueta">Hasta el ${fmtCorto(d(cierra.hasta))}</span><h3>${esc(cierra.titulo)}</h3></a>`
+        : "";
+
+      // «Así fue»: mosaico con lo realizado que no salió arriba (si queda poco, repite desde el inicio).
+      let mosaico = archivo.slice(pos, pos + 5);
+      if (mosaico.length < 3) mosaico = archivo.slice(0, 5);
+      pos = Math.max(pos, archivo.indexOf(mosaico[mosaico.length - 1]) + 1);
+      const asiFue = mosaico.length ? `<section class="seccion gris aparece"><div class="contenedor">
+          <div class="seccion-cab"><h2 class="titulo">Así fue</h2><a class="ver-todo" href="#/actividades">Ver todo lo realizado</a></div>
+          <p class="bajada-seccion">Lo que ya pasó por el centro: conciertos, encuentros y aniversarios de nuestra comunidad.</p>
+          <div class="mosaico n${mosaico.length}">${mosaico.map((a, i) => tileAsiFue(a, FONDOS[i % FONDOS.length], false)).join("")}</div>
+        </div></section>` : "";
+
+      // Secciones vacías: no se muestran; si faltan Educación y Noticias, se llena con más archivo.
+      const proximas = proximasActs().slice(0, 4);
+      const expos = vig.length ? vig : EXPOS.filter((e) => e.futura);
+      const masArchivo = archivo.slice(pos, pos + 4);
+      const sec = (html) => html.replace('<section class="seccion', '<section class="seccion aparece');
+      return `
+      <section class="hero"><div class="contenedor" style="padding:0">
+        <div class="hero-grid${lateral1 ? "" : " sin-lateral"}">${hero}${lateral1}${lateral2}</div>
+        ${fila ? `<div class="tile-fila">${fila}</div>` : ""}
       </div></section>
-      ${seccion("Exposiciones", `<div class="grilla g3">${vigentes().slice(0, 3).map(tarjetaExpo).join("")}</div>`, { link: "#/exposiciones", linkTxt: "Ver todas" })}
-      ${seccion("Actividades y talleres", `<div class="grilla g4">${proximasActs().slice(0, 4).map(tarjetaAct).join("")}</div>`, { link: "#/actividades", clase: "oscura" })}
-      ${seccion("Educación", `<div class="grilla g2">${EDUCACION.slice(0, 2).map((e, i) => tarjetaSimple(e, i)).join("")}</div>`, { link: "#/educacion" })}
-      ${seccion("Noticias", `<div class="grilla g3">${NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)).join("")}</div>`, { link: "#/noticias", clase: "gris" })}`;
+      ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", `<div class="grilla g3">${expos.slice(0, 3).map(tarjetaExpo).join("")}</div>`, { link: "#/exposiciones", linkTxt: "Ver todas" })) : ""}
+      ${proximas.length ? sec(seccion("Próximas actividades", `<div class="grilla g4">${proximas.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", clase: "oscura" })) : ""}
+      ${asiFue}
+      ${EDUCACION.length ? sec(seccion("Educación", `<div class="grilla g2">${EDUCACION.slice(0, 2).map((e, i) => tarjetaSimple(e, i)).join("")}</div>`, { link: "#/educacion" })) : ""}
+      ${NOTICIAS.length ? sec(seccion("Noticias", `<div class="grilla g3">${NOTICIAS.slice(0, 3).map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)).join("")}</div>`, { link: "#/noticias", clase: "gris" })) : ""}
+      ${!EDUCACION.length && !NOTICIAS.length && masArchivo.length ? sec(seccion("Del archivo", `<div class="grilla g4">${masArchivo.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", linkTxt: "Ver más" })) : ""}`;
     },
 
     exposiciones() {
@@ -343,7 +377,10 @@
     else if (ruta === "tiendas" && !TIENDA_HABILITADA) html = null;
     else if (PAGINAS[ruta]) html = PAGINAS[ruta]();
     if (!html) html = paginaTexto("Página no encontrada", "", ["La página que buscas no existe o cambió de vía."], false);
+    detenerRota();
     app.innerHTML = html;
+    iniciarRota();
+    observarAparece();
     $$(".nav-principal a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === ruta || (a.dataset.ruta === "exposiciones" && ruta === "exposicion") || (a.dataset.ruta === "actividades" && ruta === "actividad")));
     cerrarMenu();
     window.scrollTo(0, 0);
@@ -351,6 +388,37 @@
     if (det && window.innerWidth < 900) det.style.gridTemplateColumns = "1fr";
   }
   window.addEventListener("hashchange", render);
+
+  // ---------- Hero rotativo y aparición al bajar ----------
+  const SIN_MOV = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rotaTimer = null;
+  function detenerRota() { clearInterval(rotaTimer); rotaTimer = null; }
+  function iniciarRota() {
+    const caja = $("[data-rota]");
+    if (!caja) return;
+    const diapos = $$(".diapo", caja), puntos = $$(".rota-puntos button", caja);
+    if (diapos.length < 2) return;
+    let i = 0, pausa = false;
+    const ir = (n) => {
+      i = (n + diapos.length) % diapos.length;
+      diapos.forEach((el, k) => {
+        el.classList.toggle("activa", k === i);
+        if (k === i) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
+        else { el.setAttribute("tabindex", "-1"); el.setAttribute("aria-hidden", "true"); }
+      });
+      puntos.forEach((p, k) => (k === i ? p.setAttribute("aria-current", "true") : p.removeAttribute("aria-current")));
+    };
+    puntos.forEach((p, k) => p.addEventListener("click", () => ir(k)));
+    ["mouseenter", "focusin"].forEach((t) => caja.addEventListener(t, () => (pausa = true)));
+    ["mouseleave", "focusout"].forEach((t) => caja.addEventListener(t, () => (pausa = false)));
+    if (!SIN_MOV) rotaTimer = setInterval(() => { if (!pausa && !document.hidden) ir(i + 1); }, 6000);
+  }
+  function observarAparece() {
+    const els = $$(".aparece", app);
+    if (SIN_MOV || !("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("visible")); return; }
+    const io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => io.observe(el));
+  }
 
   // Filtros de actividades (delegado)
   app.addEventListener("click", (ev) => {

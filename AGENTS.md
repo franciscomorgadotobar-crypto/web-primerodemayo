@@ -9,6 +9,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 - `app.js` — lógica y plantillas del sitio. Arreglos de respaldo al inicio:
   - `EXPOS` — exposiciones (`desde`/`hasta` en `AAAA-MM-DD`; `futura` o `anterior` para clasificarlas).
   - `EDUCACION`, `NOTICIAS`, `TIENDAS`.
+  - Portada (`PAGINAS.inicio`): hero rotativo (exposición destacada + hasta 3 actividades realizadas con foto; cambia cada 6 s, se pausa con el mouse o el foco, sin rotar con «reducir movimiento»), sección «Así fue» con lo realizado (`realizadas()`, foto primero, sin repetir lo del hero) y secciones que se ocultan si no tienen contenido. Las secciones aparecen suavemente al bajar (`.aparece`). Sin zoom ni otros efectos.
   - Páginas en el objeto `PAGINAS` (rutas con hash: `#/exposiciones`, `#/actividades`, `#/centro`, etc.).
   - `TICKETS_HABILITADOS` y `TIENDA_HABILITADA` están en `false`: tickets y tienda ocultos. No reactivar sin instrucción expresa. La cafetería fue eliminada.
 - `datos-agenda.js` — **eventos (`actividades`) y días cerrados (`cerrados`, `MM-DD`)**, compartidos por el sitio y por `/agendar`.

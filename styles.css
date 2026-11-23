@@ -331,3 +331,31 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .galeria-pub{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:28px}
 .galeria-pub img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radio);display:block;transition:opacity .2s}
 .galeria-pub a:hover img{opacity:.85}
+
+/* Portada: hero rotativo, «Así fue» y aparición al bajar */
+.hero-rota{grid-row:span 2;position:relative;min-height:460px;overflow:hidden;background:var(--negro)}
+.hero-grid.sin-lateral{grid-template-rows:repeat(1,minmax(460px,1fr))}
+.hero-grid.sin-lateral .hero-rota{grid-row:auto}
+.hero-rota .diapo{position:absolute;inset:0;min-height:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
+.hero-rota .diapo.activa{opacity:1;visibility:visible;transition:opacity .9s ease}
+.hero-rota .tile h2{font-size:clamp(2.4rem,5vw,4.4rem);max-width:12ch}
+.rota-puntos{position:absolute;right:24px;bottom:24px;display:flex;gap:8px;z-index:2}
+.rota-puntos button{width:28px;height:5px;border:0;padding:0;background:rgba(255,255,255,.4);cursor:pointer}
+.rota-puntos button[aria-current]{background:var(--rojo)}
+.rota-puntos button:focus-visible{outline:2px solid var(--blanco);outline-offset:3px}
+.bajada-seccion{margin:-8px 0 22px;color:var(--texto-suave);max-width:60ch}
+.mosaico{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:4px}
+.mosaico .tile{min-height:0;color:var(--blanco)}
+.mosaico .tile:first-child{grid-column:span 2;grid-row:span 2}
+.mosaico .tile:first-child h3{font-size:2.6rem}
+.mosaico .tile p{margin-top:6px}
+.aparece{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.aparece.visible{opacity:1;transform:none}
+@media (max-width:900px){.mosaico{grid-template-columns:1fr 1fr;grid-auto-rows:180px}.hero-rota{grid-row:auto;min-height:380px}.rota-puntos{top:20px;bottom:auto;right:20px}}
+@media (max-width:560px){.mosaico{grid-template-columns:1fr}.mosaico .tile:first-child{grid-column:auto;grid-row:span 1}.mosaico .tile:first-child h3{font-size:1.8rem}}
+@media (prefers-reduced-motion:reduce){.aparece{opacity:1;transform:none;transition:none}.hero-rota .diapo{transition:none}}
+.mosaico.n4 .tile:last-child,.mosaico.n3 .tile:not(:first-child){grid-column:span 2}
+.mosaico.n2 .tile,.mosaico.n1 .tile{grid-column:span 2;grid-row:span 2}
+.mosaico.n1 .tile{grid-column:1/-1}
+@media (max-width:900px){.mosaico.n4 .tile:last-child,.mosaico.n3 .tile:not(:first-child){grid-column:auto}.mosaico.n3 .tile:first-child{grid-column:1/-1}.mosaico.n4 .tile:last-child{grid-column:1/-1}.mosaico.n2 .tile{grid-column:auto;grid-row:span 1}}
+@media (max-width:560px){.mosaico .tile{grid-column:auto!important;grid-row:span 1!important}}
