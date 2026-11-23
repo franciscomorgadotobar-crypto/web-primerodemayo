@@ -196,22 +196,27 @@
         expo: (e) => `<a class="tile f-sombra" href="#/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
         act: (a) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
         noticia: (n) => `<a class="tile f-sombra" href="#/noticia/${esc(n.id)}">${fondoTile(n, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
+        educa: (e) => `<a class="tile f-sombra" href="${esc(e.ruta || "#/educacion")}">${fondoTile(e, "f-via")}<span class="etiqueta" style="background:#0b0b0b">Educación</span><h3>${esc(e.titulo)}</h3><p>${esc(e.tipo || "")}</p></a>`,
         pasada: (a) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
       };
       const listas = [
         expos.map(cuadro.expo),
         proximasActs().slice(0, 4).map(cuadro.act),
         NOTICIAS.slice(0, 3).map(cuadro.noticia),
-        archivo.slice(asiFue ? 1 : 0, 4).map(cuadro.pasada)
+        archivo.slice(asiFue ? 1 : 0, 7).map(cuadro.pasada),
+        EDUCACION.slice(0, 2).map(cuadro.educa)
       ];
       const pool = [];
       for (let i = 0; listas.some((l) => l[i]); i++) listas.forEach((l) => l[i] && pool.push(l[i]));
       const nCuadros = Math.min(3, pool.length);
+      // Con mucho material cada cuadro tiene su propia serie (cambian desfasados). Con poco, todos recorren
+      // la serie completa corridos en una posición y cambian juntos, así nunca muestran lo mismo a la vez.
+      const pocos = pool.length < nCuadros * 2;
       const cuadros = [];
       for (let k = 0; k < nCuadros; k++) {
-        const diapos = pool.filter((_, i) => i % nCuadros === k);
+        const diapos = pocos ? pool.slice(k).concat(pool.slice(0, k)) : pool.filter((_, i) => i % nCuadros === k);
         cuadros.push(diapos.length > 1
-          ? `<div class="hero-rota" data-rota="${k}">${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}</div>`
+          ? `<div class="hero-rota" data-rota="${k}"${pocos ? " data-juntos" : ""}>${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}<span class="rota-barra" aria-hidden="true"><i></i></span></div>`
           : diapos[0]);
       }
 
@@ -413,13 +418,15 @@
   let rotaTimers = [];
   function detenerRota() { rotaTimers.forEach((t) => { clearInterval(t); clearTimeout(t); }); rotaTimers = []; }
   function iniciarRota() {
-    if (SIN_MOV) return;
+    const INTERVALO = SIN_MOV ? 9000 : 6000;
     $$("[data-rota]").forEach((caja, k) => {
       const diapos = $$(".diapo", caja);
       if (diapos.length < 2) return;
+      const barra = $(".rota-barra i", caja);
       let i = 0, pausa = false;
-      ["mouseenter", "focusin"].forEach((t) => caja.addEventListener(t, () => (pausa = true)));
-      ["mouseleave", "focusout"].forEach((t) => caja.addEventListener(t, () => (pausa = false)));
+      const reiniciarBarra = () => { if (!barra) return; barra.style.animation = "none"; void barra.offsetWidth; barra.style.animation = `rotaAvance ${INTERVALO}ms linear`; };
+      ["mouseenter", "focusin"].forEach((t) => caja.addEventListener(t, () => { pausa = true; caja.classList.add("pausa"); }));
+      ["mouseleave", "focusout"].forEach((t) => caja.addEventListener(t, () => { pausa = false; caja.classList.remove("pausa"); }));
       const paso = () => {
         if (pausa || document.hidden) return;
         i = (i + 1) % diapos.length;
@@ -428,9 +435,15 @@
           if (n === i) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
           else { el.setAttribute("tabindex", "-1"); el.setAttribute("aria-hidden", "true"); }
         });
+        reiniciarBarra();
       };
-      // Cada cuadro cambia en un momento distinto para que no se muevan todos a la vez.
-      rotaTimers.push(setTimeout(() => rotaTimers.push(setInterval(paso, 6000)), 1500 + k * 2000));
+      // Desfase entre cuadros (salvo que cambien juntos) para que no se muevan todos a la vez.
+      const desfase = caja.hasAttribute("data-juntos") ? 0 : k * 2000;
+      rotaTimers.push(setTimeout(() => {
+        paso();
+        rotaTimers.push(setInterval(paso, INTERVALO));
+      }, 2500 + desfase));
+      if (barra) { barra.style.animation = `rotaAvance ${2500 + desfase}ms linear`; }
     });
   }
   function observarAparece() {

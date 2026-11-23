@@ -367,3 +367,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .visor-nav.ant{left:6px}.visor-nav.sig{right:6px}
 .visor button:focus-visible{outline:2px solid var(--rojo)}
 @media (max-width:600px){.visor{padding:50px 8px 20px}.galeria-grande{grid-template-columns:repeat(2,1fr)}.visor-nav{font-size:2.4rem;padding:6px}}
+
+/* Barra de avance de los cuadros que rotan */
+.rota-barra{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18);z-index:3;pointer-events:none}
+.rota-barra i{display:block;height:100%;width:0;background:var(--rojo)}
+.hero-rota.pausa .rota-barra i{animation-play-state:paused!important}
+@keyframes rotaAvance{from{width:0}to{width:100%}}
