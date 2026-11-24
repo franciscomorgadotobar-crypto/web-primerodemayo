@@ -63,3 +63,8 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
 ## Despliegue
 Cada push a `main` publica automáticamente en Hostinger vía GitHub Actions (`.github/workflows/deploy.yml`, FTP).
 Los datos FTP están en los secretos del repo (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`); nunca escribirlos en el código.
+
+
+## Enlaces públicos compartibles
+
+Las rutas `/actividad/<slug>`, `/noticia/<slug>` y `/exposicion/<slug>` se sirven mediante `publicacion.php` y rewrite de Apache. Consultan únicamente contenido publicado y generan metadatos Open Graph/Twitter en el HTML inicial. Las imágenes sociales se convierten a JPEG 1200×630 sin cortar afiches; la URL incluye el ID de imagen. El frontend mantiene las rutas hash para secciones y admite enlaces históricos. Las tarjetas, botones Compartir/Copiar, Soy socio y newsletter usan enlaces limpios. Verificar tras desplegar con curl la ruta de detalle, sus metadatos y la imagen, y comprobar 404 para borradores.
