@@ -1,0 +1,8 @@
+{
+  "accion": "mover",
+  "id": 41,
+  "nuevo_tipo": "educacion",
+  "datos": {
+    "tipo": "Patrimonio e historia"
+  }
+}
