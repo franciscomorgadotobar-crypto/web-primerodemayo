@@ -4,9 +4,9 @@
 require __DIR__ . '/_base.php';
 require_once dirname(__DIR__) . '/agendar/api/_editorial.php';
 $u = requiere_login();
-if ($u['rol'] !== 'admin') { aviso('Solo administradores.', 'error'); redirigir('solicitudes.php'); }
 $pdo = db();
 $cfg = editorial_config();
+if (!editorial_puede_administrar($u, $cfg)) { aviso('No tienes acceso a esa sección.', 'error'); redirigir('solicitudes.php'); }
 $tokenNuevo = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,14 +14,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = (string)($_POST['accion'] ?? '');
     if ($accion === 'generar') {
         $tokenNuevo = bin2hex(random_bytes(32));
-        $nueva = ['usuario_id' => (int)$u['id'], 'token_sha256' => hash('sha256', $tokenNuevo),
+        $nueva = ['usuario_id' => (int)$u['id'], 'propietario_id' => (int)($cfg['propietario_id'] ?? $cfg['usuario_id'] ?? $u['id']), 'token_sha256' => hash('sha256', $tokenNuevo),
                   'permitir_publicar' => !empty($cfg['permitir_publicar']), 'creado' => date('Y-m-d H:i'), 'creado_por' => $u['nombre']];
         if (editorial_guardar_config($nueva)) {
             $cfg = $nueva;
             editorial_registrar('credencial', true, 200, 'Credencial generada (la anterior dejó de funcionar)', null, null, (int)$u['id']);
         } else { $tokenNuevo = null; aviso('No se pudo guardar la credencial en la carpeta privada del servidor.', 'error'); redirigir('editorial.php'); }
     } elseif ($accion === 'revocar' && editorial_activa($cfg)) {
-        editorial_guardar_config(['revocado' => true, 'revocado_fecha' => date('Y-m-d H:i'), 'revocado_por' => $u['nombre']]);
+        editorial_guardar_config(['revocado' => true, 'propietario_id' => (int)($cfg['propietario_id'] ?? $cfg['usuario_id'] ?? $u['id']), 'revocado_fecha' => date('Y-m-d H:i'), 'revocado_por' => $u['nombre']]);
         editorial_registrar('credencial', true, 200, 'Credencial revocada', null, null, (int)$u['id']);
         aviso('Credencial revocada: ChatGPT ya no puede crear ni publicar contenidos.');
         redirigir('editorial.php');
@@ -43,7 +43,7 @@ $ultimoUso = $pdo->query("SELECT MAX(creada) FROM editorial_registro WHERE accio
 cabecera('Integración editorial', 'editorial');
 ?>
 <div class="pageHeading"><div><div class="eyebrow">Administración</div><h1>Integración editorial</h1>
-<p class="muted">Permite que ChatGPT cree, edite y publique actividades, noticias, exposiciones y contenido educativo, como si se ingresaran desde este panel. Solo puede trabajar con contenidos e imágenes: no ve solicitudes, usuarios ni el archivo de actividades.</p></div></div>
+<p class="muted">Solo tú ves esta sección. Permite que ChatGPT cree, edite y publique actividades, noticias, exposiciones y contenido educativo, como si se ingresaran desde este panel. Solo puede trabajar con contenidos e imágenes: no ve solicitudes, usuarios ni el archivo de actividades.</p></div></div>
 
 <?php if ($tokenNuevo): ?>
 <div class="panel" style="border:2px solid var(--red);margin-bottom:22px">

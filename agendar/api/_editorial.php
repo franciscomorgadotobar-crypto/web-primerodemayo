@@ -37,6 +37,15 @@ function editorial_registrar(string $accion, bool $ok, int $status, string $deta
     } catch (Throwable $e) { error_log('editorial-registro: ' . get_class($e)); }
 }
 
+/* Solo la persona dueña de la integración (quien generó la primera credencial) ve y administra la página.
+   Antes de la primera credencial, cualquier administrador puede activarla. */
+function editorial_puede_administrar(array $u, ?array $c = null): bool {
+    if (($u['rol'] ?? '') !== 'admin') return false;
+    $c ??= editorial_config();
+    $duenio = (int)($c['propietario_id'] ?? $c['usuario_id'] ?? 0);
+    return $duenio === 0 || $duenio === (int)$u['id'];
+}
+
 /* ¿Hay una credencial activa? */
 function editorial_activa(?array $c = null): bool {
     $c ??= editorial_config();
