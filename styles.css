@@ -391,3 +391,24 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .carrusel-home>.tarjeta[hidden]{display:none!important}
 @media(max-width:900px){.carrusel-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.carrusel-home{grid-template-columns:minmax(0,1fr);gap:16px}.seccion-acciones{width:100%;justify-content:space-between}}
+
+/* En móvil, cada carrusel ocupa la altura de su diapositiva más larga.
+   Las diapositivas invisibles siguen aportando altura al grid, sin saltos al rotar. */
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-auto-rows:auto}
+  .hero .hero-rota{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-width:0}
+  .hero .hero-rota>.diapo{position:relative;inset:auto;grid-area:1/1;min-width:0;min-height:240px}
+  .hero .hero-rota.hero-principal>.diapo{min-height:380px;padding-bottom:36px}
+  .hero .tile{padding:24px;min-width:0}
+  .hero .tile h2,.hero .tile h3{max-width:100%;overflow-wrap:anywhere;line-height:1.08}
+  .hero .tile h3{font-size:clamp(1.5rem,4.5vw,2rem)}
+  .hero .tile h2,.hero .hero-principal .tile h2{font-size:clamp(2rem,6vw,3rem)}
+  .hero .tile p{line-height:1.35}
+  .hero .tile .etiqueta{max-width:100%;white-space:normal;flex-shrink:0}
+  .hero .tile.f-sombra::after{background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.50) 65%,rgba(0,0,0,.2))}
+}
+@media (max-width:640px){
+  .hero .tile{padding:20px 18px}
+  .hero .hero-rota.hero-principal>.diapo{min-height:320px;padding-bottom:36px}
+  .hero .hero-principal,.hero-grid>.tile:first-child{min-height:320px}
+}
