@@ -1,0 +1,220 @@
+"""Pruebas de integración: API editorial + puente + compatibilidad con el panel. Las llama tests/editorial-integracion.sh."""
+import base64
+import http.cookiejar
+import io
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+BASE = "http://127.0.0.1:8090"
+API = BASE + "/api/editorial.php"
+TOKEN = secrets.token_hex(32)
+SUF = secrets.token_hex(3)
+ok_total = 0
+
+
+def check(cond, msg):
+    global ok_total
+    if not cond:
+        print("✗ " + msg)
+        sys.exit(1)
+    ok_total += 1
+    print("✓ " + msg)
+
+
+def php(code):
+    pre = "require '" + str(RAIZ / "agendar/api/_editorial.php") + "'; require '" + str(RAIZ / "socio/_contenidos.php") + "';"
+    return subprocess.run(["php", "-r", pre + code], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def llamar(metodo="GET", consulta="", cuerpo=None, token=TOKEN):
+    h = {"X-Editorial-Origen": "pruebas"}
+    if token:
+        h["Authorization"] = "Bearer " + token
+    data = None
+    if cuerpo is not None:
+        data = json.dumps(cuerpo).encode()
+        h["Content-Type"] = "application/json"
+    req = urllib.request.Request(API + consulta, data=data, headers=h, method=metodo)
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b"{}")
+
+
+def configurar(usuario_id, publicar=False, revocado=False):
+    c = {"revocado": True} if revocado else {"usuario_id": int(usuario_id), "token_sha256": __import__("hashlib").sha256(TOKEN.encode()).hexdigest(), "permitir_publicar": publicar, "creado": "pruebas", "creado_por": "pruebas"}
+    php("echo editorial_guardar_config(" + php_array(c) + ") ? 'ok' : 'no';")
+
+
+def php_array(d):
+    def val(v):
+        return "true" if v is True else "false" if v is False else str(v) if isinstance(v, int) else "'" + str(v).replace("'", "\\'") + "'"
+    return "[" + ",".join(f"'{k}'=>{val(v)}" for k, v in d.items()) + "]"
+
+
+def imagen_png_b64(color=(180, 20, 30)):
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (1200, 800), color).save(buf, "PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def puente(dir_editorial, nombre, solicitud, forzar=False):
+    (dir_editorial / "solicitudes" / nombre).write_text(json.dumps(solicitud, ensure_ascii=False), encoding="utf-8")
+    env = dict(os.environ, EDITORIAL_TOKEN=TOKEN, EDITORIAL_API=API, SOLICITUD=nombre, EDITORIAL_ORIGEN="pruebas-puente", FORZAR="1" if forzar else "0")
+    subprocess.run([sys.executable, str(dir_editorial / "puente.py")], env=env, check=True, capture_output=True, text=True)
+    return json.loads((dir_editorial / "resultados" / nombre).read_text(encoding="utf-8"))
+
+
+# ---------- Preparación ----------
+uid_admin = php(f"""$p=db(); $p->prepare("INSERT INTO socio_usuarios (nombre,email,pass_hash,rol,activo,activada,creado) VALUES ('Admin Pruebas','admin-{SUF}@prueba.cl',?, 'admin',1,1,NOW())")->execute([password_hash('prueba12345', PASSWORD_DEFAULT)]); echo $p->lastInsertId();""")
+uid_socio = php(f"""$p=db(); $p->prepare("INSERT INTO socio_usuarios (nombre,email,pass_hash,rol,activo,activada,creado) VALUES ('Socio Pruebas','socio-{SUF}@prueba.cl','x','socio',1,1,NOW())")->execute(); echo $p->lastInsertId();""")
+tmp = Path(tempfile.mkdtemp())
+ed = tmp / "editorial"
+(ed / "solicitudes").mkdir(parents=True)
+(ed / "imagenes").mkdir()
+shutil.copy(RAIZ / "editorial" / "puente.py", ed / "puente.py")
+
+# ---------- Autenticación y permisos ----------
+php("@unlink(editorial_config_ruta());")
+s, r = llamar()
+check(s == 503, "Sin credencial configurada: 503")
+configurar(uid_admin)
+s, r = llamar(token=None)
+check(s == 401, "Sin token: 401")
+s, r = llamar(token="0" * 64)
+check(s == 401, "Token incorrecto: 401")
+s, r = llamar()
+check(s == 200 and r["version"] == 2 and r["publicacion_habilitada"] is False, "Token válido: 200 y publicación deshabilitada")
+check("(API editorial)" in r["usuario"], "La identidad se marca como API editorial")
+s, r = llamar("GET", "?recurso=solicitudes")
+check(s == 200 and "contenidos" in r and not any("email" in json.dumps(x) for x in r["contenidos"]), "La API no expone solicitudes ni datos personales")
+
+# ---------- Primera prueba: borrador desde el enlace de Monumentos ----------
+slug = f"edificios-maestranza-san-bernardo-{SUF}"
+nota = {
+    "accion": "guardar", "tipo": "noticia", "slug": slug, "estado": "borrador",
+    "titulo": f"Edificios de la Maestranza San Bernardo, Monumento Histórico {SUF}",
+    "datos": {"fecha": "2026-11-24", "bajada": "Ficha del Consejo de Monumentos Nacionales sobre los edificios de la Maestranza de San Bernardo."},
+    "cuerpo": "Los edificios de la Maestranza San Bernardo están protegidos como Monumento Histórico.\n\nFuente: https://www.monumentos.gob.cl/monumentos/monumentos-historicos/edificios-de-la-maestranza-san-bernardo",
+    "imagen": {"base64": imagen_png_b64(), "nombre": "maestranza.png", "alt": "Edificios de la Maestranza San Bernardo"},
+}
+res = puente(ed, "01-maestranza.json", dict(nota))
+check(res["ok"] and res["resultado"]["operacion"] == "creado" and res["resultado"]["estado"] == "borrador", "Puente: crea borrador de noticia")
+cid = res["resultado"]["id"]
+check(len(res["imagenes"]) == 1 and res["imagenes"][0]["miniatura"].endswith(".webp") or res["imagenes"][0]["miniatura"].endswith(".jpg"), "Puente: imagen base64 entra a la biblioteca con miniatura nativa")
+img_id = res["imagenes"][0]["imagen_id"]
+s, r = llamar("GET", f"?id={cid}")
+check(s == 200 and r["contenido"]["imagen_id"] == img_id and r["contenido"]["url_publica"] is None, "Consulta por id: tiene la foto y no es pública")
+hist = php(f"""$s=db()->prepare('SELECT autor FROM contenido_historial WHERE contenido_id=?'); $s->execute([{cid}]); echo implode('|',$s->fetchAll(PDO::FETCH_COLUMN));""")
+check("(API editorial)" in hist, "Historial del contenido atribuido a «(API editorial)»")
+medio_por = php(f"echo db()->query('SELECT subido_por FROM medios WHERE id={img_id}')->fetchColumn();")
+check(medio_por == uid_admin, "La imagen queda asociada al usuario de la credencial")
+
+# ---------- Duplicados ----------
+res = puente(ed, "02-duplicado.json", dict(nota, imagen=None))
+check(not res["ok"] and res["respuesta"]["http"] == 409 and res["respuesta"]["id"] == cid, "Mismo slug: 409 sin duplicar, informa el id existente")
+dup = dict(nota, slug=slug + "-otro")
+dup.pop("imagen")
+s, r = llamar("POST", cuerpo=dup)
+check(s == 409 and r["id"] == cid, "Mismo título con otro slug: 409 sin duplicar")
+
+# ---------- Publicar sin permiso ----------
+res = puente(ed, "03-publicar-sin-permiso.json", {"accion": "guardar", "editar": {"tipo": "noticia", "slug": slug}, "estado": "publicado"})
+check(not res["ok"] and res["respuesta"]["http"] == 403, "Publicar con permiso deshabilitado: 403")
+
+# ---------- Editar (parcial) ----------
+res = puente(ed, "04-editar.json", {"accion": "guardar", "editar": {"tipo": "noticia", "slug": slug}, "datos": {"bajada": "Bajada corregida por la API."}})
+check(res["ok"] and res["resultado"]["operacion"] == "editado", "Puente: edita por tipo+slug")
+s, r = llamar("GET", f"?tipo=noticia&slug={slug}")
+c = r["contenido"]
+check(c["datos"]["bajada"] == "Bajada corregida por la API." and c["datos"]["fecha"] == "2026-11-24" and c["imagen_id"] == img_id and c["titulo"] == nota["titulo"], "Edición parcial conserva título, fecha e imagen")
+s, r = llamar("POST", cuerpo={"accion": "guardar", "tipo": "noticia", "id": cid, "estado": "borrador", "actualizado": "2000-01-01 00:00:00", "titulo": "X x x", "datos": {}})
+check(s == 409, "Editar con versión vieja: 409 (no pisa cambios hechos en el panel)")
+
+# ---------- Publicar con permiso ----------
+configurar(uid_admin, publicar=True)
+res = puente(ed, "05-publicar.json", {"accion": "guardar", "id": cid, "estado": "publicado"})
+check(res["ok"] and res["resultado"]["estado"] == "publicado" and res["resultado"]["url_publica"].endswith("/noticia/" + slug), "Publicar: queda publicado con URL pública")
+datos_js = urllib.request.urlopen(BASE + "/api/datos.php").read().decode()
+check(slug in datos_js, "Publicado aparece en los datos del sitio (api/datos.php)")
+
+# ---------- Actividad externa, exposición y educación ----------
+ev = {"accion": "guardar", "tipo": "evento", "slug": f"conversatorio-maestranza-{SUF}", "estado": "publicado", "titulo": f"Conversatorio la Maestranza {SUF}",
+      "datos": {"tipo": "Conversatorio", "cat": "actividades", "dia": "2026-12-05", "hora": "19:00", "horaFin": "21:00", "lugar": "Plaza La Lata", "externa": True, "desc": "Encuentro ciudadano."},
+      "cuerpo": "Actividad externa difundida por el centro."}
+res = puente(ed, "06-evento.json", ev)
+check(res["ok"] and res["resultado"]["estado"] == "publicado", "Crea y publica actividad externa")
+check('"externa":true' in urllib.request.urlopen(BASE + "/api/datos.php").read().decode().replace(" ", ""), "La actividad externa llega al sitio marcada (no bloquea /agendar)")
+s, r = llamar("POST", cuerpo={"accion": "guardar", "tipo": "evento", "slug": f"mala-{SUF}", "estado": "publicado", "titulo": "Mala hora", "datos": {"tipo": "X", "cat": "musica", "dia": "2026-12-06", "hora": "20:00", "horaFin": "19:00", "desc": "x"}})
+check(s == 422 and any("término" in e for e in r["errores"]), "Valida igual que el panel (hora de término)")
+expo = {"accion": "guardar", "tipo": "exposicion", "slug": f"expo-prueba-{SUF}", "estado": "borrador", "titulo": f"Exposición de prueba {SUF}",
+        "datos": {"sub": "Sub", "sala": "Sala Andén", "horario": "10:00 a 19:00", "desde": "2026-12-01", "hasta": "2027-01-31", "entrada": "Liberada", "desc": "Muestra.", "destacada": False}}
+check(puente(ed, "07-expo.json", expo)["ok"], "Crea exposición (borrador)")
+edu = {"accion": "guardar", "tipo": "educacion", "slug": f"edu-prueba-{SUF}", "estado": "borrador", "titulo": f"Programa de prueba {SUF}",
+       "datos": {"tipo": "Visitas mediadas", "desc": "Recorridos.", "ruta": "#/contacto"}}
+check(puente(ed, "08-edu.json", edu)["ok"], "Crea contenido educativo (borrador)")
+s, r = llamar("POST", cuerpo={"accion": "guardar", "tipo": "evento", "slug": f"campo-{SUF}", "titulo": "Campo raro", "datos": {"inventado": "x"}})
+check(s == 422, "Rechaza campos que no existen en el gestor")
+
+# ---------- Imagen suelta y galería desde archivo ----------
+from PIL import Image
+Image.new("RGB", (3000, 2000), (20, 20, 20)).save(ed / "imagenes" / "galeria-1.jpg", quality=95)
+res = puente(ed, "09-medio.json", {"accion": "medio", "imagen": {"archivo": "galeria-1.jpg", "alt": "Registro"}})
+check(res["ok"] and res["resultado"]["imagen_id"], "Sube imagen desde editorial/imagenes/ (reducida antes de enviar)")
+res = puente(ed, "10-galeria.json", {"accion": "guardar", "id": cid, "galeria_imagenes": [{"base64": imagen_png_b64((10, 90, 30))}]})
+check(res["ok"], "Agrega foto a la galería de un contenido existente")
+s, r = llamar("GET", f"?id={cid}")
+check(len(r["contenido"]["galeria"]) == 1 and r["contenido"]["estado"] == "publicado", "La galería se guardó y el estado publicado se mantuvo")
+
+# ---------- Consultas ----------
+res = puente(ed, "11-consultar.json", {"accion": "consultar", "tipo": "noticia", "q": "Maestranza"})
+check(res["ok"] and any(x["id"] == cid for x in res["resultado"]["contenidos"]), "Consulta de publicaciones existentes por texto")
+
+# ---------- Resultado idempotente ----------
+antes = (ed / "resultados" / "01-maestranza.json").read_text()
+puente(ed, "01-maestranza.json", dict(nota))
+check((ed / "resultados" / "01-maestranza.json").read_text() == antes, "Una solicitud ya procesada no se vuelve a ejecutar")
+
+# ---------- Registro ----------
+n = int(php("echo db()->query(\"SELECT COUNT(*) FROM editorial_registro WHERE origen IN ('pruebas','pruebas-puente')\")->fetchColumn();"))
+check(n >= 15, f"Todas las operaciones quedan en el registro ({n})")
+check(TOKEN not in php("echo json_encode(db()->query('SELECT * FROM editorial_registro')->fetchAll());"), "El registro nunca guarda el token")
+
+# ---------- Cuenta sin rol editorial y revocación ----------
+configurar(uid_socio)
+s, r = llamar()
+check(s == 403, "Credencial asociada a un socio colaborador: 403")
+configurar(uid_admin, revocado=True)
+s, r = llamar()
+check(s == 503, "Credencial revocada: 503")
+
+# ---------- Compatibilidad: el panel sigue creando contenidos ----------
+cj = http.cookiejar.CookieJar()
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+html = op.open(BASE + "/socio/").read().decode()
+csrf = re.search(r'name="csrf" value="([a-f0-9]+)"', html).group(1)
+op.open(BASE + "/socio/", urllib.parse.urlencode({"csrf": csrf, "email": f"admin-{SUF}@prueba.cl", "clave": "prueba12345"}).encode())
+html = op.open(BASE + "/socio/editar.php?tipo=noticia").read().decode()
+csrf = re.search(r'name="csrf" value="([a-f0-9]+)"', html).group(1)
+form = {"csrf": csrf, "id": "0", "tipo": "noticia", "titulo": f"Noticia manual {SUF}", "d[fecha]": "2026-11-24", "d[bajada]": "Hecha en el panel", "cuerpo": "", "accion": "borrador"}
+op.open(BASE + "/socio/editar.php", urllib.parse.urlencode(form).encode())
+autor = php(f"""$s=db()->prepare("SELECT h.autor FROM contenidos c JOIN contenido_historial h ON h.contenido_id=c.id WHERE c.titulo=?"); $s->execute(['Noticia manual {SUF}']); echo $s->fetchColumn();""")
+check(autor == "Admin Pruebas", "El formulario manual del panel sigue creando contenidos (autor sin «API»)")
+html = op.open(BASE + "/socio/editorial.php").read().decode()
+check("Integración editorial" in html and "Registro de operaciones" in html, "La página de administración de la integración carga")
+
+shutil.rmtree(tmp)
+print(f"\nTodas las pruebas OK ({ok_total}).")

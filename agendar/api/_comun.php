@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 8;
+const ESQUEMA_VERSION = 9;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -276,6 +276,23 @@ function migrar(PDO $pdo): void {
             creada DATETIME NOT NULL,
             KEY ix_creada (creada)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+    if ($v < 9) {
+        // Registro de operaciones de la integración editorial (API para ChatGPT / GitHub Actions).
+        $pdo->exec("CREATE TABLE IF NOT EXISTS editorial_registro (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            creada DATETIME NOT NULL,
+            accion VARCHAR(30) NOT NULL,
+            tipo VARCHAR(20) NULL,
+            contenido_id INT UNSIGNED NULL,
+            ok TINYINT(1) NOT NULL,
+            status SMALLINT UNSIGNED NOT NULL,
+            detalle VARCHAR(300) NOT NULL DEFAULT '',
+            origen VARCHAR(40) NOT NULL DEFAULT 'api',
+            usuario_id INT UNSIGNED NULL,
+            ip_hash CHAR(64) NOT NULL,
+            KEY ix_creada (creada)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }

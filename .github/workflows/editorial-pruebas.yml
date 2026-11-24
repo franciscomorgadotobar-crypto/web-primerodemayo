@@ -1,20 +1,42 @@
 name: Pruebas editoriales
+
+# Pruebas de integración completas: levanta PHP + MariaDB, crea datos de prueba y ejercita
+# la API editorial y el puente (crear, duplicado, consultar, editar, publicar, imagen, permisos).
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [integracion-api-editorial]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  validar:
+  integracion:
     runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: raiz
+          MARIADB_DATABASE: ccpm
+          MARIADB_USER: ccpm
+          MARIADB_PASSWORD: local
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
-      - name: Sintaxis PHP y validación editorial
+      - name: Sintaxis
         run: |
-          php -l api/editorial.php
-          php -l socio/_contenidos.php
-          php -l socio/editar.php
-          php tests/editorial.php
+          for f in api/editorial.php agendar/api/_editorial.php socio/_contenidos.php socio/editar.php socio/editorial.php; do php -l "$f"; done
           node --check agendar/agendar.js
           python3 -m py_compile editorial/puente.py
+      - name: Pruebas unitarias del motor editorial
+        run: php tests/editorial.php
+      - name: Pruebas de integración (API + puente)
+        env:
+          DB_HOST: 127.0.0.1
+        run: |
+          python3 -m pip install --quiet pillow
+          bash tests/editorial-integracion.sh

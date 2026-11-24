@@ -179,6 +179,7 @@ function cabecera(string $titulo, string $activo = ''): void {
   <div data-tour="ayuda"><button class="navitem" type="button" id="abrirTour">Tutorial guiado</button><a class="navitem" href="manual.php" target="_blank" rel="noopener">Manual en PDF</a></div>
   <div class="sideLabel">Cuenta</div>
   <?php if (puede('usuarios')) echo $nav('usuarios.php', 'Usuarios y permisos', 'usuarios'); ?>
+  <?php if ($u['rol'] === 'admin') echo $nav('editorial.php', 'Integración editorial', 'editorial'); ?>
   <?= $nav('cuenta.php', 'Mi cuenta', 'cuenta') ?>
   <form method="post" action="salir.php"><?= campo_csrf() ?><button class="navitem" type="submit">Cerrar sesión</button></form>
   <div class="sideBottom"><?= h($u['nombre']) ?><br><?= h(ROLES[$u['rol']]) ?></div>

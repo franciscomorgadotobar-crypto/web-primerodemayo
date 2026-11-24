@@ -3,3 +3,7 @@
   Require all denied
 </FilesMatch>
 Options -Indexes
+# La API editorial lee el token del encabezado Authorization (algunos servidores no lo pasan a PHP).
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>

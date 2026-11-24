@@ -1,26 +1,62 @@
 name: Puente editorial al backend
+
+# Cada archivo NUEVO en editorial/solicitudes/*.json que llega a main se envía a la API editorial
+# (https://culturasanbernardo.cl/api/editorial.php) y el resultado se guarda en editorial/resultados/.
+# También se puede ejecutar a mano para una solicitud puntual (Actions → Puente editorial → Run workflow).
 on:
   push:
     branches: [main]
     paths:
       - 'editorial/solicitudes/*.json'
+  workflow_dispatch:
+    inputs:
+      solicitud:
+        description: "Nombre del archivo en editorial/solicitudes/ (ej.: 2026-11-24-afiche.json)"
+        required: true
+      forzar:
+        description: "Volver a procesar aunque ya tenga resultado"
+        type: boolean
+        default: false
+
 permissions:
-  contents: read
+  contents: write
+
 concurrency:
   group: editorial-backend
   cancel-in-progress: false
+
 jobs:
   importar:
     runs-on: ubuntu-latest
     environment: editorial
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: false
-      - name: Enviar solicitudes nuevas a la API
+
+      - name: Preparar Python (reducción de imágenes)
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow
+
+      - name: Enviar solicitudes a la API
         env:
           EDITORIAL_TOKEN: ${{ secrets.EDITORIAL_TOKEN }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          SOLICITUD: ${{ github.event.inputs.solicitud }}
+          FORZAR: ${{ github.event.inputs.forzar == 'true' && '1' || '0' }}
         run: python3 editorial/puente.py
+
+      - name: Guardar resultados en el repositorio
+        if: always()
+        run: |
+          git add editorial/resultados/ 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Sin resultados nuevos."; exit 0; fi
+          git config user.name "Puente editorial"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Resultado editorial $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --quiet origin main && git push --quiet origin HEAD:main && exit 0
+            sleep $((i * 3))
+          done
+          echo "No se pudo guardar el resultado en main." && exit 1
