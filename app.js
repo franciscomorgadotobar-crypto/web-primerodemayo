@@ -113,7 +113,7 @@
         <p class="sub">${esc(e.sub)}</p>
         ${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmtCorto(d(e.desde))} — ${fmtCorto(d(e.hasta))}`]])}
         <div class="acciones">
-          <a class="btn btn-borde" href="#/exposicion/${e.id}">Ver más</a>
+          <a class="btn btn-borde" href="/exposicion/${e.id}">Ver más</a>
           ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" data-reservar="expo:${e.id}">Reserva</button>` : ""}
         </div>
       </div></article>`;
@@ -126,7 +126,7 @@
         <h3>${esc(a.titulo)}</h3>
         ${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
         <div class="acciones">
-          <a class="btn btn-borde" href="#/actividad/${a.id}">Ver más</a>
+          <a class="btn btn-borde" href="/actividad/${a.id}">Ver más</a>
           ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" data-reservar="act:${a.id}">Inscripciones</button>` : ""}
         </div>
       </div></article>`;
@@ -164,9 +164,9 @@
       vistas.add(f.url);
       out.push({ url: f.url, mini: f.mini || f.url, alt: f.alt || "", titulo: o.titulo, cat, ruta, fecha: fecha || "" });
     });
-    ACTIVIDADES.filter((a) => a.id).forEach((a) => agregar(a, "actividad", `#/actividad/${a.id}`, a.dia));
-    EXPOS.forEach((e) => agregar(e, "exposicion", `#/exposicion/${e.id}`, e.desde));
-    NOTICIAS.forEach((n) => agregar(n, "noticia", `#/noticia/${n.id}`, n.fecha));
+    ACTIVIDADES.filter((a) => a.id).forEach((a) => agregar(a, "actividad", `/actividad/${a.id}`, a.dia));
+    EXPOS.forEach((e) => agregar(e, "exposicion", `/exposicion/${e.id}`, e.desde));
+    NOTICIAS.forEach((n) => agregar(n, "noticia", `/noticia/${n.id}`, n.fecha));
     return out.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   }
   const VIA_LOCO = `<span class="rota-via" aria-hidden="true"><span class="loco"><svg viewBox="0 0 26 12" fill="currentColor"><rect x="0" y="1" width="7" height="7" rx="1"/><rect x="7" y="3" width="14" height="5" rx="2"/><rect x="16.5" y="0" width="3" height="3.5"/><polygon points="21,7 25.5,10.5 21,10.5"/><rect x="0" y="8" width="22" height="1.6"/><circle cx="3.5" cy="10.4" r="1.6"/><circle cx="9.5" cy="10.4" r="1.6"/><circle cx="15.5" cy="10.4" r="1.6"/></svg></span></span>`;
@@ -194,7 +194,7 @@
         if (diaposAsi.length + grupo.length > 12) return;
         grupo.forEach((f) => diaposAsi.push([a, f, g, grupo.length]));
       });
-      const diapoAsi = ([a, f, g, n], i) => `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="#/actividad/${esc(a.id)}" data-grupo="${g}" data-n="${n}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
+      const diapoAsi = ([a, f, g, n], i) => `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="/actividad/${esc(a.id)}" data-grupo="${g}" data-n="${n}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
             ${f ? `<img class="fondo foto" src="${esc(f.url)}" alt="${esc(f.alt || a.titulo)}"${i ? ' loading="lazy"' : ""}>` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}
             <span class="etiqueta">Así fue · ${esc(fmtCorto(d(a.dia)))}</span>
             <h2>${esc(a.titulo)}</h2><p>${esc([a.tipo, a.lugar].filter(Boolean).join(" · "))}</p></a>`;
@@ -202,18 +202,18 @@
         ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="5000" aria-label="Así fue: actividades realizadas">${diaposAsi.map(diapoAsi).join("")}${VIA_LOCO}</div>`
         : asiFue
         ? diapoAsi(diaposAsi[0], 0).replace(' diapo activa', '')
-        : dest ? `<a class="tile f-sombra" href="#/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
+        : dest ? `<a class="tile f-sombra" href="/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
             <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2><p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`
         : `<a class="tile f-sombra" href="#/actividades"><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h2>Primero de Mayo</h2><p>Memoria del trabajo, los oficios y la vida comunitaria.</p></a>`;
 
       // Cuadros chicos: van rotando entre categorías (exposición, actividad, noticia, así fue).
       const cuadro = {
-        expo: (e) => `<a class="tile f-sombra" href="#/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
-        act: (a) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
-        noticia: (n) => `<a class="tile f-sombra" href="#/noticia/${esc(n.id)}">${fondoTile(n, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
+        expo: (e) => `<a class="tile f-sombra" href="/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
+        act: (a) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
+        noticia: (n) => `<a class="tile f-sombra" href="/noticia/${esc(n.id)}">${fondoTile(n, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
         educa: (e) => `<a class="tile f-sombra" href="${esc(e.ruta || "#/educacion")}">${fondoTile(e, "f-via")}<span class="etiqueta" style="background:#0b0b0b">Educación</span><h3>${esc(e.titulo)}</h3><p>${esc(e.tipo || "")}</p></a>`,
-        pasada: (a) => `<a class="tile f-sombra" href="#/actividad/${esc(a.id)}">${fondoTile(a, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
+        pasada: (a) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
       };
       const listas = [
         expos.map(cuadro.expo),
@@ -246,7 +246,7 @@
       ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
       ${proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
       ${EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i)), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
-      ${NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}
+      ${NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}
       ${!EDUCACION.length && !NOTICIAS.length && masArchivo.length ? sec(seccion("Del archivo", `<div class="grilla g4">${masArchivo.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", linkTxt: "Ver más" })) : ""}`;
     },
 
@@ -334,7 +334,7 @@
 
     noticias() {
       return `${banner("Noticias", "Lo último del Centro Cultural Primero de Mayo.", "f-gris")}
-      ${seccion("Noticias", `<div class="grilla g3">${NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `#/noticia/${n.id}`)).join("")}</div>`)}`;
+      ${seccion("Noticias", `<div class="grilla g3">${NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)).join("")}</div>`)}`;
     },
 
     contacto() {
@@ -364,7 +364,7 @@
       return `${banner("Mapa del sitio", "", "f-gris")}
       <section class="seccion"><div class="contenedor"><ul class="prosa" style="list-style:none;display:grid;gap:10px">
         ${links.map(([t, h]) => `<li><a href="${h}" class="ver-todo">${t}</a></li>`).join("")}
-        ${EXPOS.map((e) => `<li style="padding-left:20px"><a href="#/exposicion/${e.id}">— ${esc(e.titulo)}</a></li>`).join("")}
+        ${EXPOS.map((e) => `<li style="padding-left:20px"><a href="/exposicion/${e.id}">— ${esc(e.titulo)}</a></li>`).join("")}
       </ul></div></section>`;
     }
   };
@@ -375,12 +375,40 @@
       ${conContacto ? `<a href="#/contacto" class="btn btn-rojo" style="margin-top:24px">Escríbenos</a>` : ""}</div></section>`;
   }
 
+
+  // Los enlaces públicos se resuelven en el servidor para WhatsApp y otras redes.
+  function botonesCompartir(tipo, item) {
+    const url = "/" + tipo + "/" + encodeURIComponent(item.id);
+    return '<div class="acciones" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;margin-bottom:18px">' +
+      '<button type="button" class="btn btn-borde" data-compartir="' + esc(url) + '" data-titulo="' + esc(item.titulo) + '">Compartir</button>' +
+      '<button type="button" class="btn btn-borde" data-copiar-enlace="' + esc(url) + '">Copiar enlace</button></div>';
+  }
+  async function copiarPublicacion(url) {
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard no disponible");
+      await navigator.clipboard.writeText(url);
+      toast("Enlace copiado");
+    } catch (_) {
+      window.prompt("Copia este enlace:", url);
+    }
+  }
+  document.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-compartir],[data-copiar-enlace]");
+    if (!b) return;
+    const url = new URL(b.dataset.compartir || b.dataset.copiarEnlace, location.origin).href;
+    if (b.dataset.compartir && navigator.share) {
+      try { await navigator.share({title:b.dataset.titulo,url}); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    await copiarPublicacion(url);
+  });
+
   function detalleExpo(id) {
     const e = EXPOS.find((x) => x.id === id);
     if (!e) return null;
     return `${banner(e.titulo, e.sub, "f-via", `<a href="#/exposiciones">Exposiciones</a> / ${esc(e.titulo)}`)}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa">${fotoDetalle(e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}${galeriaHtml(e.galeria)}</div>
+        <div class="prosa">${fotoDetalle(e)}${botonesCompartir("exposicion", e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}${galeriaHtml(e.galeria)}</div>
         <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["entrada", e.entrada]])}
           ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>
       </div></section>`;
@@ -390,7 +418,7 @@
     if (!a) return null;
     return `${banner(a.titulo, a.tipo, "f-estrella", `<a href="#/actividades">Actividades y talleres</a> / ${esc(a.titulo)}`)}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa">${fotoDetalle(a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}${galeriaHtml(a.galeria)}</div>
+        <div class="prosa">${fotoDetalle(a)}${botonesCompartir("actividad", a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}${galeriaHtml(a.galeria)}</div>
         <div>${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
           ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>
       </div></section>`;
@@ -399,13 +427,15 @@
     const n = NOTICIAS.find((x) => x.id === id);
     if (!n) return null;
     return `${banner(n.titulo, fmt(d(n.fecha)), "f-gris", `<a href="#/noticias">Noticias</a>`)}
-      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria)}</div></div></section>`;
+      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria)}</div></div></section>`;
   }
 
   // ---------- Router ----------
   const app = $("#app");
   function render() {
-    const partes = (location.hash.replace(/^#\/?/, "") || "").split("/");
+    const rutaHash = location.hash.replace(/^#\/?/, "");
+    const rutaServidor = /^\/(actividad|noticia|exposicion)\/[a-z0-9-]+\/?$/.test(location.pathname) ? location.pathname.replace(/^\/|\/$/g, "") : "";
+    const partes = (location.hash ? rutaHash : rutaServidor).split("/");
     const [ruta, id] = partes;
     let html = null;
     if (!ruta) html = PAGINAS.inicio();
@@ -414,6 +444,10 @@
     else if (ruta === "noticia") html = detalleNoticia(id);
     else if (ruta === "tiendas" && !TIENDA_HABILITADA) html = null;
     else if (PAGINAS[ruta]) html = PAGINAS[ruta]();
+    // Compatibilidad con enlaces históricos: sustituir la URL sin añadir pasos al historial.
+    if (html && DIN && location.hash && /^(actividad|noticia|exposicion)$/.test(ruta) && /^[a-z0-9-]+$/.test(id || "")) {
+      history.replaceState(history.state, "", "/" + ruta + "/" + id);
+    }
     if (!html) html = paginaTexto("Página no encontrada", "", ["La página que buscas no existe o cambió de vía."], false);
     detenerRota();
     if (typeof cerrarVisor === "function") cerrarVisor();
@@ -428,6 +462,7 @@
     if (det && window.innerWidth < 900) det.style.gridTemplateColumns = "1fr";
   }
   window.addEventListener("hashchange", render);
+  window.addEventListener("popstate", render);
 
   // Carruseles manuales: controles por sección, teclado, desplazamiento táctil y estados accesibles.
   function iniciarCarruseles() {
@@ -642,9 +677,9 @@
     if (estaCerrado(f)) h += `<p class="vacio">El centro permanece cerrado este día.</p>`;
     else if (!acts.length && !expos.length) h += `<p class="vacio">${f.getDay() === 1 ? "Los lunes las salas de exposición están cerradas." : "No hay actividades programadas este día."}</p>`;
     h += acts.map((a) => `<div class="item-agenda"><span class="hora"${a.hora ? "" : ' style="font-size:.8rem;line-height:1.1"'}>${a.hora || "Hora por confirmar"}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.tipo)}${a.lugar ? " · " + esc(a.lugar) : ""}</small><br>
-      <a href="#/actividad/${a.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && a.inscripcion ? ` · <button type="button" data-reservar="act:${a.id}" data-fecha="${iso(f)}">Inscribirme</button>` : ""}</div></div>`).join("");
+      <a href="/actividad/${a.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && a.inscripcion ? ` · <button type="button" data-reservar="act:${a.id}" data-fecha="${iso(f)}">Inscribirme</button>` : ""}</div></div>`).join("");
     if (expos.length) h += `<h3 style="margin-top:20px">Exposiciones abiertas</h3>` + expos.map((e) => `<div class="item-agenda"><span class="hora" style="font-size:1rem">10–19</span><div><b>${esc(e.titulo)}</b><small>${esc(e.sala)}</small><br>
-      <a href="#/exposicion/${e.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && e.reserva ? ` · <button type="button" data-reservar="expo:${e.id}" data-fecha="${iso(f)}">Reservar</button>` : ""}</div></div>`).join("");
+      <a href="/exposicion/${e.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && e.reserva ? ` · <button type="button" data-reservar="expo:${e.id}" data-fecha="${iso(f)}">Reservar</button>` : ""}</div></div>`).join("");
     $("#calLista").innerHTML = h;
     // El botón «Deseo reservar» lleva la fecha elegida a /agendar (si no es pasada).
     $("#btnReservarEspacio").href = f >= HOY ? `agendar/?fecha=${iso(f)}` : "agendar/";
@@ -765,9 +800,9 @@
 
   // ---------- Buscador ----------
   const INDICE = [
-    ...EXPOS.map((e) => ({ t: e.titulo, s: e.sub + " " + e.desc, h: `#/exposicion/${e.id}`, c: "Exposición" })),
-    ...ACTIVIDADES.map((a) => ({ t: a.titulo, s: a.tipo + " " + a.desc + " " + (a.lugar || ""), h: `#/actividad/${a.id}`, c: a.tipo })),
-    ...NOTICIAS.map((n) => ({ t: n.titulo, s: n.bajada, h: `#/noticia/${n.id}`, c: "Noticia" })),
+    ...EXPOS.map((e) => ({ t: e.titulo, s: e.sub + " " + e.desc, h: `/exposicion/${e.id}`, c: "Exposición" })),
+    ...ACTIVIDADES.map((a) => ({ t: a.titulo, s: a.tipo + " " + a.desc + " " + (a.lugar || ""), h: `/actividad/${a.id}`, c: a.tipo })),
+    ...NOTICIAS.map((n) => ({ t: n.titulo, s: n.bajada, h: `/noticia/${n.id}`, c: "Noticia" })),
     ...EDUCACION.map((x) => ({ t: x.titulo, s: x.desc, h: x.ruta, c: "Educación" })),
     ...(TIENDA_HABILITADA ? TIENDAS.map((x) => ({ t: x.titulo, s: x.desc, h: "#/tiendas", c: "Tienda" })) : []),
     { t: "Contacto", s: "escríbenos mensaje correo", h: "#/contacto", c: "Página" },

@@ -122,7 +122,7 @@ $img = medio((int)($c['imagen_id'] ?? 0));
 $hist = [];
 if ($id) { $q = $pdo->prepare("SELECT * FROM contenido_historial WHERE contenido_id = ? ORDER BY creada DESC, id DESC LIMIT 30"); $q->execute([$id]); $hist = $q->fetchAll(); }
 $slugActual = (string)($c['slug'] ?? '');
-$urlPublica = match ($tipo) { 'evento' => "../#/actividad/{$slugActual}", 'exposicion' => "../#/exposicion/{$slugActual}", 'noticia' => "../#/noticia/{$slugActual}", default => '../#/educacion' };
+$urlPublica = match ($tipo) { 'evento' => "/actividad/{$slugActual}", 'exposicion' => "/exposicion/{$slugActual}", 'noticia' => "/noticia/{$slugActual}", default => '../#/educacion' };
 
 cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
 ?>

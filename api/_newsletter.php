@@ -57,18 +57,18 @@ function cartelera_texto(?array $c = null): string {
         foreach ($c['eventos'] as $e) {
             $t .= "• " . mb_strtoupper(news_fecha_corta($e['d']['dia'])) . " · " . news_hora($e['d']) . "\n  {$e['titulo']}" . (!empty($e['d']['tipo']) ? " ({$e['d']['tipo']})" : '') . "\n";
             if (!empty($e['d']['lugar'])) $t .= "  {$e['d']['lugar']}\n";
-            $t .= "  {$base}/#/actividad/{$e['slug']}\n\n";
+            $t .= "  {$base}/actividad/{$e['slug']}\n\n";
         }
     } else {
         $t .= "Por ahora no hay actividades publicadas para estas semanas. Pronto anunciaremos nuevas fechas.\n\n";
     }
     if ($c['expos']) {
         $t .= "EXPOSICIONES ABIERTAS\n\n";
-        foreach ($c['expos'] as $x) $t .= "• {$x['titulo']}" . (!empty($x['d']['sala']) ? " · {$x['d']['sala']}" : '') . "\n  Hasta el " . fecha_txt($x['d']['hasta']) . "\n  {$base}/#/exposicion/{$x['slug']}\n\n";
+        foreach ($c['expos'] as $x) $t .= "• {$x['titulo']}" . (!empty($x['d']['sala']) ? " · {$x['d']['sala']}" : '') . "\n  Hasta el " . fecha_txt($x['d']['hasta']) . "\n  {$base}/exposicion/{$x['slug']}\n\n";
     }
     if ($c['proximas']) {
         $t .= "PRÓXIMAMENTE\n\n";
-        foreach ($c['proximas'] as $x) $t .= "• {$x['titulo']} · desde el " . fecha_txt($x['d']['desde']) . "\n  {$base}/#/exposicion/{$x['slug']}\n\n";
+        foreach ($c['proximas'] as $x) $t .= "• {$x['titulo']} · desde el " . fecha_txt($x['d']['desde']) . "\n  {$base}/exposicion/{$x['slug']}\n\n";
     }
     $t .= "¿Quieres usar un espacio del centro? Revisa la disponibilidad y envía tu solicitud:\n{$base}/agendar/\n";
     return $t;
@@ -95,7 +95,7 @@ function cartelera_html(?array $c = null): string {
     if ($c['eventos']) {
         foreach ($c['eventos'] as $e) {
             $f = new DateTimeImmutable($e['d']['dia']);
-            $url = nh("{$base}/#/actividad/{$e['slug']}");
+            $url = nh("{$base}/actividad/{$e['slug']}");
             $h .= '<tr><td style="padding:0 32px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border:1px solid #e5e5e5">'
                 . '<tr><td width="78" valign="top" style="background:#e3000f;color:#ffffff;text-align:center;padding:14px 6px;' . NT . '">'
                 . '<div style="font-size:11px;letter-spacing:2px;font-weight:bold">' . $dias[(int)$f->format('w')] . '</div>'
@@ -115,7 +115,7 @@ function cartelera_html(?array $c = null): string {
     $lista = function (array $items, string $etiqueta) use ($base) {
         $o = news_titulo_seccion($etiqueta);
         foreach ($items as $x) {
-            $url = nh("{$base}/#/exposicion/{$x['slug']}");
+            $url = nh("{$base}/exposicion/{$x['slug']}");
             $cuando = $etiqueta === 'Próximamente' ? 'Desde el ' . fecha_txt($x['d']['desde']) : 'Hasta el ' . fecha_txt($x['d']['hasta']);
             $o .= '<tr><td style="padding:0 32px 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
                 . '<td style="border-left:4px solid #0b0b0b;padding:6px 0 6px 14px;' . NF . '">'
