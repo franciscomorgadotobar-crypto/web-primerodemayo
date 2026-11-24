@@ -41,12 +41,12 @@
   const fueraDeRango = (f) => f < PRIMERO || f > ULTIMO;
   function ocupados(f) {
     const k = iso(f), s = new Set(aprobadas[k] || []);
-    DATOS.actividades.filter((a) => a.dia === k).forEach((a) => bloquesDeEvento(a).forEach((b) => s.add(b)));
+    DATOS.actividades.filter((a) => !a.externa && a.dia === k).forEach((a) => bloquesDeEvento(a).forEach((b) => s.add(b)));
     return s;
   }
   function motivoOcupado(f, bloque) {
     const k = iso(f);
-    const ev = DATOS.actividades.find((a) => a.dia === k && bloquesDeEvento(a).includes(bloque));
+    const ev = DATOS.actividades.find((a) => !a.externa && a.dia === k && bloquesDeEvento(a).includes(bloque));
     return ev ? "Evento del centro" : "Reservado";
   }
 

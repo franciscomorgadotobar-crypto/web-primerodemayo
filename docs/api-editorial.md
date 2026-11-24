@@ -1,0 +1,61 @@
+# Integración editorial (v1)
+
+API HTTPS: `/api/editorial.php`. Reutiliza el motor editorial, la biblioteca de imágenes y el historial del portal Soy socio. No usa cookies, no permite administrar usuarios ni solicitudes, no crea contenido en HTML ni modifica las plantillas. Las actividades externas no ocupan los bloques de reserva.
+
+## Habilitación por el administrador
+
+1. Crear una cuenta exclusiva **Asistente editorial**, rol editor, desde Soy socio. Obtener su ID en el listado o en la URL de edición. Mantenerla activa solo mientras se use la integración.
+2. Generar un token aleatorio de 32 bytes codificado en hexadecimal en un entorno seguro (por ejemplo, `openssl rand -hex 32`). Calcular el SHA-256 del texto hexadecimal sin salto de línea: `printf '%s' "$TOKEN" | openssl dgst -sha256`. No pegar el token en chats ni commits.
+3. En el archivo privado existente `/domains/culturasanbernardo.cl/privado/agenda-config.php`, añadir al array de configuración:
+```php
+'editorial_api' => [
+    'usuario_id' => 123, // reemplazar por ID real de cuenta editor
+    'token_sha256' => 'REEMPLAZAR_POR_HASH_HEX_DE_64_CARACTERES',
+    'permitir_publicar' => false,
+],
+```
+4. Guardar el token original exclusivamente en el cliente autorizado o vault. Verificar GET con Authorization: Bearer TOKEN; debe devolver ok:true. Tras probar borrador y sus permisos, habilitar permitir_publicar si se desea publicación directa. Revocar eliminando editorial_api, desactivando la cuenta o rotando el token.
+
+## Operaciones
+
+Todos los ejemplos requieren el encabezado Authorization: Bearer TOKEN. No pasar el token por URL. No usar sesiones de administrador.
+
+- GET sin parámetros: prueba de conexión; GET ?id=123: lee los datos para edición.
+- POST multipart: campo contenido con JSON {"accion":"medio","alt":"Descripción"} y archivo imagen. Devuelve imagen_id. Usa el procesamiento y miniatura nativos.
+- POST application/json: acción guardar, tipo (evento, exposicion, noticia, educacion), slug estable para creación o id y actualizado para edición, titulo, cuerpo, datos completos según MODULOS, estado (borrador por defecto o publicado), imagen_id y galeria opcionales. No se duplican slugs; un 409 obliga a leer el ID existente antes de editar. No se permite alterar slug ni restaurar archivados. Las ediciones reemplazan los campos de texto; las imágenes se conservan si no se indican.
+- La validación y persistencia de contenidos es compartida con Soy socio; el historial atribuye la operación a la cuenta editorial. Una exposición destacada conserva el comportamiento existente.
+
+Ejemplo (primero subir la imagen y sustituir imagen_id por la respuesta):
+```json
+{
+  "accion": "guardar",
+  "tipo": "evento",
+  "slug": "la-maestranza-que-vivimos",
+  "titulo": "La Maestranza que vivimos",
+  "estado": "borrador",
+  "datos": {
+    "tipo": "Conversatorio ciudadano",
+    "cat": "actividades",
+    "dia": "2026-11-27",
+    "hora": "19:00",
+    "horaFin": "21:00",
+    "lugar": "Plaza La Lata, sede social del Parque Ernesto Merino Segura",
+    "externa": true,
+    "desc": "Encuentro ciudadano para recuperar la memoria de la Maestranza y sus barrios."
+  },
+  "cuerpo": "Segundo Conversatorio Ciudadano. Engranaje Maestrancino invita a vecinos, vecinas y organizaciones a compartir recuerdos, fotos y documentos. Entrada libre. No hay que firmar nada. Actividad del colectivo Archivo Abierto. Difunde: Centro Cultural Primero de Mayo."
+}
+```
+
+## Pruebas antes de habilitar producción
+
+- GET sin token: 401 cuando configurado; si no configurado: 503.
+- GET con token válido: 200; cuenta desactivada: 403.
+- Crear borrador y confirmar que aparece en Soy socio, no en web pública.
+- Subir PNG/JPG/WEBP y verificar miniatura, biblioteca e historial.
+- Repetir slug: 409 sin duplicar; editar con actualizado incorrecto: 409.
+- Publicar con permiso desactivado: 403. Activar permiso, publicar y verificar la URL pública.
+- Marcar evento externo y revisar que no bloquea los horarios en /agendar/.
+- Confirmar que el formulario manual sigue creando y editando todos los tipos.
+
+El endpoint no instala por sí solo un conector en ChatGPT. Para llamadas directas se requiere un cliente HTTPS autenticado con subida multipart o una integración MCP externa que exponga estas operaciones y guarde el token en un vault. No enviar el token a GitHub ni al chat.

@@ -40,26 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Campos
     $titulo = limpiar((string)($_POST['titulo'] ?? ''), 200);
     $cuerpo = limpiar((string)($_POST['cuerpo'] ?? ''), 60000);
-    $nuevos = [];
-    foreach ($mod['campos'] as $k => [$label, $t]) {
-        $v = $_POST['d'][$k] ?? '';
-        if ($t === 'check') { $nuevos[$k] = !empty($v); continue; }
-        $v = limpiar((string)$v, $t === 'textarea' ? 3000 : 300);
-        if ($t === 'date' && $v !== '' && !fecha_valida($v)) { $errores[] = "«{$label}» no es una fecha válida."; $v = ''; }
-        if ($t === 'time' && $v !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v)) { $errores[] = "«{$label}» no es una hora válida."; $v = ''; }
-        if ($t === 'select' && $v !== '' && !isset($mod['campos'][$k][3][$v])) $v = '';
-        $nuevos[$k] = $v;
-    }
-    if ($tipo === 'educacion' && $nuevos['ruta'] !== '' && !preg_match('~^(#/[\w-]*|https?://\S+)$~', $nuevos['ruta'])) { $errores[] = 'El enlace debe empezar con #/ o https://'; }
-    if ($tipo === 'exposicion' && $nuevos['desde'] && $nuevos['hasta'] && $nuevos['hasta'] < $nuevos['desde']) $errores[] = '«Hasta» no puede ser anterior a «Desde».';
-    if ($tipo === 'evento' && $nuevos['hora'] && $nuevos['horaFin'] && $nuevos['horaFin'] <= $nuevos['hora']) $errores[] = 'La hora de término debe ser posterior a la de inicio.';
-    if (mb_strlen($titulo) < 3) $errores[] = 'Escribe un título.';
-
     $destino = match ($accion) { 'publicar' => 'publicado', 'revision' => 'revision', default => ($publicado ? 'publicado' : 'borrador') };
     if ($destino === 'publicado' && !puede_publicar()) $destino = 'revision';
-    if ($destino !== 'borrador') {
-        foreach ($mod['campos'] as $k => [$label, $t, $req]) if ($req && $t !== 'check' && ($nuevos[$k] ?? '') === '') $errores[] = "Completa «{$label}».";
-    }
+    [$nuevos, $errores] = validar_contenido_editorial($tipo, $titulo, $_POST['d'] ?? [], $destino);
 
     // Fotos: principal y galería (existentes elegidas + nuevas subidas)
     $imagenId = (int)($_POST['imagen_id'] ?? 0) ?: null;
@@ -84,27 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $datos = $nuevos; $galeria = $gal;
         $c = array_merge($c ?? [], ['titulo' => $titulo, 'cuerpo' => $cuerpo, 'imagen_id' => $imagenId, 'estado' => $c['estado'] ?? 'borrador']);
     } else {
-        if ($tipo === 'exposicion' && $nuevos['destacada'] && $destino === 'publicado') {
-            // Solo una exposición destacada en la portada
-            $pdo->prepare("UPDATE contenidos SET datos = JSON_SET(datos, '$.destacada', false) WHERE tipo = 'exposicion' AND id <> ?")->execute([$id]);
-        }
-        $json = json_encode($nuevos, JSON_UNESCAPED_UNICODE);
-        $galJson = json_encode($gal);
-        if ($c && $id) {
-            $pdo->prepare("UPDATE contenidos SET titulo = ?, datos = ?, cuerpo = ?, imagen_id = ?, galeria = ?, estado = ?, actualizado = NOW(), actualizado_por = ?,
-                           publicado = IF(? = 1 AND publicado IS NULL, NOW(), publicado) WHERE id = ?")
-                ->execute([$titulo, $json, $cuerpo, $imagenId, $galJson, $destino, $u['id'], (int)($destino === 'publicado'), $id]);
-        } else {
-            $base = slug_de($titulo); $slug = $base; $n = 2;
-            $ex = $pdo->prepare("SELECT COUNT(*) FROM contenidos WHERE tipo = ? AND slug = ?");
-            while (true) { $ex->execute([$tipo, $slug]); if (!(int)$ex->fetchColumn()) break; $slug = "{$base}-" . $n++; }
-            $orden = (int)$pdo->query("SELECT COALESCE(MAX(orden),0)+1 FROM contenidos WHERE tipo = " . $pdo->quote($tipo))->fetchColumn();
-            $pdo->prepare("INSERT INTO contenidos (tipo, slug, titulo, estado, datos, cuerpo, imagen_id, galeria, orden, creado, creado_por, actualizado, actualizado_por, publicado)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, NOW(), ?, IF(? = 1, NOW(), NULL))")
-                ->execute([$tipo, $slug, $titulo, $destino, $json, $cuerpo, $imagenId, $galJson, $orden, $u['id'], $u['id'], (int)($destino === 'publicado')]);
-            $id = (int)$pdo->lastInsertId();
-        }
-        hist_contenido($id, $destino === 'publicado' ? 'publicado' : ($destino === 'revision' ? 'enviado a revisión' : 'guardado como borrador'));
+        $id = guardar_contenido_editorial($pdo, $tipo, $titulo, $cuerpo, $nuevos, $imagenId, $gal, $destino, $u, $id);
         if ($destino === 'revision') {
             enviar_correo(AVISO_EMAIL, "Contenido para revisar: {$titulo}",
                 "{$u['nombre']} envió a revisión un(a) {$mod['singular']}: «{$titulo}».\n\nRevísalo y publícalo en: " . url_base() . "/socio/editar.php?id={$id}\n");
