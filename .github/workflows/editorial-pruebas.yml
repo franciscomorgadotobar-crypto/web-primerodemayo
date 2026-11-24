@@ -1,0 +1,20 @@
+name: Pruebas editoriales
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxis PHP y validación editorial
+        run: |
+          php -l api/editorial.php
+          php -l socio/_contenidos.php
+          php -l socio/editar.php
+          php tests/editorial.php
+          node --check agendar/agendar.js
+          python3 -m py_compile editorial/puente.py

@@ -58,4 +58,12 @@ Ejemplo (primero subir la imagen y sustituir imagen_id por la respuesta):
 - Marcar evento externo y revisar que no bloquea los horarios en /agendar/.
 - Confirmar que el formulario manual sigue creando y editando todos los tipos.
 
-El endpoint no instala por sí solo un conector en ChatGPT. Para llamadas directas se requiere un cliente HTTPS autenticado con subida multipart o una integración MCP externa que exponga estas operaciones y guarde el token en un vault. No enviar el token a GitHub ni al chat.
+El endpoint no instala por sí solo un conector en ChatGPT. Para llamadas directas se requiere un cliente HTTPS autenticado con subida multipart o una integración MCP externa que exponga estas operaciones y guarde el token en un vault. No enviar el token al chat ni a archivos/commits de GitHub.
+
+## Puente mediante GitHub Actions (alternativa al conector MCP)
+
+Para cuentas que no permitan conectores personalizados de escritura, usar el repositorio privado como cola de comandos. El administrador debe crear el entorno GitHub `editorial` con el secreto `EDITORIAL_TOKEN` (token original, no hash) y limitarlo a la rama main. Opcionalmente exigir aprobación de despliegue si el plan lo admite.
+
+Cada nuevo archivo JSON en `editorial/solicitudes/` incorporado a main activa el puente. El contenido utiliza el esquema anterior, y puede incluir `archivo_imagen` con el nombre de un PNG/JPG/WEBP previamente incluido en `editorial/imagenes/`. Estos directorios no se publican por FTP: la imagen se ingresa a la biblioteca real mediante el endpoint. No se aceptan rutas arbitrarias ni URLs remotas. No se imprimen tokens. Las solicitudes son archivos de operación de un solo uso; no se ejecutan al editarlos. Para corregir una publicación usar una nueva solicitud con id y actualizado vigente.
+
+La carga de imagen y la publicación son operaciones independientes: si el segundo paso falla puede quedar una imagen sin usar en la biblioteca. Revisar el resultado de Actions antes de reintentar; un identificador repetido no crea otra publicación. Para subir una imagen binaria desde un chat se requiere una herramienta capaz de transferir el archivo al repositorio o al endpoint; no basta con el conector de texto.

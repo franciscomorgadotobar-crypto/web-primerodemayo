@@ -57,6 +57,7 @@ try {
     if ($accion !== 'guardar') fallo_editorial('Acción inválida.', 422);
     $tipo = $in['tipo'] ?? '';
     if (!is_string($tipo) || !isset(MODULOS[$tipo])) fallo_editorial('Tipo de contenido inválido.', 422);
+    if (isset($in['id']) && !isset($in['estado'])) fallo_editorial('Indica explícitamente el estado al editar.', 422);
     $destino = $in['estado'] ?? 'borrador';
     if (!in_array($destino, ['borrador', 'publicado'], true)) fallo_editorial('Estado inválido. Usa borrador o publicado.', 422);
     if ($destino === 'publicado' && empty($cfg['permitir_publicar'])) fallo_editorial('Publicación directa deshabilitada.', 403);

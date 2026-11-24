@@ -1,0 +1,26 @@
+name: Puente editorial al backend
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'editorial/solicitudes/*.json'
+permissions:
+  contents: read
+concurrency:
+  group: editorial-backend
+  cancel-in-progress: false
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    environment: editorial
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Enviar solicitudes nuevas a la API
+        env:
+          EDITORIAL_TOKEN: ${{ secrets.EDITORIAL_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: python3 editorial/puente.py
