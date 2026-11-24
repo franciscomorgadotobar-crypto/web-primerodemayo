@@ -30,7 +30,7 @@ function id_editorial($v): int {
     return (int)$v;
 }
 function url_publica_editorial(string $tipo, string $slug): string {
-    return url_base() . match ($tipo) { 'evento' => "/actividad/{$slug}", 'exposicion' => "/exposicion/{$slug}", 'noticia' => "/noticia/{$slug}", default => '/#/educacion' };
+    return url_base() . match ($tipo) { 'evento' => "/actividad/{$slug}", 'exposicion' => "/exposicion/{$slug}", 'noticia' => "/noticia/{$slug}", default => "/educacion/{$slug}" };
 }
 function fila_editorial(array $f, bool $completa): array {
     $d = json_decode($f['datos'], true) ?: [];
@@ -118,7 +118,36 @@ try {
         $m = medio($r);
         salir_editorial(['ok' => true, 'imagen_id' => $r, 'url' => url_base() . media_url($m['archivo']), 'miniatura' => url_base() . media_url($m['miniatura'])], 201);
     }
-    if ($accion !== 'guardar') fallo_editorial('Acción inválida. Usa «guardar» o «medio».', 422);
+    if ($accion === 'mover') {
+        $id = id_editorial($in['id'] ?? null);
+        $REG['id'] = $id;
+        $tipo = $in['nuevo_tipo'] ?? '';
+        if (!is_string($tipo) || !isset(MODULOS[$tipo])) fallo_editorial('Sección de destino inválida.', 422);
+        $REG['tipo'] = $tipo;
+        $campos = $in['datos'] ?? [];
+        if (!is_array($campos)) fallo_editorial('Datos inválidos.', 422);
+        foreach ($campos as $k => $v) {
+            if (!isset(MODULOS[$tipo]['campos'][$k])) fallo_editorial("Campo no reconocido: {$k}.", 422);
+            $def = MODULOS[$tipo]['campos'][$k];
+            if ($def[1] === 'check') { if (!is_bool($v)) fallo_editorial("«{$k}» debe ser true o false.", 422); }
+            else {
+                texto_editorial($v, $def[1] === 'textarea' ? 3000 : 300);
+                if ($def[1] === 'select' && $v !== '' && !isset($def[3][$v])) fallo_editorial("Valor inválido para «{$k}».", 422);
+            }
+        }
+        $pdo->beginTransaction();
+        $st = $pdo->prepare("SELECT * FROM contenidos WHERE id = ? FOR UPDATE");
+        $st->execute([$id]); $actual = $st->fetch();
+        if (!$actual) { $pdo->rollBack(); fallo_editorial('Contenido no encontrado.', 404); }
+        if (($in['actualizado'] ?? null) !== $actual['actualizado']) { $pdo->rollBack(); fallo_editorial('El contenido cambió: vuelve a leerlo.', 409); }
+        if ($actual['estado'] === 'archivado' || ($actual['estado'] === 'publicado' && !$permitePublicar)) { $pdo->rollBack(); fallo_editorial('Estado protegido.', 403); }
+        try { mover_contenido_editorial($pdo, $actual, $tipo, $campos, $actor); }
+        catch (DomainException $e) { $pdo->rollBack(); fallo_editorial($e->getMessage(), 422); }
+        $st->execute([$id]); $fila = $st->fetch();
+        $pdo->commit();
+        salir_editorial(['ok' => true, 'operacion' => 'movido'] + fila_editorial($fila, true), 200);
+    }
+    if ($accion !== 'guardar') fallo_editorial('Acción inválida. Usa «guardar», «mover» o «medio».', 422);
 
     $tipo = $in['tipo'] ?? '';
     if (!is_string($tipo) || !isset(MODULOS[$tipo])) fallo_editorial('Tipo de contenido inválido (evento, exposicion, noticia o educacion).', 422);

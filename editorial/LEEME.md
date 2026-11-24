@@ -108,3 +108,7 @@ Si no aparece el resultado en 3 minutos, revisa la ejecución en Actions; se pue
 - Escribir credenciales, tokens o contraseñas en archivos, commits o mensajes.
 - Publicar datos personales, reuniones internas o eventos privados.
 - Modificar HTML, JavaScript o archivos de respaldo para publicar: todo pasa por esta vía.
+
+## Cambiar de sección
+
+`{"accion":"mover","id":41,"nuevo_tipo":"educacion","datos":{"tipo":"Patrimonio e historia"}}` mueve el mismo registro a Educación como borrador. Conserva su ID, slug, cuerpo, imágenes e historial. Los datos específicos de la sección anterior se reemplazan por los de destino; el resumen se traspasa automáticamente. No se permite mover archivados; mover publicados requiere permiso de publicación. El borrado definitivo se realiza únicamente desde Soy socio (editor o admin, con confirmación), no desde el token de integración. Las fotos permanecen en la biblioteca.

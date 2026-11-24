@@ -3,8 +3,8 @@ DirectoryIndex index.html
 
 # Rutas públicas de publicaciones (sin fragmentos). No afecta /socio ni /agendar.
 RewriteEngine On
-RewriteRule ^(actividad|noticia|exposicion)/[a-z0-9-]+/?$ publicacion.php [L]
-RewriteRule ^(actividad|noticia|exposicion)/[a-z0-9-]+/imagen-[0-9]+\.jpg$ publicacion.php [L]
+RewriteRule ^(actividad|noticia|exposicion|educacion)/[a-z0-9-]+/?$ publicacion.php [L]
+RewriteRule ^(actividad|noticia|exposicion|educacion)/[a-z0-9-]+/imagen-[0-9]+\.jpg$ publicacion.php [L]
 
 <IfModule mod_headers.c>
   # HTML siempre se revisa; CSS/JS llevan ?v=<versión> en cada publicación, se pueden guardar más tiempo

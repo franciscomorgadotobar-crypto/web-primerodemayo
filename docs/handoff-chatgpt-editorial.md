@@ -151,3 +151,8 @@ Editar parcialmente:
 - La edición por API reemplaza los campos de texto enviados; si alguien está editando el mismo contenido en el panel al mismo tiempo, la API responde 409 y hay que volver a enviar la solicitud.
 - Si se rota la credencial en Soy socio, hay que actualizar el secreto `EDITORIAL_TOKEN` del entorno `editorial` en GitHub.
 - No escribas nunca credenciales en archivos, commits ni mensajes. No publiques datos personales, reuniones internas ni eventos privados.
+
+
+## Cambio de sección
+
+La operación `{"accion":"mover","id":41,"nuevo_tipo":"educacion","datos":{"tipo":"Patrimonio e historia"}}` reasigna el registro existente, sin duplicarlo y dejándolo como borrador. Conserva ID, título, cuerpo, fotos, slug e historial. Educación dispone de URL de detalle `/educacion/<slug>`. Eliminar definitivamente está disponible solo para editores y administradores desde Soy socio con confirmación; no por API.

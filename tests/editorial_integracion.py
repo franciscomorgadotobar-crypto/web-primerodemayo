@@ -188,6 +188,19 @@ antes = (ed / "resultados" / "01-maestranza.json").read_text()
 puente(ed, "01-maestranza.json", dict(nota))
 check((ed / "resultados" / "01-maestranza.json").read_text() == antes, "Una solicitud ya procesada no se vuelve a ejecutar")
 
+# ---------- Mover contenido sin duplicarlo ----------
+s, r = llamar("GET", f"?id={cid}")
+previo = r["contenido"]
+res = puente(ed, "12-mover.json", {"accion":"mover", "id":cid, "nuevo_tipo":"educacion", "datos":{"tipo":"Patrimonio e historia"}})
+check(res["ok"] and res["resultado"]["operacion"] == "movido" and res["resultado"]["id"] == cid, "Mover mantiene el mismo ID")
+s, r = llamar("GET", f"?id={cid}")
+movido = r["contenido"]
+check(movido["tipo"] == "educacion" and movido["estado"] == "borrador" and movido["imagen_id"] == previo["imagen_id"] and movido["galeria"] == previo["galeria"] and movido["cuerpo"] == previo["cuerpo"] and movido["datos"]["desc"] == previo["datos"]["bajada"], "Mover conserva texto, imagen, galería y resumen; retira del sitio")
+s, r = llamar("GET", f"?tipo=noticia&slug={slug}")
+check(s == 404, "El registro no se duplica en Noticias")
+s, r = llamar("POST", cuerpo={"accion":"eliminar","id":cid})
+check(s == 422, "El token editorial no permite eliminación definitiva")
+
 # ---------- Registro ----------
 n = int(php("echo db()->query(\"SELECT COUNT(*) FROM editorial_registro WHERE origen IN ('pruebas','pruebas-puente')\")->fetchColumn();"))
 check(n >= 15, f"Todas las operaciones quedan en el registro ({n})")
@@ -213,6 +226,15 @@ form = {"csrf": csrf, "id": "0", "tipo": "noticia", "titulo": f"Noticia manual {
 op.open(BASE + "/socio/editar.php", urllib.parse.urlencode(form).encode())
 autor = php(f"""$s=db()->prepare("SELECT h.autor FROM contenidos c JOIN contenido_historial h ON h.contenido_id=c.id WHERE c.titulo=?"); $s->execute(['Noticia manual {SUF}']); echo $s->fetchColumn();""")
 check(autor == "Admin Pruebas", "El formulario manual del panel sigue creando contenidos (autor sin «API»)")
+# Eliminar desde la sesión autorizada, preservando biblioteca e historial.
+manual_id = int(php(f"""$s=db()->prepare("SELECT id FROM contenidos WHERE titulo=?"); $s->execute(['Noticia manual {SUF}']); echo $s->fetchColumn();"""))
+html = op.open(BASE + f"/socio/editar.php?id={manual_id}").read().decode()
+check('value="eliminar"' in html and 'value="mover"' in html, "Botones Eliminar y Mover en el panel")
+csrf = re.search(r'name="csrf" value="([a-f0-9]+)"', html).group(1)
+version = re.search(r'name="version_guardada" value="([^"]+)"', html).group(1)
+op.open(BASE + "/socio/editar.php", urllib.parse.urlencode({"csrf":csrf,"id":manual_id,"version_guardada":version,"accion":"eliminar"}).encode())
+check(php(f"echo db()->query('SELECT COUNT(*) FROM contenidos WHERE id={manual_id}')->fetchColumn();") == "0", "Eliminación definitiva desde Soy socio")
+check(php(f"echo db()->query(\"SELECT COUNT(*) FROM contenido_historial WHERE contenido_id={manual_id} AND accion='eliminado'\")->fetchColumn();") == "1", "Conserva registro de eliminación")
 configurar(uid_admin)
 html = op.open(BASE + "/socio/editorial.php").read().decode()
 check("Integración editorial" in html and "Registro de operaciones" in html, "La página de la integración carga para su dueño")

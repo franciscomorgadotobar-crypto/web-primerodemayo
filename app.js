@@ -65,6 +65,7 @@
   ];
 
   const EDUCACION = DIN ? DIN.educacion : EDUCACION_RESPALDO;
+  const rutaEducacion = (e) => e.id && (e.cuerpo || !e.ruta || e.ruta === "#/educacion") ? "/educacion/" + encodeURIComponent(e.id) : (e.ruta || "#/educacion");
   const NOTICIAS = DIN ? DIN.noticias : NOTICIAS_RESPALDO;
 
   const TIENDAS = [
@@ -212,7 +213,7 @@
         expo: (e) => `<a class="tile f-sombra" href="/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
         act: (a) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
         noticia: (n) => `<a class="tile f-sombra" href="/noticia/${esc(n.id)}">${fondoTile(n, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
-        educa: (e) => `<a class="tile f-sombra" href="${esc(e.ruta || "#/educacion")}">${fondoTile(e, "f-via")}<span class="etiqueta" style="background:#0b0b0b">Educación</span><h3>${esc(e.titulo)}</h3><p>${esc(e.tipo || "")}</p></a>`,
+        educa: (e) => `<a class="tile f-sombra" href="${esc(rutaEducacion(e))}">${fondoTile(e, "f-via")}<span class="etiqueta" style="background:#0b0b0b">Educación</span><h3>${esc(e.titulo)}</h3><p>${esc(e.tipo || "")}</p></a>`,
         pasada: (a) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
       };
       const listas = [
@@ -245,7 +246,7 @@
       </div></section>
       ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
       ${proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
-      ${EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i)), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
+      ${EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
       ${NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}
       ${!EDUCACION.length && !NOTICIAS.length && masArchivo.length ? sec(seccion("Del archivo", `<div class="grilla g4">${masArchivo.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", linkTxt: "Ver más" })) : ""}`;
     },
@@ -294,7 +295,7 @@
         <p>El equipo de <strong>Comunidades</strong> construye puentes con quienes nos visitan mediante programas de mediación para cada exposición.</p>
         <p>Buscamos fortalecer la educación a través del <strong>arte, la creatividad y el pensamiento crítico</strong> para niñas, niños, jóvenes y personas adultas.</p>
       </div></div></section>
-      ${seccion("Materiales y programas", `<div class="grilla g3">${EDUCACION.map((e, i) => tarjetaSimple(e, i)).join("")}</div>`, { clase: "gris" })}`;
+      ${seccion("Materiales y programas", `<div class="grilla g3">${EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))).join("")}</div>`, { clase: "gris" })}`;
     },
 
     centro() {
@@ -430,11 +431,19 @@
       <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria)}</div></div></section>`;
   }
 
+  function detalleEducacion(id) {
+    const e = EDUCACION.find((x) => x.id === id);
+    if (!e) return null;
+    const externa = e.ruta && e.ruta !== "#/educacion" && /^(#\/[a-z0-9-]*|https?:\/\/)/i.test(e.ruta);
+    return `${banner(e.titulo, e.tipo, "f-via", `<a href="#/educacion">Educación</a> / ${esc(e.titulo)}`)}
+      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${galeriaHtml(e.galeria)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div></div></section>`;
+  }
+
   // ---------- Router ----------
   const app = $("#app");
   function render() {
     const rutaHash = location.hash.replace(/^#\/?/, "");
-    const rutaServidor = /^\/(actividad|noticia|exposicion)\/[a-z0-9-]+\/?$/.test(location.pathname) ? location.pathname.replace(/^\/|\/$/g, "") : "";
+    const rutaServidor = /^\/(actividad|noticia|exposicion|educacion)\/[a-z0-9-]+\/?$/.test(location.pathname) ? location.pathname.replace(/^\/|\/$/g, "") : "";
     const partes = (location.hash ? rutaHash : rutaServidor).split("/");
     const [ruta, id] = partes;
     let html = null;
@@ -442,10 +451,11 @@
     else if (ruta === "exposicion") html = detalleExpo(id);
     else if (ruta === "actividad") html = detalleAct(id);
     else if (ruta === "noticia") html = detalleNoticia(id);
+    else if (ruta === "educacion" && id) html = detalleEducacion(id);
     else if (ruta === "tiendas" && !TIENDA_HABILITADA) html = null;
     else if (PAGINAS[ruta]) html = PAGINAS[ruta]();
     // Compatibilidad con enlaces históricos: sustituir la URL sin añadir pasos al historial.
-    if (html && DIN && location.hash && /^(actividad|noticia|exposicion)$/.test(ruta) && /^[a-z0-9-]+$/.test(id || "")) {
+    if (html && DIN && location.hash && /^(actividad|noticia|exposicion|educacion)$/.test(ruta) && /^[a-z0-9-]+$/.test(id || "")) {
       history.replaceState(history.state, "", "/" + ruta + "/" + id);
     }
     if (!html) html = paginaTexto("Página no encontrada", "", ["La página que buscas no existe o cambió de vía."], false);
@@ -803,7 +813,7 @@
     ...EXPOS.map((e) => ({ t: e.titulo, s: e.sub + " " + e.desc, h: `/exposicion/${e.id}`, c: "Exposición" })),
     ...ACTIVIDADES.map((a) => ({ t: a.titulo, s: a.tipo + " " + a.desc + " " + (a.lugar || ""), h: `/actividad/${a.id}`, c: a.tipo })),
     ...NOTICIAS.map((n) => ({ t: n.titulo, s: n.bajada, h: `/noticia/${n.id}`, c: "Noticia" })),
-    ...EDUCACION.map((x) => ({ t: x.titulo, s: x.desc, h: x.ruta, c: "Educación" })),
+    ...EDUCACION.map((x) => ({ t: x.titulo, s: x.desc, h: rutaEducacion(x), c: "Educación" })),
     ...(TIENDA_HABILITADA ? TIENDAS.map((x) => ({ t: x.titulo, s: x.desc, h: "#/tiendas", c: "Tienda" })) : []),
     { t: "Contacto", s: "escríbenos mensaje correo", h: "#/contacto", c: "Página" },
     { t: "Dirección y cómo llegar", s: "visítanos dirección 1 de mayo 147 san bernardo mapa ubicación", h: "#/centro", c: "Página" },

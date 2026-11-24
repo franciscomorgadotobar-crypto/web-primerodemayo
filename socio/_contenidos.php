@@ -201,3 +201,46 @@ function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, str
         hist_contenido($id, $destino === 'publicado' ? 'publicado' : ($destino === 'revision' ? 'enviado a revisión' : 'guardado como borrador'), '', $u);
     return $id;
 }
+
+
+/* Reasignación de módulo: conserva ID, slug, texto, imágenes, autoría e historial.
+   Siempre queda como borrador para completar los campos propios de la nueva sección.
+   El llamador debe validar permisos y abrir la transacción antes de invocar. */
+function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array $campos, array $actor): int {
+    $id = (int)$c['id'];
+    if (!isset(MODULOS[$nuevoTipo]) || $nuevoTipo === $c['tipo']) throw new DomainException('Selecciona una sección diferente.');
+    $d = json_decode($c['datos'], true) ?: [];
+    $base = array_intersect_key($d, MODULOS[$nuevoTipo]['campos']);
+    // La etiqueta de actividad/recurso y el resumen pueden tener distintos nombres.
+    if (isset(MODULOS[$nuevoTipo]['campos']['desc']) && empty($base['desc'])) $base['desc'] = $d['bajada'] ?? $d['sub'] ?? '';
+    if ($nuevoTipo === 'noticia') {
+        $base['bajada'] = $d['desc'] ?? $d['sub'] ?? '';
+        $base['fecha'] = $d['dia'] ?? $d['desde'] ?? date('Y-m-d');
+    }
+    if ($nuevoTipo === 'evento') {
+        $base['dia'] = $d['fecha'] ?? $d['desde'] ?? '';
+        $base['cat'] = 'actividades';
+    }
+    if ($nuevoTipo === 'exposicion') $base['desde'] = $d['dia'] ?? $d['fecha'] ?? '';
+    if ($nuevoTipo === 'educacion' && empty($base['tipo'])) $base['tipo'] = 'Recurso educativo';
+    $base = array_replace($base, $campos);
+    [$datos, $errores] = validar_contenido_editorial($nuevoTipo, $c['titulo'], $base, 'borrador');
+    if ($errores) throw new DomainException(implode(' ', $errores));
+    $st = $pdo->prepare("SELECT id FROM contenidos WHERE tipo = ? AND slug = ? AND id <> ?");
+    $st->execute([$nuevoTipo, $c['slug'], $id]);
+    if ($st->fetchColumn()) throw new DomainException('Ya existe ese identificador en la sección de destino.');
+    $st = $pdo->prepare("SELECT COALESCE(MAX(orden),0)+1 FROM contenidos WHERE tipo = ?");
+    $st->execute([$nuevoTipo]); $orden = (int)$st->fetchColumn();
+    $pdo->prepare("UPDATE contenidos SET tipo = ?, datos = ?, estado = 'borrador', orden = ?, actualizado = NOW(), actualizado_por = ?, publicado = NULL WHERE id = ?")
+        ->execute([$nuevoTipo, json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $orden, $actor['id'], $id]);
+    hist_contenido($id, 'cambio de sección', MODULOS[$c['tipo']]['nombre'] . ' → ' . MODULOS[$nuevoTipo]['nombre'], $actor);
+    return $id;
+}
+
+/* Borra el registro editorial, no los archivos de la biblioteca ni el registro de auditoría.
+   No se expone por el token editorial: solo la sesión autorizada del portal. */
+function eliminar_contenido_editorial(PDO $pdo, array $c, array $actor): void {
+    $id = (int)$c['id'];
+    hist_contenido($id, 'eliminado', MODULOS[$c['tipo']]['nombre'] . ': ' . $c['titulo'] . ' [' . $c['slug'] . ']', $actor);
+    $pdo->prepare("DELETE FROM contenidos WHERE id = ?")->execute([$id]);
+}

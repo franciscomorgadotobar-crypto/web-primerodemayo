@@ -26,6 +26,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
     $accion = (string)($_POST['accion'] ?? 'borrador');
 
+    // Operaciones sobre la versión guardada, con permisos de editor/administrador.
+    if ($c && in_array($accion, ['mover', 'eliminar'], true)) {
+        if (!puede_publicar()) { aviso('Tu rol no permite esta acción.', 'error'); redirigir("editar.php?id={$id}"); }
+        if ((string)($_POST['version_guardada'] ?? '') !== $c['actualizado']) { aviso('El contenido cambió. Revisa la versión actual antes de continuar.', 'error'); redirigir("editar.php?id={$id}"); }
+        $pdo->beginTransaction();
+        try {
+            $st = $pdo->prepare("SELECT * FROM contenidos WHERE id = ? FOR UPDATE");
+            $st->execute([$id]); $actual = $st->fetch();
+            if (!$actual || $actual['actualizado'] !== $c['actualizado'] || $actual['tipo'] !== $c['tipo']) throw new DomainException('El contenido cambió o ya no existe.');
+            if ($accion === 'eliminar') {
+                eliminar_contenido_editorial($pdo, $actual, $u);
+                $pdo->commit();
+                aviso('Contenido eliminado definitivamente. Las fotos siguen en la biblioteca.');
+                redirigir("contenidos.php?tipo={$tipo}");
+            }
+            if ($actual['estado'] === 'archivado') throw new DomainException('Restaura el contenido antes de cambiarlo de sección.');
+            $nuevoTipo = (string)($_POST['nuevo_tipo'] ?? '');
+            mover_contenido_editorial($pdo, $actual, $nuevoTipo, [], $u);
+            $pdo->commit();
+            aviso('Contenido movido a ' . MODULOS[$nuevoTipo]['nombre'] . ' como borrador. Revisa los campos de la nueva sección.');
+            redirigir("editar.php?id={$id}");
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            if (!($e instanceof DomainException)) error_log('contenido-operacion: ' . get_class($e));
+            aviso($e instanceof DomainException ? $e->getMessage() : 'No se pudo completar la operación.', 'error');
+            redirigir("editar.php?id={$id}");
+        }
+    }
+
     // Acciones de estado sin edición
     if ($c && in_array($accion, ['despublicar', 'archivar', 'restaurar'], true)) {
         if (!puede_publicar()) { aviso('Tu rol no permite cambiar la publicación.', 'error'); redirigir("editar.php?id={$id}"); }
@@ -85,7 +114,7 @@ $img = medio((int)($c['imagen_id'] ?? 0));
 $hist = [];
 if ($id) { $q = $pdo->prepare("SELECT * FROM contenido_historial WHERE contenido_id = ? ORDER BY creada DESC, id DESC LIMIT 30"); $q->execute([$id]); $hist = $q->fetchAll(); }
 $slugActual = (string)($c['slug'] ?? '');
-$urlPublica = match ($tipo) { 'evento' => "/actividad/{$slugActual}", 'exposicion' => "/exposicion/{$slugActual}", 'noticia' => "/noticia/{$slugActual}", default => '../#/educacion' };
+$urlPublica = match ($tipo) { 'evento' => "/actividad/{$slugActual}", 'exposicion' => "/exposicion/{$slugActual}", 'noticia' => "/noticia/{$slugActual}", default => "/educacion/{$slugActual}" };
 
 cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
 ?>
@@ -163,8 +192,18 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
         <p class="mini muted" style="margin-top:10px"><?= puede_publicar() ? 'Al publicar, el cambio se ve en el sitio de inmediato.' : 'Tu rol crea borradores y los envía a revisión; un editor los publica.' ?></p>
       <?php endif; ?>
       <?php if ($id && puede_publicar()): ?>
+        <input type="hidden" name="version_guardada" value="<?= h($c['actualizado']) ?>">
+        <?php if ($c['estado'] !== 'archivado'): ?>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid #eee">
+            <label class="label" for="nuevo_tipo">Cambiar sección</label>
+            <select class="field" id="nuevo_tipo" name="nuevo_tipo"><option value="">Selecciona otra sección…</option><?php foreach (MODULOS as $k => $m): if ($k === $tipo) continue; ?><option value="<?= h($k) ?>"><?= h($m['nombre']) ?></option><?php endforeach; ?></select>
+            <button class="btn btnline" style="margin-top:8px" name="accion" value="mover" formnovalidate onclick="return document.getElementById('nuevo_tipo').value !== '' && confirm('¿Mover la versión guardada a otra sección? Quedará como borrador; guarda antes cualquier cambio pendiente.')">Mover a otra sección</button>
+            <p class="mini muted">Conserva texto, fotos e historial. Si está publicado, se retirará del sitio hasta volver a publicarlo.</p>
+          </div>
+        <?php endif; ?>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #eee">
           <?php if ($publicado): ?><button class="btn btnline" name="accion" value="despublicar" formnovalidate onclick="return confirm('¿Retirar del sitio?')">Retirar del sitio</button><?php endif; ?>
+          <button class="btn btnline" name="accion" value="eliminar" formnovalidate style="color:#b00020;border-color:#b00020" onclick="return confirm('¿Eliminar definitivamente esta publicación? No se podrá recuperar. Las fotos permanecerán en la biblioteca.')">Eliminar</button>
           <?php if ($c['estado'] !== 'archivado'): ?><button class="btn btnline" name="accion" value="archivar" formnovalidate onclick="return confirm('¿Archivar? Dejará de verse en el sitio.')">Archivar</button>
           <?php else: ?><button class="btn btnline" name="accion" value="restaurar" formnovalidate>Restaurar</button><?php endif; ?>
         </div>
@@ -183,7 +222,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
     <div class="panel">
       <h3>Historial</h3>
       <ul class="timeline">
-        <?php foreach ($hist as $e): ?><li class="estado"><strong><?= h(ucfirst($e['accion'])) ?></strong><small><?= h($e['autor']) ?> · <?= h(date('d-m-Y H:i', strtotime($e['creada']))) ?></small></li><?php endforeach; ?>
+        <?php foreach ($hist as $e): ?><li class="estado"><strong><?= h(ucfirst($e['accion'])) ?></strong><small><?= h($e['autor']) ?> · <?= h(date('d-m-Y H:i', strtotime($e['creada']))) ?></small><?php if ($e['detalle'] !== ''): ?><small><?= h($e['detalle']) ?></small><?php endif; ?></li><?php endforeach; ?>
       </ul>
     </div>
     <?php endif; ?>

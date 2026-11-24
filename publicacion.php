@@ -22,9 +22,9 @@ function og_error(int $codigo): void {
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-cache, must-revalidate');
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-if (!is_string($path) || !preg_match('~^/(actividad|noticia|exposicion)/([a-z0-9-]{1,120})(?:/imagen-([1-9][0-9]{0,9})\.jpg|/?)$~D', $path, $m)) og_error(404);
+if (!is_string($path) || !preg_match('~^/(actividad|noticia|exposicion|educacion)/([a-z0-9-]{1,120})(?:/imagen-([1-9][0-9]{0,9})\.jpg|/?)$~D', $path, $m)) og_error(404);
 $ruta = $m[1]; $slug = $m[2]; $imagenPedida = $m[3] ?? null;
-$tipo = ['actividad'=>'evento','noticia'=>'noticia','exposicion'=>'exposicion'][$ruta];
+$tipo = ['actividad'=>'evento','noticia'=>'noticia','exposicion'=>'exposicion','educacion'=>'educacion'][$ruta];
 try {
     $st = db()->prepare("SELECT c.titulo,c.datos,c.cuerpo,c.imagen_id,m.archivo,m.alt FROM contenidos c LEFT JOIN medios m ON m.id=c.imagen_id WHERE c.tipo=? AND c.slug=? AND c.estado='publicado' LIMIT 1");
     $st->execute([$tipo,$slug]);

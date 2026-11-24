@@ -149,8 +149,15 @@ def procesar(req, nombre):
         out["resultado"] = r
         return out
 
+    if accion == "mover":
+        actual = leer(cid=req.get("id"))
+        req["id"] = actual["id"]
+        req["actualizado"] = actual["actualizado"]
+        out["resultado"] = api("POST", json_body=req)
+        return out
+
     if accion != "guardar":
-        raise Fallo("Acción no soportada. Usa guardar, consultar o medio.")
+        raise Fallo("Acción no soportada. Usa guardar, consultar, mover o medio.")
 
     # Edición: por id o por {"editar": {"tipo": ..., "slug": ...}}. Se parte del contenido actual y se cambian
     # solo los campos indicados (los «datos» se combinan).
