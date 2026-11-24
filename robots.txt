@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /socio/
+Disallow: /entrega/
+Disallow: /api/
+Disallow: /agendar/api/
+Disallow: /agendar/respuesta.php
+Disallow: /newsletter/
+
+Sitemap: https://culturasanbernardo.cl/sitemap.xml
