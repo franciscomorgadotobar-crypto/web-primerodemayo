@@ -9,3 +9,7 @@ instagram-*/
 
 # Fotos subidas desde el panel (viven solo en el servidor)
 media/
+
+# Caché de Python
+__pycache__/
+*.pyc
