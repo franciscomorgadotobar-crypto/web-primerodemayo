@@ -4,17 +4,17 @@ API HTTPS: `/api/editorial.php`. Reutiliza el motor editorial, la biblioteca de 
 
 ## Habilitación por el administrador
 
-1. Crear una cuenta exclusiva **Asistente editorial**, rol editor, desde Soy socio. Obtener su ID en el listado o en la URL de edición. Mantenerla activa solo mientras se use la integración.
+1. Elegir una cuenta activa existente con rol editor o administrador. Una cuenta exclusiva de editor es opcional. Basta su correo registrado en Soy socio o su ID (configurar solo uno). El token editorial no hereda permisos administrativos; el historial identifica el origen API.
 2. Generar un token aleatorio de 32 bytes codificado en hexadecimal en un entorno seguro (por ejemplo, `openssl rand -hex 32`). Calcular el SHA-256 del texto hexadecimal sin salto de línea: `printf '%s' "$TOKEN" | openssl dgst -sha256`. No pegar el token en chats ni commits.
 3. En el archivo privado existente `/domains/culturasanbernardo.cl/privado/agenda-config.php`, añadir al array de configuración:
 ```php
 'editorial_api' => [
-    'usuario_id' => 123, // reemplazar por ID real de cuenta editor
+    'usuario_email' => 'CORREO_REGISTRADO_EN_SOY_SOCIO', // o usuario_id (entero), no ambos
     'token_sha256' => 'REEMPLAZAR_POR_HASH_HEX_DE_64_CARACTERES',
     'permitir_publicar' => false,
 ],
 ```
-4. Guardar el token original exclusivamente en el cliente autorizado o vault. Verificar GET con Authorization: Bearer TOKEN; debe devolver ok:true. Tras probar borrador y sus permisos, habilitar permitir_publicar si se desea publicación directa. Revocar eliminando editorial_api, desactivando la cuenta o rotando el token.
+4. Guardar el token original exclusivamente en el cliente autorizado o vault. Verificar GET con Authorization: Bearer TOKEN; debe devolver ok:true. Tras probar borrador y sus permisos, habilitar permitir_publicar si se desea publicación directa. Revocar eliminando editorial_api o rotando el token; no es necesario desactivar la cuenta personal.
 
 ## Operaciones
 

@@ -21,14 +21,22 @@ try {
     if (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') fallo_editorial('Se requiere HTTPS.', 403);
     $cfg = config()['editorial_api'] ?? [];
     $hash = $cfg['token_sha256'] ?? '';
-    if (!is_string($hash) || !preg_match('/^[a-f0-9]{64}$/D', $hash) || empty($cfg['usuario_id'])) fallo_editorial('Integración deshabilitada.', 503);
+    $email = $cfg['usuario_email'] ?? null;
+    $uid = $cfg['usuario_id'] ?? null;
+    // Identidad fijada en la configuración privada, nunca por el cliente.
+    $porEmail = is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL);
+    $porId = is_int($uid) && $uid > 0;
+    if (!is_string($hash) || !preg_match('/^[a-f0-9]{64}$/D', $hash) || ($porEmail === $porId) || ($email !== null && !$porEmail) || ($uid !== null && !$porId)) fallo_editorial('Integración deshabilitada.', 503);
     $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     if (!preg_match('/^Bearer ([a-f0-9]{64})$/D', $auth, $m) || !hash_equals($hash, hash('sha256', $m[1]))) fallo_editorial('No autorizado.', 401);
     $pdo = db();
-    $st = $pdo->prepare("SELECT id, nombre, rol FROM socio_usuarios WHERE id = ? AND activo = 1 AND rol = 'editor'");
-    $st->execute([(int)$cfg['usuario_id']]);
+    // Un administrador puede ser autor; el token no hereda privilegios administrativos.
+    $campo = $porEmail ? 'email' : 'id';
+    $st = $pdo->prepare("SELECT id, nombre, rol FROM socio_usuarios WHERE {$campo} = ? AND activo = 1 AND rol IN ('admin','editor')");
+    $st->execute([$porEmail ? $email : $uid]);
     $actor = $st->fetch();
     if (!$actor) fallo_editorial('Cuenta editorial no habilitada.', 403);
+    $actor['nombre'] = mb_substr($actor['nombre'] . ' (API editorial)', 0, 120);
     if (limite_superado('editorial-api-' . $actor['id'], 60, 1)) fallo_editorial('Demasiadas solicitudes.', 429);
     $metodo = $_SERVER['REQUEST_METHOD'] ?? '';
     if ($metodo === 'GET') {
