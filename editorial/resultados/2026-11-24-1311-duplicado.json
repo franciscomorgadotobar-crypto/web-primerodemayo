@@ -1,0 +1,14 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-24-1311-duplicado.json",
+  "procesada": "2026-11-24T16:01:14+00:00",
+  "ok": false,
+  "error": "Ya existe un contenido igual. No se duplicó: edítalo con su id.",
+  "respuesta": {
+    "ok": false,
+    "error": "Ya existe un contenido igual. No se duplicó: edítalo con su id.",
+    "id": 41,
+    "slug": "edificios-de-la-maestranza-san-bernardo-monumento-historico",
+    "estado": "borrador",
+    "http": 409
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-24-1312-editar.json",
+  "procesada": "2026-11-24T16:01:14+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 41,
+    "tipo": "noticia",
+    "slug": "edificios-de-la-maestranza-san-bernardo-monumento-historico",
+    "titulo": "Edificios de la Maestranza San Bernardo, Monumento Histórico",
+    "estado": "borrador",
+    "fecha": "2026-11-24",
+    "actualizado": "2026-11-24 16:01:15",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=41",
+    "url_publica": null,
+    "http": 200
+  },
+  "ok": true
+}
