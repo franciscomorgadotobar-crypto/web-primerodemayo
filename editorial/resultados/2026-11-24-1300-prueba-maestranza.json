@@ -1,0 +1,28 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-24-1300-prueba-maestranza.json",
+  "procesada": "2026-11-24T15:59:21+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 108,
+      "url": "https://culturasanbernardo.cl/media/2026/11/a6109a3de5433e0c.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/11/a6109a3de5433e0c-mini.webp",
+      "http": 201
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "creado",
+    "id": 41,
+    "tipo": "noticia",
+    "slug": "edificios-de-la-maestranza-san-bernardo-monumento-historico",
+    "titulo": "Edificios de la Maestranza San Bernardo, Monumento Histórico",
+    "estado": "borrador",
+    "fecha": "2026-11-24",
+    "actualizado": "2026-11-24 15:59:22",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=41",
+    "url_publica": null,
+    "http": 201
+  },
+  "ok": true
+}
