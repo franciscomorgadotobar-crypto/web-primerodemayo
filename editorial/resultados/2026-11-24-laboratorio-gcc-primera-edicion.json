@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-24-laboratorio-gcc-primera-edicion.json",
+  "procesada": "2026-11-24T17:23:39+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "creado",
+    "id": 42,
+    "tipo": "noticia",
+    "slug": "laboratorio-gestion-cultural-comunitaria-primera-edicion",
+    "titulo": "Ocho martes, siete prototipos y una red: así fue el primer Laboratorio de Gestión Cultural Comunitaria en el Primero de Mayo",
+    "estado": "borrador",
+    "fecha": "2026-11-24",
+    "actualizado": "2026-11-24 17:23:39",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=42",
+    "url_publica": null,
+    "http": 201
+  },
+  "ok": true
+}
