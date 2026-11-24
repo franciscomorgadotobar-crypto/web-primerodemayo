@@ -51,7 +51,7 @@ const MODULOS = [
             'desc' => ['Descripción', 'textarea', true],
             'ruta' => ['Enlace «Ver más» (opcional, ej.: #/contacto o https://…)', 'text', false],
         ],
-        'orden' => 'orden ASC',
+        'orden' => 'COALESCE(publicado, creado) DESC, id DESC',
         'fecha' => null,
     ],
 ];
