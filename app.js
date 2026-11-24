@@ -291,10 +291,6 @@
 
     educacion() {
       return `${banner("Educación", "Recursos educativos, espacio lector, visitas mediadas y más.", "f-rojo")}
-      <section class="seccion"><div class="contenedor"><div class="prosa">
-        <p>El equipo de <strong>Comunidades</strong> construye puentes con quienes nos visitan mediante programas de mediación para cada exposición.</p>
-        <p>Buscamos fortalecer la educación a través del <strong>arte, la creatividad y el pensamiento crítico</strong> para niñas, niños, jóvenes y personas adultas.</p>
-      </div></div></section>
       ${seccion("Materiales y programas", `<div class="grilla g3">${EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))).join("")}</div>`, { clase: "gris" })}`;
     },
 
