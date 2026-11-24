@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-24-1752-poblacion-obrero-ferroviaria.json",
+  "procesada": "2026-11-24T20:54:45+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "creado",
+    "id": 43,
+    "tipo": "educacion",
+    "slug": "poblacion-obrero-ferroviaria-san-bernardo",
+    "titulo": "Población Obrero Ferroviaria de San Bernardo: historia, identidad y patrimonio",
+    "estado": "publicado",
+    "fecha": null,
+    "actualizado": "2026-11-24 20:54:46",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=43",
+    "url_publica": "https://culturasanbernardo.cl/educacion/poblacion-obrero-ferroviaria-san-bernardo",
+    "http": 201
+  },
+  "ok": true
+}
