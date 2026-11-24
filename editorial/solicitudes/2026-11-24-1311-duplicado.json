@@ -1,0 +1,12 @@
+{
+  "accion": "guardar",
+  "tipo": "noticia",
+  "slug": "edificios-de-la-maestranza-san-bernardo-monumento-historico",
+  "estado": "borrador",
+  "titulo": "Edificios de la Maestranza San Bernardo, Monumento Histórico",
+  "datos": {
+    "fecha": "2026-11-24",
+    "bajada": "Los edificios de la Maestranza de San Bernardo están protegidos como Monumento Histórico por el Consejo de Monumentos Nacionales."
+  },
+  "cuerpo": "Los edificios de la Maestranza San Bernardo forman parte de los Monumentos Históricos de Chile, protegidos por el Consejo de Monumentos Nacionales.\n\nSu historia está ligada al ferrocarril, al trabajo y a la vida de los barrios que crecieron en torno a la línea férrea, la misma memoria que el Centro Cultural Primero de Mayo busca poner en valor.\n\nConoce la ficha oficial del monumento: https://www.monumentos.gob.cl/monumentos/monumentos-historicos/edificios-de-la-maestranza-san-bernardo"
+}
