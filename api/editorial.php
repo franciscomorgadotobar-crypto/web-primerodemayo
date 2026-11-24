@@ -118,7 +118,7 @@ try {
     $ruta = match($tipo) { 'evento' => 'actividad/', 'exposicion' => 'exposicion/', 'noticia' => 'noticia/', default => 'educacion' };
     responder(['ok' => true, 'id' => $id, 'slug' => $fila['slug'], 'estado' => $destino, 'actualizado' => $fila['actualizado'],
         'url_edicion' => '/socio/editar.php?id=' . $id,
-        'url_publica' => $destino === 'publicado' ? '/#/' . $ruta . ($tipo === 'educacion' ? '' : $fila['slug']) : null], $anterior ? 200 : 201);
+        'url_publica' => $destino === 'publicado' ? ($tipo === 'educacion' ? '/#/educacion' : '/' . $ruta . $fila['slug']) : null], $anterior ? 200 : 201);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     if ($e instanceof DomainException || ($e instanceof PDOException && $e->getCode() === '23000')) fallo_editorial('Conflicto de identificador.', 409);
