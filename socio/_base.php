@@ -168,6 +168,7 @@ function cabecera(string $titulo, string $activo = ''): void {
   <?= $nav('archivo.php', 'Archivo de actividades', 'archivo') ?>
   <div class="sideLabel">Contenido del sitio</div>
   <?= $nav('contenidos.php?tipo=evento', 'Agenda y actividades', 'mod-evento') ?>
+  <?= $nav('contenidos.php?tipo=evento&vista=asi-fue', 'Así fue', 'mod-asi-fue') ?>
   <?= $nav('contenidos.php?tipo=exposicion', 'Exposiciones', 'mod-exposicion') ?>
   <?= $nav('contenidos.php?tipo=noticia', 'Noticias', 'mod-noticia') ?>
   <?= $nav('contenidos.php?tipo=educacion', 'Educación', 'mod-educacion') ?>
