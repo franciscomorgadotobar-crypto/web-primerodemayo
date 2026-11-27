@@ -259,7 +259,17 @@
       <section class="seccion"><div class="contenedor">
         ${fotos.length ? `
         ${cats.length > 2 ? `<div class="filtros" role="group" aria-label="Filtrar fotos">${cats.map(([k, t], i) => `<button type="button" data-filtro-foto="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>` : ""}
-        <p class="galeria-total" id="galTotal">${fotos.length} fotos</p>
+        <div class="galeria-export-barra">
+          <p class="galeria-total" id="galTotal">${fotos.length} fotos</p>
+          <details class="galeria-export"><summary class="btn btn-negro">Exportar imágenes</summary>
+            <form method="get" action="/api/galeria-exportar.php" class="galeria-export-form">
+              <label>Imágenes<select name="alcance" id="galExportAlcance"><option value="todas">Todas las imágenes</option>${cats.filter(([k]) => k !== "todas").map(([k,t]) => `<option value="${k === "actividad" ? "evento" : esc(k)}">${esc(t)}</option>`).join("")}</select></label>
+              <label>Organización del ZIP<select name="modo"><option value="carpetas">Por carpetas con nombre</option><option value="plano">Todas juntas, sin carpetas</option></select></label>
+              <p>Incluye solo fotos publicadas, en su tamaño disponible en la web.</p>
+              <button class="btn btn-rojo" type="submit">Descargar ZIP</button>
+            </form>
+          </details>
+        </div>
         <div class="galeria-grande" id="galGrid">${fotos.map((f, i) => `<button type="button" class="gal-item" data-foto="${i}" data-cat="${f.cat}" aria-label="Ver foto: ${esc(f.titulo)}">
             <img src="${esc(f.mini)}" alt="${esc(f.alt || f.titulo)}" loading="lazy"><span class="gal-pie"><b>${esc(f.titulo)}</b>${f.fecha ? `<small>${esc(fmtCorto(d(f.fecha)))}</small>` : ""}</span></button>`).join("")}</div>`
         : `<p class="vacio">Pronto publicaremos fotos de nuestras actividades. Mientras tanto, revisa nuestro <a href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:700">Instagram</a>.</p>`}
@@ -565,6 +575,8 @@
       let n = 0;
       $$("#galGrid .gal-item").forEach((it) => { const ver = k === "todas" || it.dataset.cat === k; it.hidden = !ver; n += ver; });
       $("#galTotal").textContent = `${n} fotos`;
+      const alcance = $("#galExportAlcance");
+      if (alcance) alcance.value = k === "actividad" ? "evento" : k;
       return;
     }
     const it = ev.target.closest("[data-foto]");

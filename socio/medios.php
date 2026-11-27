@@ -44,11 +44,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $lista = $pdo->query("SELECT * FROM medios ORDER BY id DESC LIMIT 400")->fetchAll();
+$totalFotos = (int)$pdo->query("SELECT COUNT(*) FROM medios")->fetchColumn();
 $maxSubida = ini_get('upload_max_filesize');
 cabecera('Biblioteca de fotos', 'medios');
 ?>
 <div class="pageHeading"><div><div class="eyebrow">Contenido del sitio</div><h1>Biblioteca de fotos</h1>
-<p class="muted"><?= count($lista) ?> fotos. Se reducen a <?= MEDIA_LADO_MAX ?> px y se convierten para cargar rápido.</p></div></div>
+<p class="muted"><?= $totalFotos ?> fotos. Se reducen a <?= MEDIA_LADO_MAX ?> px y se convierten para cargar rápido.<?= $totalFotos > count($lista) ? ' Se muestran las últimas ' . count($lista) . '.' : '' ?></p></div></div>
+
+<?php if ($totalFotos): ?>
+<details class="panel" style="margin-bottom:22px">
+  <summary class="btn btnblack" style="cursor:pointer">Exportar imágenes</summary>
+  <form method="post" action="medios-exportar.php" style="display:grid;gap:10px;max-width:640px;margin-top:16px">
+    <?= campo_csrf() ?>
+    <label class="label" for="expAlcance">Imágenes a exportar</label>
+    <select class="field" id="expAlcance" name="alcance">
+      <option value="todas">Toda la biblioteca (<?= $totalFotos ?> fotos)</option>
+      <option value="evento">Actividades (incluye Así fue)</option>
+      <option value="exposicion">Exposiciones</option>
+      <option value="noticia">Noticias</option>
+      <option value="educacion">Educación</option>
+      <option value="sin-usar">Fotos sin asignar</option>
+    </select>
+    <label class="label" for="expModo">Organización del ZIP</label>
+    <select class="field" id="expModo" name="modo">
+      <option value="carpetas">Carpetas por categoría y publicación</option>
+      <option value="plano">Todas juntas, sin carpetas</option>
+    </select>
+    <p class="mini muted">Exporta las imágenes de la biblioteca en su tamaño almacenado, no las miniaturas. La opción sin carpetas evita repetir imágenes. Incluye borradores y fotos sin asignar cuando corresponda.</p>
+    <button class="btn btnred" type="submit">Descargar ZIP</button>
+  </form>
+</details>
+<?php endif; ?>
 
 <div class="panel" style="margin-bottom:22px" data-tour="med-subir">
   <h2>Subir fotos</h2>
