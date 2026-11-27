@@ -28,6 +28,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
   - La persona responde propuestas/preguntas en `agendar/respuesta.php` con su enlace personal (`token_persona`).
   - Esquema versionado en `migrar()` de `agendar/api/_comun.php` (tabla `agenda_meta`). Para cambiar tablas, subir `ESQUEMA_VERSION` y agregar el paso.
   - Módulos de contenido: `contenidos.php?tipo=evento|exposicion|noticia|educacion` (listado) y `editar.php` (formulario, fotos, galería, vista previa). Campos de cada tipo en `socio/_contenidos.php` (`MODULOS`).
+  - **Así fue**: vista editorial `contenidos.php?tipo=evento&vista=asi-fue` de actividades con fecha anterior a hoy, con creación de registros históricos y el mismo editor, fotos, estados y permisos. Agenda muestra hoy, próximas y borradores sin fecha. No se crea otro tipo de contenido ni tabla. El campo booleano `ocultar_asifue` excluye el evento de la portada sin retirarlo del historial público. Archivo de actividades sigue siendo la recepción privada de material.
   - Flujo editorial: borrador → en revisión → publicado → archivado. Socio colaborador crea borradores y envía a revisión; editor/admin publica.
   - `medios.php`: biblioteca de fotos. Se suben a `/media/AAAA/MM/` (fuera del repo, no se borra al desplegar), validadas y reducidas con GD (1600 px + miniatura 480 px, WEBP).
   - Carga inicial del contenido: `socio/_semilla.json` (migración v4, solo si la tabla está vacía).

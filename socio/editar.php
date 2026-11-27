@@ -17,6 +17,13 @@ $tipo = $c['tipo'] ?? (string)($_GET['tipo'] ?? $_POST['tipo'] ?? 'evento');
 if (!isset(MODULOS[$tipo])) redirigir('contenidos.php');
 $mod = MODULOS[$tipo];
 $datos = $c ? (json_decode($c['datos'], true) ?: []) : [];
+$asiFue = $tipo === 'evento' && (($_GET['vista'] ?? $_POST['vista'] ?? '') === 'asi-fue' || (!empty($datos['dia']) && $datos['dia'] < date('Y-m-d')));
+$vistaQuery = $asiFue ? '&vista=asi-fue' : '';
+if ($asiFue) {
+    $mod['nombre'] = 'Así fue';
+    $mod['singular'] = 'actividad realizada';
+    $mod['nuevo'] = 'Nueva actividad realizada';
+}
 $galeria = $c ? (json_decode($c['galeria'], true) ?: []) : [];
 $publicado = ($c['estado'] ?? '') === 'publicado';
 $soloLectura = $publicado && !puede_publicar();
@@ -39,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 eliminar_contenido_editorial($pdo, $actual, $u);
                 $pdo->commit();
                 aviso('Contenido eliminado definitivamente. Las fotos siguen en la biblioteca.');
-                redirigir("contenidos.php?tipo={$tipo}");
+                redirigir("contenidos.php?tipo={$tipo}{$vistaQuery}");
             }
             if ($actual['estado'] === 'archivado') throw new DomainException('Restaura el contenido antes de cambiarlo de sección.');
             $nuevoTipo = (string)($_POST['nuevo_tipo'] ?? '');
@@ -72,6 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $destino = match ($accion) { 'publicar' => 'publicado', 'revision' => 'revision', default => ($publicado ? 'publicado' : 'borrador') };
     if ($destino === 'publicado' && !puede_publicar()) $destino = 'revision';
     [$nuevos, $errores] = validar_contenido_editorial($tipo, $titulo, $_POST['d'] ?? [], $destino);
+    if ($asiFue && (empty($nuevos['dia']) || $nuevos['dia'] >= date('Y-m-d'))) {
+        $errores[] = 'Para «Así fue», indica una fecha anterior a hoy.';
+    }
 
     // Fotos: principal y galería (existentes elegidas + nuevas subidas)
     $imagenId = (int)($_POST['imagen_id'] ?? 0) ?: null;
@@ -116,9 +126,9 @@ if ($id) { $q = $pdo->prepare("SELECT * FROM contenido_historial WHERE contenido
 $slugActual = (string)($c['slug'] ?? '');
 $urlPublica = match ($tipo) { 'evento' => "/actividad/{$slugActual}", 'exposicion' => "/exposicion/{$slugActual}", 'noticia' => "/noticia/{$slugActual}", default => "/educacion/{$slugActual}" };
 
-cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
+cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
 ?>
-<p class="mini"><a href="contenidos.php?tipo=<?= h($tipo) ?>">← <?= h($mod['nombre']) ?></a></p>
+<p class="mini"><a href="contenidos.php?tipo=<?= h($tipo . $vistaQuery) ?>">← <?= h($mod['nombre']) ?></a></p>
 <div class="pageHeading">
   <div><div class="eyebrow"><?= h($mod['nombre']) ?></div><h1><?= $id ? h($c['titulo']) : h($mod['nuevo']) ?></h1>
   <?php if ($id): ?><p class="muted"><?= badge_contenido($c['estado']) ?> <?php if ($publicado): ?>· <a href="<?= h($urlPublica) ?>" target="_blank" rel="noopener">Ver en el sitio ↗</a><?php endif; ?></p><?php endif; ?></div>
@@ -127,7 +137,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
 <?php if ($soloLectura): ?><div class="note" style="margin-bottom:16px">Este contenido está publicado. Tu rol puede verlo, pero solo un editor o administrador puede modificarlo.</div><?php endif; ?>
 
 <form method="post" enctype="multipart/form-data" class="detalle" id="formEditar">
-  <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="tipo" value="<?= h($tipo) ?>">
+  <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="tipo" value="<?= h($tipo) ?>"><?php if ($asiFue): ?><input type="hidden" name="vista" value="asi-fue"><?php endif; ?>
   <fieldset class="acciones" <?= $soloLectura ? 'disabled' : '' ?> style="border:0;padding:0;margin:0;min-width:0">
     <div class="panel">
       <label class="label" for="titulo">Título *</label>
@@ -141,12 +151,12 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], "mod-{$tipo}");
           <label class="label" for="f_<?= $k ?>"><?= h($label) ?><?= $req ? ' *' : '' ?></label>
           <?php if ($t === 'textarea'): ?><textarea class="field" id="f_<?= $k ?>" name="d[<?= $k ?>]" rows="3"><?= h($v) ?></textarea>
           <?php elseif ($t === 'select'): ?><select class="field" id="f_<?= $k ?>" name="d[<?= $k ?>]"><option value="">Selecciona…</option><?php foreach ($def[3] as $ok => $ot): ?><option value="<?= h($ok) ?>" <?= $ok === $v ? 'selected' : '' ?>><?= h($ot) ?></option><?php endforeach; ?></select>
-          <?php else: ?><input class="field" id="f_<?= $k ?>" name="d[<?= $k ?>]" type="<?= $t ?>" value="<?= h($v) ?>"><?php endif; ?>
+          <?php else: ?><input class="field" id="f_<?= $k ?>" name="d[<?= $k ?>]" type="<?= $t ?>" value="<?= h($v) ?>"<?= $asiFue && $k === 'dia' ? ' max="' . h(date('Y-m-d', strtotime('-1 day'))) . '" required' : '' ?>><?php endif; ?>
         <?php endif; ?>
         </div>
       <?php endforeach; ?>
       </div>
-      <label class="label" for="cuerpo">Texto completo (página de detalle)</label>
+      <label class="label" for="cuerpo"><?= $asiFue ? 'Reseña de la actividad (página de detalle)' : 'Texto completo (página de detalle)' ?></label>
       <textarea class="field" id="cuerpo" name="cuerpo" rows="10" placeholder="Deja una línea en blanco entre párrafos."><?= h($c['cuerpo'] ?? '') ?></textarea>
     </div>
 

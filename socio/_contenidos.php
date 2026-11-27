@@ -14,6 +14,7 @@ const MODULOS = [
             'hora'    => ['Hora de inicio (vacío = por confirmar)', 'time', false],
             'horaFin' => ['Hora de término', 'time', false],
             'externa' => ['Actividad externa (no reserva espacios del centro)', 'check', false],
+            'ocultar_asifue' => ['Ocultar de «Así fue» en la portada (mantener en el historial público)', 'check', false],
             'lugar'   => ['Lugar o sala', 'text', false],
             'desc'    => ['Resumen (aparece en la tarjeta)', 'textarea', true],
         ],
