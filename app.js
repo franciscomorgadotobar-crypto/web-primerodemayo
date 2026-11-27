@@ -180,7 +180,7 @@
     inicio() {
       const vig = vigentes();
       const fondoTile = (o, f) => { const ft = fotoDe(o); return ft ? `<img class="fondo foto" src="${esc(ft.url)}" alt="" loading="lazy">` : `<div class="fondo ${f}"></div>`; };
-      const archivo = realizadas();
+      const archivo = realizadas().filter((a) => !a.ocultar_asifue);
       const asiFue = archivo[0];
       const expos = vig.length ? vig : EXPOS.filter((e) => e.futura);
       const dest = expos.find((e) => e.destacada) || expos[0];
