@@ -354,19 +354,22 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .gal-item:hover img,.gal-item:focus-visible img{opacity:.8}
 .gal-item:hover .gal-pie,.gal-item:focus-visible .gal-pie{opacity:1}
 @media (hover:none){.gal-pie{opacity:1}}
-.visor{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:56px 64px}
-.visor[hidden]{display:none}
-.visor figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
-.visor-img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;display:block}
-.visor-pie{color:#ddd;font-size:.9rem;margin-top:12px;text-align:center}
-.visor-pie a{color:var(--blanco);font-weight:700;text-decoration:underline}
-.visor-pie span{display:block;color:#999;font-size:.8rem;margin-top:4px}
-.visor-cerrar,.visor-nav{position:absolute;border:0;background:transparent;color:var(--blanco);cursor:pointer;line-height:1}
-.visor-cerrar{top:12px;right:18px;font-size:2.4rem}
-.visor-nav{top:50%;transform:translateY(-50%);font-size:3.2rem;padding:10px 14px}
-.visor-nav.ant{left:6px}.visor-nav.sig{right:6px}
-.visor button:focus-visible{outline:2px solid var(--rojo)}
-@media (max-width:600px){.visor{padding:50px 8px 20px}.galeria-grande{grid-template-columns:repeat(2,1fr)}.visor-nav{font-size:2.4rem;padding:6px}}
+.galeria-ver{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.galeria-ver .galeria-total{margin:0}.galeria-ver .btn{display:inline-flex;align-items:center;gap:8px}
+.visor{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;border:0;background:#0b0b0b;color:#fff;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:hidden}
+.visor:not([open]){display:none}.visor[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}.visor::backdrop{background:#0b0b0b}
+.visor-cab{display:flex;align-items:center;gap:14px;border-bottom:1px solid #383838;padding-bottom:7px;min-width:0}
+.visor-titulo{font-family:var(--display);font-size:1.3rem;text-transform:uppercase;font-weight:700;flex:1;line-height:1.1}
+.visor-contador{font-size:.85rem;color:#ddd;white-space:nowrap;font-variant-numeric:tabular-nums}
+.visor-cerrar,.visor-nav{border:1px solid #595959;background:#202020;color:#fff;cursor:pointer;display:grid;place-items:center;border-radius:50%;width:44px;height:44px;line-height:1;font-size:2rem;flex-shrink:0}
+.visor-cerrar:hover,.visor-nav:hover{background:var(--rojo-osc);border-color:var(--rojo)}.visor button:focus-visible{outline:2px solid #ff6b71;outline-offset:2px}
+.visor-escena{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;min-height:0;min-width:0}
+.visor-escena .ant{grid-column:1;grid-row:1}.visor-escena .sig{grid-column:3;grid-row:1}.visor-marco{grid-column:2;grid-row:1;width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none}
+.visor-img{width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain;display:block}.visor-error{text-align:center;color:#ccc;padding:12px}
+.visor-inferior{display:grid;gap:8px;min-width:0}.visor-pie{color:#ddd;font-size:.85rem;text-align:center;line-height:1.4;max-height:4.2em;overflow:auto}.visor-pie a{color:#fff;font-weight:700;text-decoration:underline}.visor-ayuda{text-align:center;font-size:.72rem;color:#bbb}
+.visor-miniaturas{position:relative;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#777 #202020;padding:4px 2px;min-width:0}.visor-mini{flex:0 0 70px;height:52px;border:2px solid transparent;background:#222;border-radius:4px;overflow:hidden;padding:0}.visor-mini img{width:100%;height:100%;object-fit:cover;opacity:.65}.visor-mini[aria-current=true]{border-color:#ff3a45}.visor-mini[aria-current=true] img,.visor-mini:hover img{opacity:1}
+.galeria-pub a[data-foto-pub]{cursor:zoom-in}
+@media(max-width:600px){.galeria-grande{grid-template-columns:repeat(2,1fr)}.visor{padding:max(8px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:8px}.visor-cab{padding-inline:5px}.visor-escena{grid-template-columns:40px minmax(0,1fr) 40px;gap:3px}.visor-nav{width:40px;height:44px;font-size:2rem}.visor-mini{flex-basis:58px;height:45px}.visor-titulo{font-size:1.15rem}.galeria-ver{gap:10px}}
+@media(max-height:440px) and (orientation:landscape){.visor{gap:4px}.visor-cab{padding-bottom:3px}.visor-inferior{gap:3px}.visor-mini{height:32px;flex-basis:45px}.visor-ayuda{display:none}.visor-pie{max-height:2.8em}}
 
 /* Carrusel de fotos de «Así fue» y avance con locomotora */
 .hero-principal{grid-row:span 2;min-height:460px}

@@ -101,7 +101,7 @@
     `<div class="imagen">${foto ? `<img class="foto" src="${esc(foto.mini || foto.url)}" alt="${esc(foto.alt || "")}" loading="lazy">` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}${estado ? `<span class="estado${verde ? " verde" : ""}">${esc(estado)}</span>` : ""}<span class="marca-agua" aria-hidden="true">${esc(texto)}</span></div>`;
   // Texto largo escrito en el panel: párrafos separados por línea en blanco.
   const parrafos = (t) => window.CCPMFormato ? window.CCPMFormato.render(t) : String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const galeriaHtml = (g) => (g && g.length ? `<div class="galeria-pub">${g.map((f) => `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.mini)}" alt="${esc(f.alt || "")}" loading="lazy"></a>`).join("")}</div>` : "");
+  const galeriaHtml = (g, o) => (g && g.length ? `<div class="galeria-pub" data-galeria-pub data-galeria-titulo="${esc(o.titulo)}">${g.filter((f) => f && f.url).map((f) => `<a href="${esc(f.url)}" data-foto-pub aria-label="Ampliar foto: ${esc(f.alt || o.titulo)}"><img src="${esc(f.mini || f.url)}" alt="${esc(f.alt || o.titulo)}" loading="lazy"></a>`).join("")}</div>` : "");
   const fotoDetalle = (o) => (o.img ? `<img class="foto-detalle" src="${esc(o.img.url)}" alt="${esc(o.img.alt || o.titulo)}">` : "");
 
   function tarjetaExpo(e, i) {
@@ -260,7 +260,7 @@
         ${fotos.length ? `
         ${cats.length > 2 ? `<div class="filtros" role="group" aria-label="Filtrar fotos">${cats.map(([k, t], i) => `<button type="button" data-filtro-foto="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>` : ""}
         <div class="galeria-export-barra">
-          <p class="galeria-total" id="galTotal">${fotos.length} fotos</p>
+          <div class="galeria-ver"><p class="galeria-total" id="galTotal">${fotos.length} fotos</p><button type="button" class="btn btn-rojo" id="galAbrirCarrusel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg> Ver carrusel</button></div>
           <details class="galeria-export"><summary class="btn btn-negro">Exportar imágenes</summary>
             <form method="get" action="/api/galeria-exportar.php" class="galeria-export-form">
               <label>Imágenes<select name="alcance" id="galExportAlcance"><option value="todas">Todas las imágenes</option>${cats.filter(([k]) => k !== "todas").map(([k,t]) => `<option value="${k === "actividad" ? "evento" : esc(k)}">${esc(t)}</option>`).join("")}</select></label>
@@ -415,7 +415,7 @@
     if (!e) return null;
     return `${banner(e.titulo, e.sub, "f-via", `<a href="#/exposiciones">Exposiciones</a> / ${esc(e.titulo)}`)}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa">${fotoDetalle(e)}${botonesCompartir("exposicion", e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}${galeriaHtml(e.galeria)}</div>
+        <div class="prosa">${fotoDetalle(e)}${botonesCompartir("exposicion", e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}${galeriaHtml(e.galeria, e)}</div>
         <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["entrada", e.entrada]])}
           ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>
       </div></section>`;
@@ -425,7 +425,7 @@
     if (!a) return null;
     return `${banner(a.titulo, a.tipo, "f-estrella", `<a href="#/actividades">Actividades y talleres</a> / ${esc(a.titulo)}`)}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa">${fotoDetalle(a)}${botonesCompartir("actividad", a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}${galeriaHtml(a.galeria)}</div>
+        <div class="prosa">${fotoDetalle(a)}${botonesCompartir("actividad", a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}${galeriaHtml(a.galeria, a)}</div>
         <div>${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
           ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>
       </div></section>`;
@@ -434,7 +434,7 @@
     const n = NOTICIAS.find((x) => x.id === id);
     if (!n) return null;
     return `${banner(n.titulo, fmt(d(n.fecha)), "f-gris", `<a href="#/noticias">Noticias</a>`)}
-      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria)}</div></div></section>`;
+      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria, n)}</div></div></section>`;
   }
 
   function detalleEducacion(id) {
@@ -442,7 +442,7 @@
     if (!e) return null;
     const externa = e.ruta && e.ruta !== "#/educacion" && /^(#\/[a-z0-9-]*|https?:\/\/)/i.test(e.ruta);
     return `${banner(e.titulo, e.tipo, "f-via", `<a href="#/educacion">Educación</a> / ${esc(e.titulo)}`)}
-      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${galeriaHtml(e.galeria)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div></div></section>`;
+      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${galeriaHtml(e.galeria, e)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div></div></section>`;
   }
 
   // ---------- Router ----------
@@ -566,7 +566,7 @@
     $("#gridActs").innerHTML = lista.map(tarjetaAct).join("") || `<p class="vacio">No hay actividades en esta categoría.</p>`;
   });
 
-  // Galería: filtros y visor de fotos
+  // Galería: filtros y visor compartido (galería general y fotos de cada publicación).
   app.addEventListener("click", (ev) => {
     const f = ev.target.closest("[data-filtro-foto]");
     if (f) {
@@ -579,49 +579,105 @@
       if (alcance) alcance.value = k === "actividad" ? "evento" : k;
       return;
     }
-    const it = ev.target.closest("[data-foto]");
-    if (it) abrirVisor(+it.dataset.foto, it);
+    const inicio = ev.target.closest("#galAbrirCarrusel");
+    const it = ev.target.closest("#galGrid [data-foto]");
+    if (inicio || it) {
+      const visibles = $$("#galGrid .gal-item:not([hidden])").map((x) => +x.dataset.foto);
+      const todas = fotosPublicas();
+      abrirVisor(visibles.map((k) => todas[k]), it ? visibles.indexOf(+it.dataset.foto) : 0, inicio || it);
+      return;
+    }
+    const foto = ev.target.closest("[data-foto-pub]");
+    if (foto && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) {
+      const grupo = foto.closest("[data-galeria-pub]");
+      const enlaces = $$("[data-foto-pub]", grupo);
+      ev.preventDefault();
+      abrirVisor(enlaces.map((a) => ({url:a.getAttribute("href"),mini:$("img",a).getAttribute("src"),alt:$("img",a).alt,titulo:grupo.dataset.galeriaTitulo})), enlaces.indexOf(foto), foto);
+    }
   });
-  let visor = null, visorFotos = [], visorI = 0, visorOrigen = null;
+
+  let visor = null, visorFotos = [], visorI = 0, visorOrigen = null, visorOverflow = "", visorToque = null;
   function pintarVisor() {
     const f = visorFotos[visorI];
-    $(".visor-img", visor).src = f.url;
-    $(".visor-img", visor).alt = f.alt || f.titulo;
-    $(".visor-pie", visor).innerHTML = `<b>${esc(f.titulo)}</b>${f.fecha ? ` · ${esc(fmt(d(f.fecha)))}` : ""} · <a href="${esc(f.ruta)}">Ver ${f.cat === "exposicion" ? "exposición" : f.cat === "noticia" ? "noticia" : "actividad"}</a><span>${visorI + 1} / ${visorFotos.length}</span>`;
-  }
-  function abrirVisor(i, origen) {
-    const visibles = $$("#galGrid .gal-item:not([hidden])").map((x) => +x.dataset.foto);
-    const todas = fotosPublicas();
-    visorFotos = visibles.map((k) => todas[k]);
-    visorI = Math.max(0, visibles.indexOf(i));
-    visorOrigen = origen;
-    if (!visor) {
-      visor = document.createElement("div");
-      visor.className = "visor"; visor.setAttribute("role", "dialog"); visor.setAttribute("aria-modal", "true"); visor.setAttribute("aria-label", "Foto ampliada");
-      visor.innerHTML = `<button type="button" class="visor-cerrar" aria-label="Cerrar">×</button>
-        <button type="button" class="visor-nav ant" aria-label="Foto anterior">‹</button>
-        <figure><img class="visor-img" alt=""><figcaption class="visor-pie"></figcaption></figure>
-        <button type="button" class="visor-nav sig" aria-label="Foto siguiente">›</button>`;
-      document.body.appendChild(visor);
-      visor.addEventListener("click", (e) => {
-        if (e.target.closest(".visor-cerrar") || e.target === visor) cerrarVisor();
-        else if (e.target.closest(".ant")) moverVisor(-1);
-        else if (e.target.closest(".sig")) moverVisor(1);
-        else if (e.target.closest(".visor-pie a")) cerrarVisor();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (!visor || visor.hidden) return;
-        if (e.key === "Escape") cerrarVisor();
-        else if (e.key === "ArrowLeft") moverVisor(-1);
-        else if (e.key === "ArrowRight") moverVisor(1);
-      });
+    if (!f) return;
+    const img = $(".visor-img", visor), miniaturas = $(".visor-miniaturas", visor);
+    $(".visor-error", visor).hidden = true;
+    img.hidden = false;
+    img.alt = f.alt || f.titulo || "Foto";
+    img.src = f.url;
+    $(".visor-contador", visor).textContent = `${visorI + 1} / ${visorFotos.length}`;
+    $(".visor-pie", visor).innerHTML = `<b>${esc(f.titulo || "Galería")}</b>${f.fecha ? `<span> · ${esc(fmt(d(f.fecha)))}</span>` : ""}${f.ruta ? ` · <a href="${esc(f.ruta)}">Ver ${f.cat === "exposicion" ? "exposición" : f.cat === "noticia" ? "noticia" : "actividad"}</a>` : ""}`;
+    $(".visor-estado", visor).textContent = `Foto ${visorI + 1} de ${visorFotos.length}: ${f.alt || f.titulo || ""}`;
+    $$(".visor-mini", visor).forEach((b,i)=>b.setAttribute("aria-current", i===visorI ? "true" : "false"));
+    const actual = $(".visor-mini[aria-current=true]", visor);
+    if (actual && !miniaturas.hidden) {
+      miniaturas.scrollLeft = Math.max(0, actual.offsetLeft - (miniaturas.clientWidth - actual.offsetWidth)/2);
     }
-    visor.hidden = false; document.body.style.overflow = "hidden";
-    pintarVisor();
-    $(".visor-cerrar", visor).focus();
   }
-  function moverVisor(n) { visorI = (visorI + n + visorFotos.length) % visorFotos.length; pintarVisor(); }
-  function cerrarVisor() { if (!visor) return; visor.hidden = true; document.body.style.overflow = ""; if (visorOrigen) visorOrigen.focus(); }
+  function crearVisor() {
+    visor = document.createElement("dialog");
+    visor.className = "visor";
+    visor.setAttribute("aria-label", "Visualizador de imágenes");
+    visor.innerHTML = `<header class="visor-cab"><span class="visor-titulo">Galería de imágenes</span><span class="visor-contador"></span><button type="button" class="visor-cerrar" aria-label="Cerrar visualizador">×</button></header>
+      <div class="visor-escena">
+        <button type="button" class="visor-nav ant" aria-label="Foto anterior">‹</button>
+        <div class="visor-marco"><img class="visor-img" alt="" draggable="false"><p class="visor-error" hidden>No se pudo cargar esta imagen. Puedes continuar a la siguiente.</p></div>
+        <button type="button" class="visor-nav sig" aria-label="Foto siguiente">›</button>
+      </div>
+      <div class="visor-inferior"><div class="visor-pie"></div><div class="visor-miniaturas" aria-label="Elegir imagen"></div><p class="visor-ayuda">Desliza o usa las flechas para avanzar</p></div>
+      <span class="sr visor-estado" role="status" aria-live="polite"></span>`;
+    document.body.appendChild(visor);
+    const marco = $(".visor-marco", visor), img = $(".visor-img", visor);
+    img.addEventListener("error", () => { if (visor.open) { img.hidden = true; $(".visor-error", visor).hidden = false; } });
+    visor.addEventListener("click", (e) => {
+      if (e.target.closest(".visor-cerrar") || e.target === visor) cerrarVisor();
+      else if (e.target.closest(".ant")) moverVisor(-1);
+      else if (e.target.closest(".sig")) moverVisor(1);
+      else if (e.target.closest(".visor-mini")) { visorI=Number(e.target.closest(".visor-mini").dataset.indice); pintarVisor(); }
+      else if (e.target.closest(".visor-pie a")) cerrarVisor();
+    });
+    visor.addEventListener("cancel", (e) => { e.preventDefault(); cerrarVisor(); });
+    visor.addEventListener("keydown", (e) => {
+      if(e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); moverVisor(e.key === "ArrowLeft" ? -1 : 1); }
+      else if(e.key === "Home" || e.key === "End") { e.preventDefault(); visorI=e.key === "Home" ? 0 : visorFotos.length-1; pintarVisor(); }
+    });
+    marco.addEventListener("touchstart", (e) => {
+      visorToque = e.touches.length === 1 ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : null;
+    }, {passive:true});
+    marco.addEventListener("touchmove", (e) => { if(e.touches.length !== 1) visorToque=null; }, {passive:true});
+    marco.addEventListener("touchcancel", () => { visorToque=null; }, {passive:true});
+    marco.addEventListener("touchend", (e) => {
+      if (!visorToque || e.touches.length || !e.changedTouches.length) { visorToque=null; return; }
+      const t=e.changedTouches[0], dx=t.clientX-visorToque.x, dy=t.clientY-visorToque.y;
+      visorToque=null;
+      if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.4) moverVisor(dx<0?1:-1);
+    }, {passive:true});
+  }
+  function abrirVisor(fotos, i, origen) {
+    if (!fotos.length) return;
+    if (!visor) crearVisor();
+    if(visor.open) cerrarVisor();
+    visorFotos=fotos; visorI=Math.max(0,Math.min(i,fotos.length-1)); visorOrigen=origen;
+    const varias=fotos.length>1, miniaturas=$(".visor-miniaturas",visor);
+    miniaturas.innerHTML=fotos.map((f,i)=>`<button type="button" class="visor-mini" data-indice="${i}" aria-label="Ir a imagen ${i+1}" aria-current="false"><img src="${esc(f.mini||f.url)}" alt="" loading="lazy"></button>`).join("");
+    miniaturas.hidden=!varias;
+    $$(".visor-nav",visor).forEach(b=>b.hidden=!varias);
+    $(".visor-ayuda",visor).hidden=!varias;
+    visorOverflow=document.body.style.overflow;
+    visor.showModal(); document.body.style.overflow="hidden";
+    pintarVisor();
+    $(".visor-cerrar",visor).focus({preventScroll:true});
+  }
+  function moverVisor(n) {
+    if (!visor || !visor.open || visorFotos.length < 2) return;
+    visorI = (visorI+n+visorFotos.length)%visorFotos.length; pintarVisor();
+  }
+  function cerrarVisor() {
+    if (!visor || !visor.open) return;
+    visor.close(); document.body.style.overflow=visorOverflow; visorToque=null;
+    if(visorOrigen && visorOrigen.isConnected) visorOrigen.focus({preventScroll:true});
+    visorOrigen=null;
+  }
 
   // ---------- Paneles / modales ----------
   const velo = $("#velo");
