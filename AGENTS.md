@@ -83,3 +83,5 @@ Una solicitud puede contener uno o varios bloques de una misma fecha. Los campos
 
 ## Página de enlaces para redes
 `/enlaces/` es el hub público de enlaces del Centro Cultural para la biografía de Instagram. No se enlaza desde la portada y tiene noindex. Sus accesos fijos viven en `enlaces/index.html`; la sección de últimas noticias se actualiza desde `/api/datos.php`, solo con noticias publicadas con cuerpo. Utiliza el agendamiento independiente `/agendar/instagram/` y no crea otra agenda. Los archivos están versionados por el despliegue.
+
+La página /enlaces/ tiene diseño editorial ferroviario (paleta institucional, acceso principal con locomotora animada una vez, carrusel horizontal de próximas actividades reales, últimas noticias con cuerpo). Respeta reducción de movimiento, oculta secciones vacías y no usa datos de respaldo. Conserva la frase descriptiva «Arte, memoria e identidad local en San Bernardo» tomada de la bio, no como eslogan oficialmente acreditado.
