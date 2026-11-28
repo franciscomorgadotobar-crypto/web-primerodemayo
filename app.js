@@ -597,9 +597,11 @@
   });
 
   let visor = null, visorFotos = [], visorI = 0, visorOrigen = null, visorOverflow = "", visorToque = null;
+  let visorVistas = new Set();
   function pintarVisor() {
     const f = visorFotos[visorI];
     if (!f) return;
+    visorVistas.add(visorI);
     const img = $(".visor-img", visor), miniaturas = $(".visor-miniaturas", visor);
     $(".visor-error", visor).hidden = true;
     img.hidden = false;
@@ -624,7 +626,7 @@
         <div class="visor-marco"><img class="visor-img" alt="" draggable="false"><p class="visor-error" hidden>No se pudo cargar esta imagen. Puedes continuar a la siguiente.</p></div>
         <button type="button" class="visor-nav sig" aria-label="Foto siguiente">›</button>
       </div>
-      <div class="visor-inferior"><div class="visor-pie"></div><div class="visor-miniaturas" aria-label="Elegir imagen"></div><p class="visor-ayuda">Desliza o usa las flechas para avanzar</p></div>
+      <div class="visor-inferior"><div class="visor-pie"></div><div class="visor-miniaturas" aria-label="Elegir imagen"></div><div class="visor-opciones"><p class="visor-ayuda">Desliza o usa las flechas para avanzar</p><button type="button" class="visor-aleatorio" aria-label="Mostrar otra imagen al azar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 3 4 4-4 4M18 13l4 4-4 4M2 7h3c6 0 8 10 14 10h3M2 17h3c6 0 8-10 14-10h3"/></svg> Aleatorio</button></div></div>
       <span class="sr visor-estado" role="status" aria-live="polite"></span>`;
     document.body.appendChild(visor);
     const marco = $(".visor-marco", visor), img = $(".visor-img", visor);
@@ -633,6 +635,7 @@
       if (e.target.closest(".visor-cerrar") || e.target === visor) cerrarVisor();
       else if (e.target.closest(".ant")) moverVisor(-1);
       else if (e.target.closest(".sig")) moverVisor(1);
+      else if (e.target.closest(".visor-aleatorio")) fotoAleatoria();
       else if (e.target.closest(".visor-mini")) { visorI=Number(e.target.closest(".visor-mini").dataset.indice); pintarVisor(); }
       else if (e.target.closest(".visor-pie a")) cerrarVisor();
     });
@@ -658,11 +661,12 @@
     if (!visor) crearVisor();
     if(visor.open) cerrarVisor();
     visorFotos=fotos; visorI=Math.max(0,Math.min(i,fotos.length-1)); visorOrigen=origen;
+    visorVistas=new Set();
     const varias=fotos.length>1, miniaturas=$(".visor-miniaturas",visor);
     miniaturas.innerHTML=fotos.map((f,i)=>`<button type="button" class="visor-mini" data-indice="${i}" aria-label="Ir a imagen ${i+1}" aria-current="false"><img src="${esc(f.mini||f.url)}" alt="" loading="lazy"></button>`).join("");
     miniaturas.hidden=!varias;
     $$(".visor-nav",visor).forEach(b=>b.hidden=!varias);
-    $(".visor-ayuda",visor).hidden=!varias;
+    $(".visor-opciones",visor).hidden=!varias;
     visorOverflow=document.body.style.overflow;
     visor.showModal(); document.body.style.overflow="hidden";
     pintarVisor();
@@ -671,6 +675,16 @@
   function moverVisor(n) {
     if (!visor || !visor.open || visorFotos.length < 2) return;
     visorI = (visorI+n+visorFotos.length)%visorFotos.length; pintarVisor();
+  }
+  function fotoAleatoria() {
+    if (!visor || !visor.open || visorFotos.length < 2) return;
+    let candidatas = visorFotos.map((_,i)=>i).filter(i=>!visorVistas.has(i));
+    if (!candidatas.length) {
+      visorVistas = new Set([visorI]);
+      candidatas = visorFotos.map((_,i)=>i).filter(i=>i!==visorI);
+    }
+    visorI = candidatas[Math.floor(Math.random()*candidatas.length)];
+    pintarVisor();
   }
   function cerrarVisor() {
     if (!visor || !visor.open) return;
