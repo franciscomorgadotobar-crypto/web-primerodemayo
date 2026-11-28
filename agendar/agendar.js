@@ -27,7 +27,7 @@
   const ULTIMO = new Date(HOY); ULTIMO.setMonth(ULTIMO.getMonth() + 6);   // hasta 6 meses
 
   let mesRef = new Date(PRIMERO.getFullYear(), PRIMERO.getMonth(), 1);
-  let fechaSel = null, bloqueSel = null;
+  let fechaSel = null, bloquesSel = new Set(), verificacion = null;
   let aprobadas = {};        // "AAAA-MM-DD" -> Set(bloques)
   let apiOk = false;
 
@@ -101,26 +101,25 @@
     const caja = $("#agBloques");
     if (!fechaSel) { caja.hidden = true; return; }
     const f = d(fechaSel), oc = ocupados(f);
-    if (bloqueSel && oc.has(bloqueSel)) bloqueSel = null; // se ocupó mientras miraba
+    for (const b of bloquesSel) if (oc.has(b)) bloquesSel.delete(b); // se ocupó mientras miraba
     caja.hidden = false;
     $("#agFechaTxt").textContent = fmt(f);
     $("#agBloquesLista").innerHTML = BLOQUES.map((b) => {
       const ocu = oc.has(b.id);
-      return `<button type="button" class="ag-bloque" role="radio" data-bloque="${b.id}" aria-checked="${bloqueSel === b.id}" ${ocu ? "disabled" : ""}>
+      return `<button type="button" class="ag-bloque" role="checkbox" data-bloque="${b.id}" aria-checked="${bloquesSel.has(b.id)}" ${ocu ? "disabled" : ""}>
         <span><b>${b.nombre}</b><small>${b.desde} a ${b.hasta} h</small></span>
-        <span class="ag-tag">${ocu ? esc(motivoOcupado(f, b.id)) : "Disponible"}</span></button>`;
+        <span class="ag-tag">${ocu ? esc(motivoOcupado(f, b.id)) : bloquesSel.has(b.id) ? "✓ Seleccionado" : "Disponible"}</span></button>`;
     }).join("");
     pintarElegido();
   }
 
   function pintarElegido() {
     const el = $("#agElegido");
-    if (fechaSel && bloqueSel) {
-      const b = BLOQUES.find((x) => x.id === bloqueSel);
-      el.textContent = `${fmt(d(fechaSel))} · ${b.nombre} (${b.desde} a ${b.hasta} h)`;
+    if (fechaSel && bloquesSel.size) {
+      el.textContent = `${fmt(d(fechaSel))} · ${horariosTxt([...bloquesSel])}`;
       el.classList.remove("vacio");
     } else {
-      el.textContent = fechaSel ? "Elige un horario para la fecha seleccionada." : "Aún no eliges fecha y horario.";
+      el.textContent = fechaSel ? "Elige uno o más horarios para la fecha seleccionada." : "Aún no eliges fecha y horario.";
       el.classList.add("vacio");
     }
   }
@@ -128,18 +127,47 @@
   $("#agCal").addEventListener("click", (e) => {
     const b = e.target.closest("[data-dia]");
     if (!b || b.disabled) return;
-    fechaSel = b.dataset.dia; bloqueSel = null;
+    if (fechaSel !== b.dataset.dia) bloquesSel.clear();
+    fechaSel = b.dataset.dia;
     pintarCal(); pintarBloques();
     if (window.innerWidth < 900) $("#agBloques").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#agBloquesLista").addEventListener("click", (e) => {
     const b = e.target.closest("[data-bloque]");
     if (!b || b.disabled) return;
-    bloqueSel = b.dataset.bloque;
+    if (bloquesSel.has(b.dataset.bloque)) bloquesSel.delete(b.dataset.bloque); else bloquesSel.add(b.dataset.bloque);
     pintarBloques();
   });
   $("#agPrev").addEventListener("click", () => { mesRef.setMonth(mesRef.getMonth() - 1); cargarMes(); });
   $("#agNext").addEventListener("click", () => { mesRef.setMonth(mesRef.getMonth() + 1); cargarMes(); });
+
+  function horariosTxt(ids) { return BLOQUES.filter(b => ids.includes(b.id)).map(b => `${b.nombre} (${b.desde} a ${b.hasta} h)`).join(" · "); }
+  async function cargarVerificacion() {
+    verificacion = null;
+    $("#agHumano").checked = false;
+    $("#agRespuesta").value = "";
+    $("#agPregunta").textContent = "Cargando verificación…";
+    $("#agRespuesta").disabled = true;
+    try {
+      const r = await fetch(API + "verificacion.php", {cache:"no-store"});
+      const x = await r.json();
+      if (!r.ok || !x.ok) throw Error();
+      verificacion = x.token;
+      $("#agPregunta").textContent = x.pregunta;
+      $("#agRespuesta").disabled = false;
+    } catch (_) { $("#agPregunta").textContent = "No se pudo cargar. Pulsa Actualizar."; }
+  }
+  $("#agVerActualizar").addEventListener("click", cargarVerificacion);
+  $("#agCerrarOk").addEventListener("click", () => {
+    $("#agOk").hidden = true;
+    $("#agForm").hidden = false;
+    $("#agForm").reset();
+    $("#agMsg").classList.add("oculto");
+    bloquesSel.clear(); fechaSel = null;
+    pintarCal(); pintarBloques(); pintarElegido();
+    cargarVerificacion();
+    $("#agCal").scrollIntoView({behavior:"smooth",block:"center"});
+  });
 
   // ---------- Envío ----------
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -149,11 +177,12 @@
   $("#agForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const datos = {
-      fecha: fechaSel, bloque: bloqueSel,
+      fecha: fechaSel, bloques: BLOQUES.filter(b => bloquesSel.has(b.id)).map(b => b.id),
+      acepto: $("#agAcepto").checked, humano: $("#agHumano").checked, respuesta: $("#agRespuesta").value.trim(), verificacion: verificacion,
       nombre: $("#agNombre").value.trim(), email: $("#agEmail").value.trim(), telefono: $("#agTel").value.trim(),
       tipo: $("#agTipo").value, motivo: $("#agMotivo").value.trim(), sitio_web: $("#agWeb").value
     };
-    if (!datos.fecha || !datos.bloque) return aviso("Elige una fecha y un horario disponibles en el calendario.");
+    if (!apiOk || !datos.fecha || !datos.bloques.length) return aviso("Elige una fecha y uno o más horarios disponibles en el calendario.");
     if (datos.nombre.length < 3) return aviso("Escribe tu nombre y apellido.");
     if (!emailOk(datos.email)) return aviso("Escribe un correo válido.");
     if (!telOk(datos.telefono)) return aviso("Escribe un teléfono válido (al menos 8 dígitos).");
@@ -161,6 +190,7 @@
     if (datos.motivo.length < 10) return aviso("Cuéntanos el motivo de la solicitud (mínimo 10 caracteres).");
     if (!$("#agAcepto").checked) return aviso("Debes aceptar el uso de tus datos para responder la solicitud.");
 
+    if (!datos.humano || !datos.respuesta || !verificacion) return aviso("Marca No soy un robot y responde la verificación de seguridad.");
     const btn = $("#agEnviar");
     btn.disabled = true; btn.textContent = "Enviando…";
     $("#agMsg").classList.add("oculto");
@@ -168,15 +198,17 @@
       const r = await fetch(`${API}solicitar.php`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) {
-        if (j.codigo === "ocupado") { await cargarMes(true); return aviso("Ese horario acaba de ser reservado. Elige otro, por favor."); }
+        if (j.codigo === "ocupado") { await cargarMes(true); await cargarVerificacion(); return aviso("Uno de los horarios elegidos ya no está disponible. Revisa tu selección."); }
+        await cargarVerificacion();
         return aviso(j.error || "No pudimos enviar tu solicitud. Intenta de nuevo en unos minutos.");
       }
-      const b = BLOQUES.find((x) => x.id === datos.bloque);
-      $("#agOkTxt").textContent = `Recibimos tu solicitud N° ${j.id} para el ${fmt(d(datos.fecha))}, ${b.nombre.toLowerCase()} (${b.desde} a ${b.hasta} h).`;
+      $("#agOkTxt").textContent = `Recibimos tu solicitud N° ${j.id} para el ${fmt(d(datos.fecha))}: ${horariosTxt(datos.bloques)}.`;
+      bloquesSel.clear(); pintarBloques();
       $("#agForm").hidden = true;
       $("#agOk").hidden = false;
       $("#agOk").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
+      await cargarVerificacion();
       aviso("No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.");
     } finally {
       btn.disabled = false; btn.textContent = "Enviar solicitud";
@@ -192,6 +224,7 @@
   }
   pintarElegido();
   cargarMes();
+  cargarVerificacion();
   setInterval(() => { if (!document.hidden) cargarMes(true); }, REFRESCO_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarMes(true); });
 })();

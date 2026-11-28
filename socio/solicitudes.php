@@ -19,7 +19,7 @@ $where = match ($filtro) {
 };
 $orden = in_array($filtro, ['abiertas', 'pendiente', 'info', 'propuesta', 'aprobada'], true) ? 'fecha ASC, id ASC' : 'id DESC';
 $filas = $pdo->query("SELECT id, fecha, bloque, prop_fecha, prop_bloque, tipo, nombre, estado, creada,
-        (SELECT COUNT(*) FROM agenda_solicitudes s2 WHERE s2.fecha = s.fecha AND s2.bloque = s.bloque AND s2.id <> s.id AND s2.estado IN ('pendiente','info','propuesta','aprobada')) AS cruces
+        (SELECT COUNT(*) FROM agenda_solicitudes s2 WHERE s2.fecha = s.fecha AND ((s2.bloque + 0) & (s.bloque + 0)) <> 0 AND s2.id <> s.id AND s2.estado IN ('pendiente','info','propuesta','aprobada')) AS cruces
     FROM agenda_solicitudes s WHERE {$where} ORDER BY {$orden} LIMIT 300")->fetchAll();
 
 cabecera('Solicitudes de espacios', 'solicitudes');
@@ -53,7 +53,7 @@ cabecera('Solicitudes de espacios', 'solicitudes');
       <td><a class="fila" href="solicitud.php?id=<?= (int)$s['id'] ?>"><?= (int)$s['id'] ?></a></td>
       <td><a class="fila" href="solicitud.php?id=<?= (int)$s['id'] ?>"><?= h(fecha_txt($s['fecha'])) ?></a><br>
         <span class="mini muted"><?= h(bloque_txt($s['bloque'])) ?></span>
-        <?php if ($s['estado'] === 'propuesta' && $s['prop_fecha']): ?><br><span class="mini">Propuesta: <?= h(fecha_txt($s['prop_fecha']) . ', ' . BLOQUES[$s['prop_bloque']]['nombre']) ?></span><?php endif; ?>
+        <?php if ($s['estado'] === 'propuesta' && $s['prop_fecha']): ?><br><span class="mini">Propuesta: <?= h(fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque'])) ?></span><?php endif; ?>
         <?php if ($s['cruces'] && in_array($s['estado'], ['pendiente','info','propuesta'], true)): ?><br><span class="mini" style="color:#9b5b00">⚠ <?= (int)$s['cruces'] ?> otra(s) para el mismo horario</span><?php endif; ?>
       </td>
       <td><?= h($s['nombre']) ?></td>

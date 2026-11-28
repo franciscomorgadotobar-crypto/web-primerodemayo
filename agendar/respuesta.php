@@ -25,10 +25,13 @@ if ($valido && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($s['estado'] === 'propuesta' && $accion === 'aceptar') {
         try {
-            // MySQL aplica las asignaciones en orden: primero la clave y la fecha, al final se limpian prop_*.
-            $pdo->prepare("UPDATE agenda_solicitudes SET clave_aprobada = CONCAT(prop_fecha, '|', prop_bloque), fecha = prop_fecha, bloque = prop_bloque,
+            // Los índices únicos por bloque impiden aceptar una propuesta que se solape.
+            if (horario_ocupado($s['prop_fecha'], $s['prop_bloque'], $id)) throw new PDOException('Horario ocupado', 23000);
+            $aceptar = $pdo->prepare("UPDATE agenda_solicitudes SET clave_aprobada = NULL, fecha = prop_fecha, bloque = prop_bloque,
                            estado = 'aprobada', prop_fecha = NULL, prop_bloque = NULL, actualizada = NOW()
-                           WHERE id = ? AND estado = 'propuesta'")->execute([$id]);
+                           WHERE id = ? AND estado = 'propuesta' AND prop_fecha = ? AND prop_bloque = ?");
+            $aceptar->execute([$id, $s['prop_fecha'], $s['prop_bloque']]);
+            if (!$aceptar->rowCount()) { header('Location: respuesta.php?id=' . $id . '&t=' . rawurlencode($t), true, 303); exit; }
             historial($id, 'respuesta', 'Aceptó la fecha propuesta. Quedó aprobada para ' . fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque']) . '.' . ($texto ? "\n{$texto}" : ''), $quien);
             enviar_correo(AVISO_EMAIL, "Solicitud N° {$id}: aceptó la fecha propuesta",
                 "{$quien} aceptó la propuesta para la solicitud N° {$id}.\nQuedó APROBADA: " . fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque']) . "\n"
@@ -38,8 +41,8 @@ if ($valido && $_SERVER['REQUEST_METHOD'] === 'POST') {
             archivo_enviar_enlace(archivo_para_solicitud($st->fetch()));
             $mensaje = '¡Listo! Tu reserva quedó confirmada para el ' . fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque']) . '. Te enviamos por correo el kit de difusión y el enlace para subir tu material.';
         } catch (PDOException $ex) {
-            if ($ex->getCode() !== '23000') throw $ex;
-            $pdo->prepare("UPDATE agenda_solicitudes SET estado = 'pendiente', actualizada = NOW() WHERE id = ?")->execute([$id]);
+            if ((string)$ex->getCode() !== '23000') throw $ex;
+            $pdo->prepare("UPDATE agenda_solicitudes SET estado = 'pendiente', prop_fecha = NULL, prop_bloque = NULL, actualizada = NOW() WHERE id = ? AND estado = 'propuesta'")->execute([$id]);
             historial($id, 'respuesta', 'Quiso aceptar la propuesta, pero ese horario ya había sido reservado. La solicitud volvió a pendiente.', $quien);
             enviar_correo(AVISO_EMAIL, "Solicitud N° {$id}: la fecha propuesta ya no estaba libre",
                 "{$quien} intentó aceptar la propuesta de la solicitud N° {$id}, pero el horario ya estaba reservado.\nLa solicitud volvió a «pendiente».\n\n"

@@ -12,7 +12,7 @@ if (!is_array($in)) responder(['ok' => false, 'error' => 'Solicitud inválida'],
 if (!empty($in['sitio_web'])) responder(['ok' => true, 'id' => 0]);
 
 $fecha    = fecha_valida((string)($in['fecha'] ?? ''));
-$bloque   = (string)($in['bloque'] ?? '');
+$bloque   = implode(',', bloques_validos($in['bloques'] ?? ($in['bloque'] ?? '')));
 $nombre   = limpiar((string)($in['nombre'] ?? ''), 120);
 $email    = limpiar((string)($in['email'] ?? ''), 160);
 $telefono = limpiar((string)($in['telefono'] ?? ''), 40);
@@ -22,12 +22,17 @@ $motivo   = limpiar((string)($in['motivo'] ?? ''), 2000);
 $hoy = new DateTimeImmutable('today');
 if (!$fecha || $fecha <= $hoy || $fecha > $hoy->modify('+6 months')) responder(['ok' => false, 'error' => 'Elige una fecha entre mañana y los próximos 6 meses.'], 422);
 if (in_array($fecha->format('m-d'), CERRADOS, true)) responder(['ok' => false, 'error' => 'El centro está cerrado ese día.'], 422);
-if (!isset(BLOQUES[$bloque])) responder(['ok' => false, 'error' => 'Horario inválido.'], 422);
+if ($bloque === '') responder(['ok' => false, 'error' => 'Horario inválido.'], 422);
 if (mb_strlen($nombre) < 3) responder(['ok' => false, 'error' => 'Escribe tu nombre y apellido.'], 422);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) responder(['ok' => false, 'error' => 'Escribe un correo válido.'], 422);
 if (preg_match_all('/\d/', $telefono) < 8) responder(['ok' => false, 'error' => 'Escribe un teléfono válido.'], 422);
 if ($tipo === '') responder(['ok' => false, 'error' => 'Selecciona el tipo de actividad.'], 422);
 if (mb_strlen($motivo) < 10) responder(['ok' => false, 'error' => 'Cuéntanos el motivo de la solicitud.'], 422);
+
+if (limite_superado('agenda-envios', 15, 10)) responder(['ok'=>false,'error'=>'Demasiados intentos. Intenta más tarde.'],429);
+if (empty($in['acepto'])) responder(['ok' => false, 'error' => 'Debes aceptar el uso de tus datos.'], 422);
+require_once __DIR__ . '/_verificacion.php';
+if (!verificacion_validar($in)) responder(['ok' => false, 'codigo' => 'verificacion', 'error' => 'Completa nuevamente la verificación de seguridad.'], 422);
 
 $pdo = db();
 $ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . config()['db_pass']);
@@ -37,10 +42,11 @@ $st = $pdo->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE ip_hash = ? A
 $st->execute([$ipHash]);
 if ((int)$st->fetchColumn() >= MAX_SOLICITUDES_POR_HORA) responder(['ok' => false, 'error' => 'Recibimos varias solicitudes desde tu conexión. Intenta más tarde.'], 429);
 
-// Revisión en el momento: el bloque no debe estar aprobado para otra solicitud.
-$st = $pdo->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE fecha = ? AND bloque = ? AND estado = 'aprobada'");
-$st->execute([$fecha->format('Y-m-d'), $bloque]);
-if ((int)$st->fetchColumn() > 0) responder(['ok' => false, 'codigo' => 'ocupado', 'error' => 'Ese horario ya está reservado.'], 409);
+// Límite adicional por correo y revisión de todos los bloques en el servidor.
+$st = $pdo->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE email = ? AND creada > (NOW() - INTERVAL 1 HOUR)");
+$st->execute([$email]);
+if ((int)$st->fetchColumn() >= MAX_SOLICITUDES_POR_HORA) responder(['ok' => false, 'error' => 'Recibimos varias solicitudes para este correo. Intenta más tarde.'], 429);
+if (horario_ocupado($fecha->format('Y-m-d'), $bloque)) responder(['ok' => false, 'codigo' => 'ocupado', 'error' => 'Uno de los horarios elegidos ya no está disponible.'], 409);
 
 $token = bin2hex(random_bytes(32));
 $tokenPersona = bin2hex(random_bytes(32));
@@ -51,8 +57,8 @@ $id = (int)$pdo->lastInsertId();
 historial($id, 'creada', 'Solicitud recibida desde la web.', $nombre);
 
 // Otras solicitudes abiertas para el mismo bloque (informativo).
-$st = $pdo->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE fecha = ? AND bloque = ? AND estado IN ('pendiente','info','propuesta') AND id <> ?");
-$st->execute([$fecha->format('Y-m-d'), $bloque, $id]);
+$st = $pdo->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE fecha = ? AND ((bloque + 0) & ?) <> 0 AND estado IN ('pendiente','info','propuesta') AND id <> ?");
+$st->execute([$fecha->format('Y-m-d'), bloques_mascara($bloque), $id]);
 $otras = (int)$st->fetchColumn();
 
 $link = url_base() . "/socio/solicitud.php?id={$id}";

@@ -41,7 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     elseif ($accion === 'aprobar' && $abierta) {
         try {
-            $cambiarEstado('aprobada', ['clave_aprobada' => $s['fecha'] . '|' . $s['bloque'], 'prop_fecha' => null, 'prop_bloque' => null]);
+            if (horario_ocupado($s['fecha'], $s['bloque'], $id)) throw new PDOException('Horario ocupado', 23000);
+            $cambiarEstado('aprobada', ['clave_aprobada' => null, 'prop_fecha' => null, 'prop_bloque' => null]);
             historial($id, 'estado', 'Aprobada.' . ($msg ? "\nMensaje a la persona: {$msg}" : ''), $autor, (int)$u['id']);
             // Carpeta para el material de difusión y registro (Manual de difusión): el enlace va en el mismo correo.
             $carpeta = archivo_para_solicitud($s);
@@ -50,19 +51,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             historial($id, 'estado', 'Se creó la carpeta de material y se envió el kit de difusión.', $autor, (int)$u['id']);
             aviso('Solicitud aprobada: el horario quedó ocupado en la web, se avisó a la persona y se le envió el kit de difusión con su carpeta para subir material.');
         } catch (PDOException $e) {
-            if ($e->getCode() !== '23000') throw $e;
+            if ((string)$e->getCode() !== '23000') throw $e;
             aviso('No se pudo aprobar: ese horario ya está aprobado para otra solicitud. Puedes proponer otra fecha.', 'error');
         }
     }
 
     elseif ($accion === 'proponer' && $abierta) {
         $pf = fecha_valida((string)($_POST['prop_fecha'] ?? ''));
-        $pb = (string)($_POST['prop_bloque'] ?? '');
+        $pb = implode(',', bloques_validos($_POST['prop_bloque'] ?? []));
         $hoy = new DateTimeImmutable('today');
         if (!$pf || $pf <= $hoy) aviso('Elige una fecha futura para proponer.', 'error');
-        elseif (!isset(BLOQUES[$pb])) aviso('Elige el horario a proponer.', 'error');
+        elseif ($pb === '') aviso('Elige el horario a proponer.', 'error');
         elseif (in_array($pf->format('m-d'), CERRADOS, true)) aviso('El centro está cerrado ese día.', 'error');
-        elseif (bloque_aprobado($pf->format('Y-m-d'), $pb, $id)) aviso('Ese horario ya está aprobado para otra solicitud.', 'error');
+        elseif (horario_ocupado($pf->format('Y-m-d'), $pb, $id)) aviso('Ese horario ya está aprobado para otra solicitud.', 'error');
         else {
             $cambiarEstado('propuesta', ['prop_fecha' => $pf->format('Y-m-d'), 'prop_bloque' => $pb]);
             $txt = 'Propuesta: ' . $detalle($pf->format('Y-m-d'), $pb) . ($msg ? "\n{$msg}" : '');
@@ -124,8 +125,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $hist = $pdo->prepare("SELECT * FROM agenda_historial WHERE solicitud_id = ? ORDER BY creada, id");
 $hist->execute([$id]);
 $hist = $hist->fetchAll();
-$cruces = $pdo->prepare("SELECT id, nombre, estado FROM agenda_solicitudes WHERE fecha = ? AND bloque = ? AND id <> ? AND estado IN ('pendiente','info','propuesta','aprobada')");
-$cruces->execute([$s['fecha'], $s['bloque'], $id]);
+$cruces = $pdo->prepare("SELECT id, nombre, estado FROM agenda_solicitudes WHERE fecha = ? AND ((bloque + 0) & ?) <> 0 AND id <> ? AND estado IN ('pendiente','info','propuesta','aprobada')");
+$cruces->execute([$s['fecha'], bloques_mascara($s['bloque']), $id]);
 $cruces = $cruces->fetchAll();
 $manana = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
 $etiquetaTipo = ['creada' => 'Recibida', 'estado' => 'Cambio de estado', 'nota' => 'Nota', 'mensaje' => 'Pregunta a la persona', 'respuesta' => 'Respuesta de la persona', 'propuesta' => 'Otra fecha propuesta'];
@@ -165,7 +166,7 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
       <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="aprobar">
         <label class="label" for="m1">Mensaje para la persona (opcional)</label>
         <textarea class="field" id="m1" name="mensaje" placeholder="Ej.: Te esperamos 15 minutos antes para abrir la sala."></textarea>
-        <button class="btn btnred btnblock" type="submit">Aprobar <?= h(BLOQUES[$s['bloque']]['nombre']) ?> del <?= h(date('d-m-Y', strtotime($s['fecha']))) ?></button>
+        <button class="btn btnred btnblock" type="submit">Aprobar <?= h(bloque_txt($s['bloque'])) ?> del <?= h(date('d-m-Y', strtotime($s['fecha']))) ?></button>
       </form>
     </details>
     <details class="accion">
@@ -173,8 +174,8 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
       <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="proponer">
         <div class="dos">
           <div><label class="label" for="pf">Fecha</label><input class="field" id="pf" type="date" name="prop_fecha" min="<?= h($manana) ?>" required></div>
-          <div><label class="label" for="pb">Horario</label><select class="field" id="pb" name="prop_bloque" required>
-            <?php foreach (BLOQUES as $k => $b): ?><option value="<?= h($k) ?>"><?= h(bloque_txt($k)) ?></option><?php endforeach; ?></select></div>
+          <div id="pb"><span class="label">Horarios (puedes marcar varios)</span>
+            <?php foreach (BLOQUES as $k => $b): ?><label class="check"><input type="checkbox" name="prop_bloque[]" value="<?= h($k) ?>" <?= in_array($k, bloques_validos($s['prop_bloque'] ?? $s['bloque']), true) ? 'checked' : '' ?>> <?= h(bloque_txt($k)) ?></label><?php endforeach; ?></div>
         </div>
         <p class="mini" id="pfAviso" style="color:#9b5b00" hidden></p>
         <label class="label" for="m2">Mensaje para la persona (opcional)</label>
@@ -252,6 +253,7 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
 </div>
 
 <script src="../datos-agenda.js"></script>
+<script src="../api/datos.php"></script>
 <script>
 // Aviso si la fecha propuesta coincide con un evento publicado en la agenda.
 (function () {
@@ -261,10 +263,10 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
   function m(h) { var p = h.split(':'); return +p[0] * 60 + (+p[1] || 0); }
   function revisar() {
     var evs = CCPM_AGENDA.actividades.filter(function (e) {
-      if (e.dia !== f.value) return false;
+      if (e.externa || e.dia !== f.value || !b.querySelector('input:checked')) return false;
       if (!e.hora) return true;
-      var i = m(e.hora), fin = e.horaFin ? m(e.horaFin) : i + 120, r = R[b.value];
-      return i < r[1] && fin > r[0];
+      var i = m(e.hora), fin = e.horaFin ? m(e.horaFin) : i + 120;
+      return Array.from(b.querySelectorAll('input:checked')).some(function(x){ var r = R[x.value]; return i < r[1] && fin > r[0]; });
     });
     a.hidden = !evs.length;
     a.textContent = evs.length ? '⚠ Ese horario coincide con un evento de la agenda: ' + evs.map(function (e) { return e.titulo; }).join(', ') : '';

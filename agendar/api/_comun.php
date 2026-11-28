@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 9;
+const ESQUEMA_VERSION = 10;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -294,6 +294,19 @@ function migrar(PDO $pdo): void {
             KEY ix_creada (creada)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
+    if ($v < 10) {
+        // SET conserva los valores históricos de un bloque. Índices únicos por fecha y bloque
+        // garantizan que las aprobaciones simultáneas no puedan solaparse.
+        $pdo->exec("ALTER TABLE agenda_solicitudes
+            MODIFY bloque SET('manana','tarde','noche') NOT NULL,
+            MODIFY prop_bloque SET('manana','tarde','noche') NULL,
+            ADD COLUMN reserva_manana DATE GENERATED ALWAYS AS (CASE WHEN estado = 'aprobada' AND (bloque + 0 & 1) <> 0 THEN fecha ELSE NULL END) STORED,
+            ADD COLUMN reserva_tarde DATE GENERATED ALWAYS AS (CASE WHEN estado = 'aprobada' AND (bloque + 0 & 2) <> 0 THEN fecha ELSE NULL END) STORED,
+            ADD COLUMN reserva_noche DATE GENERATED ALWAYS AS (CASE WHEN estado = 'aprobada' AND (bloque + 0 & 4) <> 0 THEN fecha ELSE NULL END) STORED,
+            ADD UNIQUE KEY uq_reserva_manana (reserva_manana),
+            ADD UNIQUE KEY uq_reserva_tarde (reserva_tarde),
+            ADD UNIQUE KEY uq_reserva_noche (reserva_noche)");
+    }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
 
@@ -325,11 +338,41 @@ function enlace_persona(array $s): string {
     return url_base() . "/agendar/respuesta.php?id={$s['id']}&t={$t}";
 }
 
-/* ¿Hay otra solicitud aprobada en ese bloque? */
+/* Bloques de una solicitud, ordenados según la jornada. */
+function bloques_validos($valor): array {
+    $a = is_array($valor) ? $valor : (is_string($valor) ? explode(',', $valor) : []);
+    if (!$a || count($a) > 3) return [];
+    foreach ($a as $b) if (!is_string($b) || !isset(BLOQUES[$b])) return [];
+    return array_values(array_intersect(array_keys(BLOQUES), $a));
+}
+function bloques_mascara(string $b): int {
+    $m = 0;
+    foreach (array_keys(BLOQUES) as $i => $k) if (in_array($k, bloques_validos($b), true)) $m |= 1 << $i;
+    return $m;
+}
 function bloque_aprobado(string $fecha, string $bloque, int $excluirId = 0): bool {
-    $st = db()->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE clave_aprobada = ? AND id <> ?");
-    $st->execute([$fecha . '|' . $bloque, $excluirId]);
+    $st = db()->prepare("SELECT COUNT(*) FROM agenda_solicitudes WHERE fecha = ? AND estado = 'aprobada' AND ((bloque + 0) & ?) <> 0 AND id <> ?");
+    $st->execute([$fecha, bloques_mascara($bloque), $excluirId]);
     return (int)$st->fetchColumn() > 0;
+}
+/* Los eventos externos no ocupan el recinto. Sin hora, se bloquea el día completo. */
+function bloque_evento(string $fecha, string $bloque): bool {
+    $st = db()->prepare("SELECT datos FROM contenidos WHERE tipo = 'evento' AND estado = 'publicado'");
+    $min = static function (string $h): int { $p = explode(':', $h); return (int)$p[0] * 60 + (int)($p[1] ?? 0); };
+    foreach ($st->fetchAll() as $fila) {
+        $a = json_decode($fila['datos'], true) ?: [];
+        if (($a['dia'] ?? '') !== $fecha || !empty($a['externa'])) continue;
+        if (empty($a['hora'])) return true;
+        $ini = $min($a['hora']); $fin = !empty($a['horaFin']) ? $min($a['horaFin']) : $ini + 120;
+        foreach (bloques_validos($bloque) as $k) {
+            $b = BLOQUES[$k];
+            if ($ini < $min($b['hasta']) && $fin > $min($b['desde'])) return true;
+        }
+    }
+    return false;
+}
+function horario_ocupado(string $fecha, string $bloque, int $excluirId = 0): bool {
+    return bloque_aprobado($fecha, $bloque, $excluirId) || bloque_evento($fecha, $bloque);
 }
 
 function responder(array $datos, int $codigo = 200): void {
@@ -354,8 +397,11 @@ function fecha_txt(string $iso): string {
 }
 
 function bloque_txt(string $b): string {
-    $x = BLOQUES[$b];
-    return "{$x['nombre']} ({$x['desde']} a {$x['hasta']} h)";
+    $partes = [];
+    foreach (bloques_validos($b) as $k) {
+        $x = BLOQUES[$k]; $partes[] = "{$x['nombre']} ({$x['desde']} a {$x['hasta']} h)";
+    }
+    return implode(' · ', $partes);
 }
 
 /* ================= CORREOS =================

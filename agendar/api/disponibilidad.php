@@ -16,4 +16,6 @@ $st = db()->prepare("SELECT DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha, bloque
                      WHERE estado = 'aprobada' AND fecha BETWEEN ? AND ?
                      ORDER BY fecha, bloque");
 $st->execute([$desde->format('Y-m-d'), $hasta->format('Y-m-d')]);
-responder(['ok' => true, 'ocupados' => $st->fetchAll()]);
+$ocupados = [];
+foreach ($st->fetchAll() as $fila) foreach (bloques_validos($fila['bloque']) as $b) $ocupados[] = ['fecha' => $fila['fecha'], 'bloque' => $b];
+responder(['ok' => true, 'ocupados' => $ocupados]);
