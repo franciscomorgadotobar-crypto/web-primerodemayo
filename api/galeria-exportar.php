@@ -1,6 +1,6 @@
 <?php
-require dirname(__DIR__) . '/agendar/api/_comun.php';
-require __DIR__ . '/_galeria_zip.php';
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') galeria_zip_error(405, 'Método no permitido.');
-if (limite_superado('galeria-zip-publica', 6, 10)) galeria_zip_error(429, 'Demasiadas descargas. Vuelve a intentarlo en unos minutos.');
-galeria_zip(db(), false, (string)($_GET['modo'] ?? 'carpetas'), (string)($_GET['alcance'] ?? 'todas'));
+/* La exportación masiva es interna: usar /socio/medios.php (sesión + POST + CSRF). */
+http_response_code(403);
+header('Content-Type: text/plain; charset=utf-8');
+header('Cache-Control: no-store');
+exit('La exportación de imágenes está disponible únicamente en Soy socio.');

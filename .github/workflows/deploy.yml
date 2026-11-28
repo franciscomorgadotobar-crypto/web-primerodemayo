@@ -21,6 +21,8 @@ jobs:
           node --check socio/editor-formato.js
           node --check app.js
           php -l socio/editar.php
+          php -l api/galeria-exportar.php
+          php -l socio/medios-exportar.php
           node --check agendar/agendar.js
           node --check enlaces/enlaces.js
           for f in agendar/api/_comun.php agendar/api/_verificacion.php agendar/api/verificacion.php agendar/api/solicitar.php agendar/api/disponibilidad.php agendar/respuesta.php socio/solicitud.php socio/solicitudes.php; do php -l "$f" || exit 1; done

@@ -261,18 +261,22 @@
       return `${banner("Galería", "Fotos de las actividades, exposiciones y encuentros del centro.", "f-gris")}
       <section class="seccion"><div class="contenedor">
         ${fotos.length ? `
-        ${cats.length > 2 ? `<div class="filtros" role="group" aria-label="Filtrar fotos">${cats.map(([k, t], i) => `<button type="button" data-filtro-foto="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>` : ""}
-        <div class="galeria-export-barra">
-          <div class="galeria-ver"><p class="galeria-total" id="galTotal">${fotos.length} fotos</p><button type="button" class="btn btn-rojo" id="galAbrirCarrusel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg> Ver carrusel</button></div>
-          <details class="galeria-export"><summary class="btn btn-negro">Exportar imágenes</summary>
-            <form method="get" action="/api/galeria-exportar.php" class="galeria-export-form">
-              <label>Imágenes<select name="alcance" id="galExportAlcance"><option value="todas">Todas las imágenes</option>${cats.filter(([k]) => k !== "todas").map(([k,t]) => `<option value="${k === "actividad" ? "evento" : esc(k)}">${esc(t)}</option>`).join("")}</select></label>
-              <label>Organización del ZIP<select name="modo"><option value="carpetas">Por carpetas con nombre</option><option value="plano">Todas juntas, sin carpetas</option></select></label>
-              <p>Incluye solo fotos publicadas, en su tamaño disponible en la web.</p>
-              <button class="btn btn-rojo" type="submit">Descargar ZIP</button>
-            </form>
-          </details>
-        </div>
+        <section class="galeria-carrusel" id="galCarrusel" aria-label="Carrusel de fotografías">
+          <div class="galeria-escena" id="galEscena" tabindex="0" aria-label="Usa las flechas o desliza para cambiar de fotografía">
+            <img id="galFoto" src="${esc(fotos[0].url)}" alt="${esc(fotos[0].alt || fotos[0].titulo)}" draggable="false">
+            <button class="gal-flecha gal-ant" type="button" data-gal-paso="-1" aria-label="Foto anterior" ${fotos.length<2?"hidden":""}>‹</button>
+            <button class="gal-flecha gal-sig" type="button" data-gal-paso="1" aria-label="Foto siguiente" ${fotos.length<2?"hidden":""}>›</button>
+          </div>
+          <div class="galeria-carrusel-pie">
+            <div class="galeria-descripcion"><b id="galTitulo">${esc(fotos[0].titulo)}</b><span id="galPosicion" aria-live="polite">1 / ${fotos.length}</span></div>
+            <div class="galeria-acciones">
+              <button type="button" class="gal-azar" id="galAleatorio" ${fotos.length<2?"hidden":""} aria-label="Mostrar foto aleatoria"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m18 3 4 4-4 4M18 13l4 4-4 4M2 7h3c6 0 8 10 14 10h3M2 17h3c6 0 8-10 14-10h3"/></svg> Aleatorio</button>
+              <button type="button" class="btn btn-rojo" id="galAbrirCarrusel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg> Presentar</button>
+            </div>
+          </div>
+        </section>
+        ${cats.length > 2 ? `<div class="filtros galeria-filtros" role="group" aria-label="Filtrar fotos">${cats.map(([k,t],i)=>`<button type="button" data-filtro-foto="${k}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>` : ""}
+        <p class="galeria-total" id="galTotal">${fotos.length} fotos</p>
         <div class="galeria-grande" id="galGrid">${fotos.map((f, i) => `<button type="button" class="gal-item" data-foto="${i}" data-cat="${f.cat}" aria-label="Ver foto: ${esc(f.titulo)}">
             <img src="${esc(f.mini)}" alt="${esc(f.alt || f.titulo)}" loading="lazy"><span class="gal-pie"><b>${esc(f.titulo)}</b>${f.fecha ? `<small>${esc(fmtCorto(d(f.fecha)))}</small>` : ""}</span></button>`).join("")}</div>`
         : `<p class="vacio">Pronto publicaremos fotos de nuestras actividades. Mientras tanto, revisa nuestro <a href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:700">Instagram</a>.</p>`}
@@ -472,6 +476,7 @@
     if (typeof cerrarVisor === "function") cerrarVisor();
     app.innerHTML = html;
     iniciarCarruseles();
+    iniciarGaleriaVisible();
     iniciarRota();
     observarAparece();
     $$(".nav-principal a").forEach((a) => a.classList.toggle("activo", a.dataset.ruta === ruta || (a.dataset.ruta === "exposiciones" && ruta === "exposicion") || (a.dataset.ruta === "actividades" && ruta === "actividad")));
@@ -620,6 +625,38 @@
     $("#gridActs").innerHTML = lista.map(tarjetaAct).join("") || `<p class="vacio">No hay actividades en esta categoría.</p>`;
   });
 
+  // Carrusel visible: la selección coincide con los filtros de la cuadrícula.
+  let galFotos=[], galI=0, galVistas=new Set();
+  function pintarGaleriaVisible() {
+    const f=galFotos[galI], foto=$("#galFoto");
+    if(!f||!foto)return;
+    foto.src=f.url; foto.alt=f.alt||f.titulo;
+    $("#galTitulo").textContent=f.titulo;
+    $("#galPosicion").textContent=(galI+1)+" / "+galFotos.length;
+    galVistas.add(galI);
+    $("[data-gal-paso],#galAleatorio").forEach(b=>b.hidden=galFotos.length<2);
+  }
+  function moverGaleriaVisible(n) {
+    if(galFotos.length<2)return;
+    galI=(galI+n+galFotos.length)%galFotos.length; pintarGaleriaVisible();
+  }
+  function azarGaleriaVisible() {
+    if(galFotos.length<2)return;
+    let opciones=galFotos.map((_,i)=>i).filter(i=>!galVistas.has(i));
+    if(!opciones.length){galVistas=new Set([galI]);opciones=galFotos.map((_,i)=>i).filter(i=>i!==galI)}
+    galI=opciones[Math.floor(Math.random()*opciones.length)];pintarGaleriaVisible();
+  }
+  function iniciarGaleriaVisible() {
+    galFotos=[];galI=0;galVistas=new Set();
+    const escena=$("#galEscena");if(!escena)return;
+    galFotos=fotosPublicas();pintarGaleriaVisible();
+    let toque=null;
+    escena.addEventListener("touchstart",e=>{toque=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+    escena.addEventListener("touchmove",e=>{if(e.touches.length!==1)toque=null},{passive:true});
+    escena.addEventListener("touchcancel",()=>{toque=null},{passive:true});
+    escena.addEventListener("touchend",e=>{if(!toque||e.touches.length||!e.changedTouches.length){toque=null;return}const t=e.changedTouches[0],dx=t.clientX-toque.x,dy=t.clientY-toque.y;toque=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)moverGaleriaVisible(dx<0?1:-1)},{passive:true});
+    escena.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();moverGaleriaVisible(e.key==="ArrowLeft"?-1:1)}});
+  }
   // Galería: filtros y visor compartido (galería general y fotos de cada publicación).
   app.addEventListener("click", (ev) => {
     const f = ev.target.closest("[data-filtro-foto]");
@@ -629,16 +666,19 @@
       let n = 0;
       $$("#galGrid .gal-item").forEach((it) => { const ver = k === "todas" || it.dataset.cat === k; it.hidden = !ver; n += ver; });
       $("#galTotal").textContent = `${n} fotos`;
-      const alcance = $("#galExportAlcance");
-      if (alcance) alcance.value = k === "actividad" ? "evento" : k;
+      galFotos=fotosPublicas().filter(foto=>k==="todas"||foto.cat===k);
+      galI=0;galVistas=new Set();pintarGaleriaVisible();
       return;
     }
+    const pasoGal=ev.target.closest("[data-gal-paso]");
+    if(pasoGal){moverGaleriaVisible(Number(pasoGal.dataset.galPaso));return}
+    if(ev.target.closest("#galAleatorio")){azarGaleriaVisible();return}
     const inicio = ev.target.closest("#galAbrirCarrusel");
     const it = ev.target.closest("#galGrid [data-foto]");
     if (inicio || it) {
       const visibles = $$("#galGrid .gal-item:not([hidden])").map((x) => +x.dataset.foto);
       const todas = fotosPublicas();
-      abrirVisor(visibles.map((k) => todas[k]), it ? visibles.indexOf(+it.dataset.foto) : 0, inicio || it);
+      abrirVisor(visibles.map((k) => todas[k]), it ? visibles.indexOf(+it.dataset.foto) : galI, inicio || it);
       return;
     }
     const foto = ev.target.closest("[data-foto-pub]");
