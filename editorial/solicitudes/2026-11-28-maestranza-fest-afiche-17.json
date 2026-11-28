@@ -1,0 +1,19 @@
+{
+  "accion": "guardar",
+  "id": 17,
+  "estado": "publicado",
+  "titulo": "Maestranza Fest",
+  "datos": {
+    "tipo": "Concierto",
+    "cat": "musica",
+    "dia": "2026-11-28",
+    "hora": "19:00",
+    "lugar": "Centro Cultural Primero de Mayo, San Bernardo",
+    "desc": "Maestranza Fest llega a San Bernardo con música en vivo, venta de comestibles y bebestibles y entradas desde $3.000. Presenta Ensamble Maestranza."
+  },
+  "cuerpo": "[CCPM-FORMATO-1]\n<p>Este sábado 28 de noviembre se realizará Maestranza Fest, una jornada de encuentro y música en vivo presentada por Ensamble Maestranza.</p><p>Distintas bandas compartirán sus propuestas musicales en el Centro Cultural Primero de Mayo, desde las 19:00 horas. Durante la jornada habrá venta de comestibles y bebestibles.</p><h2>Entradas</h2><ul><li>1 entrada: $3.000.</li><li>2 entradas: $5.000.</li></ul><p>Venta de entradas a través de PortalTickets. Los valores están sujetos al cargo por servicio de la ticketera.</p><p><a href=\"https://www.portaldisc.com/evento/maestranzafest\">Comprar entradas en PortalTickets</a></p>",
+  "imagen": {
+    "url": "https://img.vamoh.cl/events/51f9a45f-2db3-4f04-9259-bdf252dd8593.webp?v=4ff9b078",
+    "alt": "Afiche Maestranza Fest, presentado por Ensamble Maestranza, sábado 28 de noviembre a partir de las 19:00 horas."
+  }
+}
