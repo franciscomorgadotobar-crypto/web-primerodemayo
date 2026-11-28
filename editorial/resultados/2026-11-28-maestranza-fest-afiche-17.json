@@ -1,0 +1,28 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-maestranza-fest-afiche-17.json",
+  "procesada": "2026-11-28T17:50:04+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 124,
+      "url": "https://culturasanbernardo.cl/media/2026/11/48e2ebe494275be2.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/11/48e2ebe494275be2-mini.webp",
+      "http": 201
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 17,
+    "tipo": "evento",
+    "slug": "ensamble-maestranza",
+    "titulo": "Maestranza Fest",
+    "estado": "publicado",
+    "fecha": "2026-11-28",
+    "actualizado": "2026-11-28 17:50:06",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=17",
+    "url_publica": "https://culturasanbernardo.cl/actividad/ensamble-maestranza",
+    "http": 200
+  },
+  "ok": true
+}
