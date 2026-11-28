@@ -144,18 +144,22 @@
   function horariosTxt(ids) { return BLOQUES.filter(b => ids.includes(b.id)).map(b => `${b.nombre} (${b.desde} a ${b.hasta} h)`).join(" · "); }
   async function cargarVerificacion() {
     verificacion = null;
-    $("#agHumano").checked = false;
-    $("#agRespuesta").value = "";
-    $("#agPregunta").textContent = "Cargando verificación…";
-    $("#agRespuesta").disabled = true;
+    const casilla = $("#agHumano");
+    casilla.checked = false;
+    casilla.disabled = true;
+    $("#agVerEstado").textContent = "Cargando…";
+    $("#agVerActualizar").hidden = true;
     try {
       const r = await fetch(API + "verificacion.php", {cache:"no-store"});
       const x = await r.json();
-      if (!r.ok || !x.ok) throw Error();
+      if (!r.ok || !x.ok || !x.token) throw Error();
       verificacion = x.token;
-      $("#agPregunta").textContent = x.pregunta;
-      $("#agRespuesta").disabled = false;
-    } catch (_) { $("#agPregunta").textContent = "No se pudo cargar. Pulsa Actualizar."; }
+      casilla.disabled = false;
+      $("#agVerEstado").textContent = "";
+    } catch (_) {
+      $("#agVerEstado").textContent = "No se pudo cargar la verificación.";
+      $("#agVerActualizar").hidden = false;
+    }
   }
   $("#agVerActualizar").addEventListener("click", cargarVerificacion);
   $("#agCerrarOk").addEventListener("click", () => {
@@ -178,7 +182,7 @@
     e.preventDefault();
     const datos = {
       fecha: fechaSel, bloques: BLOQUES.filter(b => bloquesSel.has(b.id)).map(b => b.id),
-      acepto: $("#agAcepto").checked, humano: $("#agHumano").checked, respuesta: $("#agRespuesta").value.trim(), verificacion: verificacion,
+      acepto: $("#agAcepto").checked, humano: $("#agHumano").checked, verificacion: verificacion,
       nombre: $("#agNombre").value.trim(), email: $("#agEmail").value.trim(), telefono: $("#agTel").value.trim(),
       tipo: $("#agTipo").value, motivo: $("#agMotivo").value.trim(), sitio_web: $("#agWeb").value
     };
@@ -190,7 +194,7 @@
     if (datos.motivo.length < 10) return aviso("Cuéntanos el motivo de la solicitud (mínimo 10 caracteres).");
     if (!$("#agAcepto").checked) return aviso("Debes aceptar el uso de tus datos para responder la solicitud.");
 
-    if (!datos.humano || !datos.respuesta || !verificacion) return aviso("Marca No soy un robot y responde la verificación de seguridad.");
+    if (!datos.humano || !verificacion) return aviso("Marca la casilla No soy un robot.");
     const btn = $("#agEnviar");
     btn.disabled = true; btn.textContent = "Enviando…";
     $("#agMsg").classList.add("oculto");

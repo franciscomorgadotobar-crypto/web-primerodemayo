@@ -94,10 +94,9 @@
           <div class="campo ancho"><label for="agMotivo">Motivo de la solicitud *</label><textarea id="agMotivo" name="motivo" rows="5" required maxlength="2000" placeholder="Cuéntanos qué actividad quieres hacer, cuántas personas asistirán y qué necesitas."></textarea></div>
           <div class="ag-trampa" aria-hidden="true"><label for="agWeb">No completar</label><input id="agWeb" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           <div class="ag-verificacion ancho">
-            <label class="ag-check"><input type="checkbox" id="agHumano" required> No soy un robot</label>
-            <label for="agRespuesta" id="agPregunta">Cargando verificación…</label>
-            <div class="ag-ver-fila"><input id="agRespuesta" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="agPregunta" placeholder="Respuesta" disabled><button type="button" id="agVerActualizar" class="btn btn-borde">Actualizar</button></div>
-            <small>Completa esta verificación para evitar solicitudes automáticas.</small>
+            <label class="ag-check"><input type="checkbox" id="agHumano" required disabled> No soy un robot</label>
+            <span id="agVerEstado" role="status" class="ag-ver-estado"></span>
+            <button type="button" id="agVerActualizar" class="btn btn-borde" hidden>Reintentar</button>
           </div>
           <label class="ag-check ancho"><input type="checkbox" id="agAcepto" required> Acepto que el centro use estos datos solo para responder mi solicitud.</label>
         </div>
