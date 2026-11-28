@@ -1,0 +1,15 @@
+{
+  "accion": "guardar",
+  "id": 17,
+  "estado": "publicado",
+  "titulo": "Maestranza Fest",
+  "datos": {
+    "tipo": "Concierto",
+    "cat": "musica",
+    "dia": "2026-11-28",
+    "hora": "19:00",
+    "lugar": "Centro Cultural Primero de Mayo",
+    "desc": "Encuentro de música en vivo con Ensamble Maestranza, Ytssa, Los Bekas y Tonos de mi Tierra. Entradas desde $3.000 más cargo."
+  },
+  "cuerpo": "[CCPM-FORMATO-1]\n<p>Este sábado 28 de noviembre, el Centro Cultural Primero de Mayo recibe Maestranza Fest, una jornada de música en vivo que reúne a artistas de distintos estilos.</p><p>La programación incluye a Ensamble Maestranza, Ytssa, Los Bekas y Tonos de mi Tierra. Durante el encuentro habrá venta de alimentos y bebidas.</p><h2>Entradas</h2><ul><li>Entrada individual: $3.000 más cargo por servicio.</li><li>Promoción para dos personas: $5.000 más cargo por servicio.</li></ul><p>Actividad para todas las edades. Los niños y niñas requieren entrada a partir de los 8 años.</p><p><strong>Fecha y lugar:</strong> sábado 28 de noviembre de 2026, desde las 19:00 horas, en Primero de Mayo 147, San Bernardo.</p><p><a href=\"https://www.portaldisc.com/evento/maestranzafest\">Comprar entradas en PortalTickets</a></p>"
+}
