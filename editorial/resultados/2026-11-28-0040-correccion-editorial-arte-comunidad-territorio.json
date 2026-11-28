@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-0040-correccion-editorial-arte-comunidad-territorio.json",
+  "procesada": "2026-11-28T03:40:29+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 45,
+    "tipo": "noticia",
+    "slug": "arte-comunidad-y-territorio-2026",
+    "titulo": "Arte, comunidad y territorio: encuentro cultural en la Plaza Ángel Guarello",
+    "estado": "publicado",
+    "fecha": "2026-11-28",
+    "actualizado": "2026-11-28 03:40:30",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=45",
+    "url_publica": "https://culturasanbernardo.cl/noticia/arte-comunidad-y-territorio-2026",
+    "http": 200
+  },
+  "ok": true
+}
