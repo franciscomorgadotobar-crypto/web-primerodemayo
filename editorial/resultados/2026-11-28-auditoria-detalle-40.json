@@ -1,0 +1,33 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-40.json",
+  "procesada": "2026-11-28T03:48:17+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 40,
+      "tipo": "evento",
+      "slug": "la-maestranza-que-vivimos",
+      "titulo": "La Maestranza que vivimos",
+      "estado": "publicado",
+      "fecha": "2026-11-27",
+      "actualizado": "2026-11-24 15:14:12",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=40",
+      "url_publica": "https://culturasanbernardo.cl/actividad/la-maestranza-que-vivimos",
+      "datos": {
+        "tipo": "Conversatorio ciudadano",
+        "cat": "actividades",
+        "dia": "2026-11-27",
+        "hora": "19:00",
+        "horaFin": "21:00",
+        "lugar": "Plaza La Lata, sede social del Parque Ernesto Merino Segura",
+        "desc": "Un encuentro ciudadano para recuperar la memoria colectiva de la Maestranza y sus barrios, compartiendo fotografías, documentos, recuerdos e historias entre vecinos y vecinas."
+      },
+      "cuerpo": "La Maestranza que vivimos\r\n\r\nSegundo Conversatorio Ciudadano\r\n\r\nEngranaje Maestrancino invita a vecinos, vecinas y organizaciones del territorio a participar en un encuentro dedicado a recuperar y compartir la memoria de la Maestranza y sus barrios.\r\n\r\nSerá una oportunidad para reencontrarnos con nuestra historia, conversar y reconstruir colectivamente los recuerdos que forman parte de nuestra identidad.\r\n\r\nTrae tus recuerdos\r\n\r\nSi tienes fotografías, recortes o documentos históricos de la Maestranza en tu álbum familiar o archivo personal, te invitamos a compartirlos y contribuir a la construcción de nuestra memoria colectiva.\r\n\r\nInformación de la actividad\r\n\r\n- Fecha: viernes 27 de noviembre de 2026.\r\n- Horario: 19:00 a 21:00 horas.\r\n- Lugar: Plaza La Lata, sede social del Parque Ernesto Merino Segura.\r\n- Entrada libre, sin necesidad de firmar documentos.\r\n\r\nConvoca: Engranaje Maestrancino, Red de juntas de vecinos y organizaciones.\r\n\r\nActividad del colectivo: Archivo Abierto.",
+      "imagen_id": 107,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

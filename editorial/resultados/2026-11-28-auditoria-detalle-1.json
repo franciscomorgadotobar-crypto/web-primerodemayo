@@ -1,0 +1,34 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-1.json",
+  "procesada": "2026-11-28T03:48:04+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 1,
+      "tipo": "exposicion",
+      "slug": "rieles-memoria",
+      "titulo": "Rieles de la memoria",
+      "estado": "publicado",
+      "fecha": "2026-11-05",
+      "actualizado": "2026-11-21 23:51:28",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=1",
+      "url_publica": "https://culturasanbernardo.cl/exposicion/rieles-memoria",
+      "datos": {
+        "sub": "Historia ferroviaria y movimiento obrero",
+        "sala": "Sala Andén",
+        "horario": "10:00 a 19:00",
+        "desde": "2026-11-05",
+        "hasta": "2027-03-07",
+        "entrada": "Entrada liberada",
+        "desc": "Fotografías, herramientas y testimonios de las y los trabajadores que levantaron la vía férrea y sus comunidades.",
+        "destacada": true
+      },
+      "cuerpo": "",
+      "imagen_id": 4,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

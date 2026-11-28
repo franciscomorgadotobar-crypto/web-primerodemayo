@@ -1,0 +1,36 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-44.json",
+  "procesada": "2026-11-28T03:48:19+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 44,
+      "tipo": "evento",
+      "slug": "noches-de-musica-en-primero-de-mayo-2",
+      "titulo": "Noches de Música en Primero de Mayo",
+      "estado": "publicado",
+      "fecha": "2026-12-18",
+      "actualizado": "2026-11-27 15:49:09",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=44",
+      "url_publica": "https://culturasanbernardo.cl/actividad/noches-de-musica-en-primero-de-mayo-2",
+      "datos": {
+        "tipo": "Café Concert",
+        "cat": "musica",
+        "dia": "2026-12-18",
+        "hora": "20:00",
+        "horaFin": "22:00",
+        "externa": false,
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "🎶 ¡SE VIENE LA SEGUNDA NOCHE DE MÚSICA EN PRIMERO DE MAYO! 🔥"
+      },
+      "cuerpo": "¡Seguimos llenando de música y cultura nuestro querido Centro Cultural! ❤️\r\n\r\nEste viernes 18 de diciembre nos volvemos a encontrar en una nueva jornada de «Noches de Música en Primero de Mayo», una iniciativa que busca abrir espacios para artistas de diferentes estilos musicales, fomentar el encuentro entre públicos diversos y seguir dando vida a las noches de nuestro histórico barrio obrero ferroviario. 🎸🎤\r\n\r\n🎶 En esta segunda edición contaremos con dos proyectos musicales que compartirán escenario para regalarnos una noche llena de energía y diversidad musical:\r\n\r\n🎸 SALIC (@salic_band)\r\n🎸 POSTMORTEM (@postmortemofficial_)\r\n\r\n🍔 ¡Y porque la buena música se disfruta mejor con algo rico, tendremos dos foodtrucks acompañándonos durante la jornada!\r\n\r\n🍟 Donde la Mery (@donde_lamery), que pondrá el bajón para disfrutar de la noche.\r\n\r\n🍬 Creaciones Nicole (@creacionesnicole.sz), que pondrá el toque dulce a nuestro encuentro.\r\n\r\n📅 Viernes 18 de diciembre\r\n🕗 20:00 a 22:00 horas\r\n📍 Centro Cultural Primero de Mayo\r\nCalle Primero de Mayo 147, San Bernardo.\r\n🎟️ ¡ENTRADA LIBERADA Y ABIERTA A TODO PÚBLICO!\r\n\r\nEsta iniciativa es impulsada por MF Producciones, en colaboración con nuestro Centro Cultural, con el propósito de visibilizar proyectos musicales, promover la diversidad artística y fortalecer los espacios culturales de nuestra comuna.\r\n\r\n❤️ ¡Les esperamos para seguir dando vida a nuestro barrio y construyendo juntos nuevas instancias de encuentro, música y comunidad!\r\n\r\n#NochesDeMúsica #CentroCulturalPrimeroDeMayo #MFProducciones #SanBernardo #MúsicaEnVivo #CulturaLocal",
+      "imagen_id": 119,
+      "galeria": [
+        121
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

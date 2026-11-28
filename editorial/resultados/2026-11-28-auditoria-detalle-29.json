@@ -1,0 +1,39 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-29.json",
+  "procesada": "2026-11-28T03:48:11+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 29,
+      "tipo": "evento",
+      "slug": "ecos-01-encuentro-de-memoria-sonoro-visual",
+      "titulo": "Ecos 01: Encuentro de Memoria Sonoro-visual",
+      "estado": "publicado",
+      "fecha": "2026-05-02",
+      "actualizado": "2026-11-23 15:03:44",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=29",
+      "url_publica": "https://culturasanbernardo.cl/actividad/ecos-01-encuentro-de-memoria-sonoro-visual",
+      "datos": {
+        "tipo": "Encuentro",
+        "cat": "eventos",
+        "dia": "2026-05-02",
+        "hora": "",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Muestra fotográfica, feria gráfica y muestras audiovisuales junto a Archivo Abierto. Entrada liberada."
+      },
+      "cuerpo": "Ecos 01 Encuentro de Memoria Sonoro-visual habita nuestro espacio cultural en el corazón del barrio obrero ferroviario.",
+      "imagen_id": 29,
+      "galeria": [
+        30,
+        31,
+        32,
+        33,
+        34
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

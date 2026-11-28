@@ -1,0 +1,48 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-28.json",
+  "procesada": "2026-11-28T03:48:10+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 28,
+      "tipo": "evento",
+      "slug": "premiacion-de-mejores-puntajes-paes-2025-con-aucas-rehue-n10",
+      "titulo": "Premiación de mejores puntajes PAES 2025 con Aucas Rehue N°10",
+      "estado": "publicado",
+      "fecha": "2026-05-09",
+      "actualizado": "2026-11-23 03:47:38",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=28",
+      "url_publica": "https://culturasanbernardo.cl/actividad/premiacion-de-mejores-puntajes-paes-2025-con-aucas-rehue-n10",
+      "datos": {
+        "tipo": "Premiación",
+        "cat": "actividades",
+        "dia": "2026-05-09",
+        "hora": "",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Compartimos la premiación de jóvenes de liceos emblemáticos de San Bernardo con mejores puntajes PAES 2025."
+      },
+      "cuerpo": "Hace unas horas tuvimos la fortuna de compartir con nuestros queridos amigos Aucas Rehue n•10 de San Bernardo en su Premiación de los Mejores puntajes de la PAES 2025 obtenidos por jóvenes ex estudiantes de los liceos emblemáticos de nuestra comun. Les dejamos parte de lo que fue està motivante jornada, llena de historias de esfuerzo y compromiso.",
+      "imagen_id": 14,
+      "galeria": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

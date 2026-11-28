@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-6.json",
+  "procesada": "2026-11-28T03:48:20+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 6,
+      "tipo": "exposicion",
+      "slug": "durmientes",
+      "titulo": "Durmientes",
+      "estado": "publicado",
+      "fecha": "2026-03-01",
+      "actualizado": "2026-11-21 22:17:38",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=6",
+      "url_publica": "https://culturasanbernardo.cl/exposicion/durmientes",
+      "datos": {
+        "sub": "Escultura en madera recuperada",
+        "desc": "Obras creadas con durmientes de ferrocarril en desuso, por artistas de la región.",
+        "sala": "Patio de Maniobras",
+        "horario": "10:00 a 19:00",
+        "desde": "2026-03-01",
+        "hasta": "2026-07-31",
+        "entrada": "Finalizada",
+        "reserva": false,
+        "destacada": false
+      },
+      "cuerpo": "",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

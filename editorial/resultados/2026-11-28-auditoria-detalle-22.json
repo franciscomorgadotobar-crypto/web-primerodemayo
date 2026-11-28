@@ -1,0 +1,31 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-22.json",
+  "procesada": "2026-11-28T03:48:08+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 22,
+      "tipo": "evento",
+      "slug": "jimmy-fest",
+      "titulo": "Jimmy Fest",
+      "estado": "publicado",
+      "fecha": "2026-12-19",
+      "actualizado": "2026-11-21 22:17:38",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+      "url_publica": "https://culturasanbernardo.cl/actividad/jimmy-fest",
+      "datos": {
+        "tipo": "Tocata",
+        "cat": "musica",
+        "hora": "",
+        "dia": "2026-12-19",
+        "desc": "Tocata con cuatro bandas en vivo."
+      },
+      "cuerpo": "",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

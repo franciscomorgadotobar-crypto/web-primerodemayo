@@ -1,0 +1,32 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-20.json",
+  "procesada": "2026-11-28T03:48:07+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 20,
+      "tipo": "evento",
+      "slug": "panel-gestion-cultural",
+      "titulo": "Panel de Gestión Cultural Comunitaria",
+      "estado": "publicado",
+      "fecha": "2026-12-13",
+      "actualizado": "2026-11-21 22:17:38",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=20",
+      "url_publica": "https://culturasanbernardo.cl/actividad/panel-gestion-cultural",
+      "datos": {
+        "tipo": "Panel",
+        "cat": "actividades",
+        "hora": "09:00",
+        "horaFin": "20:00",
+        "dia": "2026-12-13",
+        "desc": "Jornada de panel sobre gestión cultural comunitaria, con Wladimir Bolton."
+      },
+      "cuerpo": "",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

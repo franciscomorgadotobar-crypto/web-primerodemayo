@@ -1,0 +1,33 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-24.json",
+  "procesada": "2026-11-28T03:48:09+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 24,
+      "tipo": "evento",
+      "slug": "gran-final-con-la-ayuda-de-mis-amigos",
+      "titulo": "Gran final «Con la ayuda de mis amigos»",
+      "estado": "publicado",
+      "fecha": "2026-10-17",
+      "actualizado": "2026-11-22 13:23:45",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=24",
+      "url_publica": "https://culturasanbernardo.cl/actividad/gran-final-con-la-ayuda-de-mis-amigos",
+      "datos": {
+        "tipo": "Final",
+        "cat": "eventos",
+        "dia": "2026-10-17",
+        "hora": "",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Gran final de «Con la ayuda de mis amigos» en el centro."
+      },
+      "cuerpo": "Esté sábado se viene la Gran final de “Con la ayuda de mis amigos”",
+      "imagen_id": 6,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

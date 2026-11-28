@@ -1,0 +1,50 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-37.json",
+  "procesada": "2026-11-28T03:48:15+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 37,
+      "tipo": "evento",
+      "slug": "metele-rock-vol-3-2",
+      "titulo": "MÉTELE ROCK VOL.3",
+      "estado": "publicado",
+      "fecha": "2026-01-24",
+      "actualizado": "2026-11-23 03:40:47",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=37",
+      "url_publica": "https://culturasanbernardo.cl/actividad/metele-rock-vol-3-2",
+      "datos": {
+        "tipo": "Festival de Bandas",
+        "cat": "musica",
+        "dia": "2026-01-24",
+        "hora": "18:00",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Festival de Bandas Emergentes"
+      },
+      "cuerpo": "El sábado 24 de enero de 2026 se llevó a cabo la tercera edición de Métele Rock, festival de bandas emergentes creado y promovido por MF Producciones y la banda IIRIS, que busca generar espacios de encuentro, difusión y colaboración para la escena musical independiente.\r\n\r\nEsta nueva versión contó con el patrocinio de Wave Studio, Octava Sala y Delicias MF, además de la colaboración de Guitar Tech Leon, The Resistance, Melodías del Tiempo, Labor Cultural, Casa de la Juventud San Bernardo y el Centro Cultural Primero de Mayo.\r\n\r\nPor primera vez en su historia, el festival tuvo como escenario el Centro Cultural Primero de Mayo, en San Bernardo, donde ocho bandas desplegaron toda su música, talento y actitud durante una intensa jornada que se extendió aproximadamente entre las 18:00 y las 23:00 horas.\r\n\r\nLa apertura estuvo a cargo de Los Crumblers, quienes encendieron el escenario con una presentación cargada de energía. A continuación, Los Killterriers desplegaron un sonido frenético y técnicamente sólido, evocando la fuerza del punk rock de bandas como Ramones y Green Day. La fiesta continuó con Sin Recreo, cuyos integrantes, profesores de profesión y músicos por vocación, dieron una verdadera cátedra de cumbia, haciendo bailar al público presente. Posteriormente, Malnacidos (MN2) aportó la potencia del metal, protagonizando uno de los hitos de esta edición al escoger el escenario de Métele Rock para dar inicio a su gira nacional.\r\n\r\nEl segundo bloque comenzó con Los Carecompleto, quienes llegaron desde Puente Alto para contagiar al público con su particular energía y sonido groove. Luego fue el turno de Vértigo, banda que protagonizó uno de los momentos más significativos de la jornada al ofrecer su última presentación en vivo, despidiéndose de los escenarios con una actuación intensa y emotiva que hizo vibrar a los asistentes.\r\n\r\nLa música continuó con Clavijeros, quienes cautivaron al público con destacados pasajes instrumentales y una propuesta que fusiona la fuerza del rock con la expresividad del blues. Finalmente, IIRIS fue la encargada de cerrar el festival, desplegando su inconfundible personalidad escénica y poniendo el broche de oro a una jornada marcada por la diversidad musical y la energía de las bandas participantes.\r\n\r\nAdemás de las presentaciones en vivo, el festival contó con una exposición fotográfica dedicada a las bandas que participaron en sus dos primeras ediciones. Esta muestra permitió recorrer parte de la historia de Métele Rock, recordar a las agrupaciones que han dado vida a sus escenarios y reconocer el camino recorrido por esta iniciativa, poniendo en valor su crecimiento y aporte a la escena musical emergente.\r\n\r\nLa energía y los momentos más memorables de esta tercera edición, al igual que en las versiones anteriores, quedaron inmortalizados a través del lente y la mirada artística de Pamela Méndez (@paaaame_), quien capturó la fuerza de las presentaciones, la personalidad de las bandas y la conexión con el público. Todos los registros fotográficos que acompañan esta publicación son fruto de su trabajo, permitiéndonos revivir la intensidad y el espíritu de Métele Rock Vol. 3.\r\n\r\nMétele Rock Vol. 3 consolidó así un nuevo espacio de encuentro para la música emergente, reuniendo diferentes estilos, propuestas y públicos en torno a un mismo escenario. Una celebración de la música independiente que reafirma la importancia de generar instancias para visibilizar el talento de las bandas y fortalecer la escena cultural local.\r\n\r\nLa historia continúa: Métele Rock regresará al Centro Cultural Primero de Mayo el sábado 16 de enero de 2027, con su cuarta edición y una nueva oportunidad para vivir toda la actitud Métele Rock.",
+      "imagen_id": 60,
+      "galeria": [
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,42 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-32.json",
+  "procesada": "2026-11-28T03:48:13+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 32,
+      "tipo": "evento",
+      "slug": "coloquio-alma-origen-y-futuro-del-pueblo-de-san-bernardo",
+      "titulo": "Coloquio: Alma, Origen y Futuro del pueblo de San Bernardo",
+      "estado": "publicado",
+      "fecha": "2026-02-09",
+      "actualizado": "2026-11-22 13:24:46",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=32",
+      "url_publica": "https://culturasanbernardo.cl/actividad/coloquio-alma-origen-y-futuro-del-pueblo-de-san-bernardo",
+      "datos": {
+        "tipo": "Coloquio",
+        "cat": "actividades",
+        "dia": "2026-02-09",
+        "hora": "19:00",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Más de 50 personas y organizaciones dialogaron sobre origen, memoria, patrimonio y desafíos de San Bernardo en su aniversario."
+      },
+      "cuerpo": "Relevantes organizaciones y más de 50 personas se reunieron en el Centro Cultural Primero de Mayo respondiendo a la invitación de Celebración de un nuevo aniversario del pueblo (o Villa) de San Bernardo, para dialogar sobre su Origen, Memoria, Patrimonio Cultural y nuestros Desafíos Futuros.\r\nDesde esta, la primera Zona Típica declarada del sur de la Región Metropolitana,  el Barrio Obrero Ferroviario; compartimos historias, reflexiones y miradas diversas que fortalecen la identidad y la vida comunitaria local.\r\n\r\nVivimos un alegre y emotivo encuentro en que  reconociéndonos parte de este pueblo nos escuchamos  y compartimos las diversas  visiones, sensibilidades y  propuestas reafirmando el creer en la Cultura como espacio de encuentro,  diálogo abierto para la construcción colectiva de nuestra identidad.\r\n\r\n📍 Coloquio | Alma, Origen y Futuro del pueblo de San Bernardo\r\n\r\nEn el marco de un nuevo aniversario de nuestra comuna, desde el Centro Cultural Primero de Mayo abrimos un espacio de encuentro para conversar, compartir y reconocernos como pueblo, con historia, memorias e identidades diversas.\r\n\r\nEste coloquio busca propiciar el diálogo en torno al pasado, el presente y las proyecciones culturales de San Bernardo, desde una mirada comunitaria, cercana y situada en el territorio.\r\n\r\n🗓 Lunes 09 de febrero\r\n🕖 19:00 hrs\r\n📍 Centro Cultural Primero de Mayo\r\n📌 Primero de Mayo 147, San Bernardo\r\n\r\nLa invitación es a encontrarnos, escucharnos y celebrar juntos, en una jornada acompañada de conversación, memoria y cultura.\r\n\r\n✉️ Confirma tu asistencia por DM o al correo indicado en la gráfica.\r\n\r\nPatrimonioVivo\r\nIdentidadTerritorial\r\n\r\n(Publicado originalmente en el Instagram del centro.)",
+      "imagen_id": 39,
+      "galeria": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,49 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-39.json",
+  "procesada": "2026-11-28T03:48:16+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 39,
+      "tipo": "evento",
+      "slug": "festival-voz-viva",
+      "titulo": "Festival Voz Viva",
+      "estado": "publicado",
+      "fecha": "2026-03-21",
+      "actualizado": "2026-11-23 15:44:51",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=39",
+      "url_publica": "https://culturasanbernardo.cl/actividad/festival-voz-viva",
+      "datos": {
+        "tipo": "Festival de Bandas",
+        "cat": "eventos",
+        "dia": "2026-03-21",
+        "hora": "15:00",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Evento a beneficio"
+      },
+      "cuerpo": "El sábado 21 de marzo de 2026 se realizó el Festival Voz Viva, una jornada de música en vivo que reunió a doce bandas en el Centro Cultural Primero de Mayo, en la comuna de San Bernardo. La iniciativa, organizada por Álvaro Arriaza, nació con el propósito de promover la escena musical emergente y contribuir al desarrollo de proyectos sociales y culturales dirigidos a las juventudes de la comuna.\r\n\r\nDesde las 15:00 horas, el recinto abrió sus puertas para recibir una extensa programación musical que reunió a diversas agrupaciones y propuestas artísticas. El escenario contó con las presentaciones de Salic, Voz en Off, Kalibre 12, Recreo Tropikal, Aura Stereo, Killterriers, Sin Recreo, Sin Registro, Los Carecompleto, IIRIS, Los Crumblers y Los Bekas, quienes dieron vida a una jornada marcada por la diversidad musical y el encuentro entre artistas y público.\r\n\r\nMás allá de la música, Festival Voz Viva destacó por su propósito solidario, buscando reunir fondos para impulsar futuros proyectos de un Centro de Desarrollo Social (CDS), iniciativa orientada a acercar el arte y la cultura a jóvenes de sectores vulnerables de San Bernardo, mediante talleres y actividades que favorezcan el desarrollo de sus habilidades y potencialidades.\r\n\r\nLa realización del evento contó con el apoyo de MF Producciones, equipo que colaboró en la logística y estuvo a cargo de la producción técnica, proporcionando los servicios de sonido e iluminación para las presentaciones. Asimismo, la jornada contó con la presencia de medios de difusión cultural como Melodías del Tiempo y Pulso Cultural, que acompañaron esta iniciativa dedicada a la música independiente.\r\n\r\nEl Festival Voz Viva representó una nueva instancia de encuentro artístico en el Centro Cultural Primero de Mayo, reafirmando la importancia de contar con espacios que permitan visibilizar el talento local y promover iniciativas donde la música, la cultura y el compromiso social se unan en beneficio de la comunidad.",
+      "imagen_id": 86,
+      "galeria": [
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

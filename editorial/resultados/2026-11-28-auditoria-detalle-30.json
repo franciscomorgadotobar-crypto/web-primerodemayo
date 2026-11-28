@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-30.json",
+  "procesada": "2026-11-28T03:48:12+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 30,
+      "tipo": "evento",
+      "slug": "jornada-musical-cuecas-musica-andina-y-boleros",
+      "titulo": "Jornada musical: cuecas, música andina y boleros",
+      "estado": "publicado",
+      "fecha": "2026-04-18",
+      "actualizado": "2026-11-22 13:23:58",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=30",
+      "url_publica": "https://culturasanbernardo.cl/actividad/jornada-musical-cuecas-musica-andina-y-boleros",
+      "datos": {
+        "tipo": "Concierto",
+        "cat": "musica",
+        "dia": "2026-04-18",
+        "hora": "17:30",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Los Vecinos del Maipo, Grupo Peumayen y Compás de Medianoche en una jornada llena de música. Apta para infancias."
+      },
+      "cuerpo": "Estimados amigs, les esperamos este sábado 18 de abril en el Centro Cultural 1ero de mayo, ubicado en Primero de Mayo 147 San Bernardo.\r\nPara una jornada llena de música. Se presentarán: Los vecinos del Maipo (cuecas), Grupo Peumayen (andino latinoamericano) y Compás de medianoche (boleros). Tendremos ricas cosas para comer y compartir. Les esperamos desde las 17:30 hrs.\r\n\r\n¿Dónde?\r\nCentro Cultural Primero de Mayo\r\n\r\n¿Ubicación?\r\nCalle Primero de Mayo 147, San Bernardo.\r\nA pasos de Plaza Guarello y cercano a estación Maestranza del TrenCentral 🚆\r\n\r\n¿Horario?\r\nDesde las 17.30hs.\r\n\r\n¿Entradas?\r\nEn www.portaldisc.com\r\n\r\n** Evento apto para infancias **\r\n\r\n(Publicado originalmente en el Instagram del centro.)",
+      "imagen_id": 35,
+      "galeria": [
+        36
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-19.json",
+  "procesada": "2026-11-28T03:48:06+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 19,
+      "tipo": "evento",
+      "slug": "aniversario-rehue-10",
+      "titulo": "Aucas de chile - Aniversario Rehue 10",
+      "estado": "publicado",
+      "fecha": "2026-12-13",
+      "actualizado": "2026-11-23 15:20:03",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=19",
+      "url_publica": "https://culturasanbernardo.cl/actividad/aniversario-rehue-10",
+      "datos": {
+        "tipo": "Aniversario",
+        "cat": "eventos",
+        "dia": "2026-12-13",
+        "hora": "",
+        "horaFin": "",
+        "lugar": "",
+        "desc": "Aniversario Rehue 10, organizado por AUCAS."
+      },
+      "cuerpo": "Rehue N°10 “Cacique Maiponolipillán”de la ciudad de San Bernardo.\r\n\r\nEl 23 de marzo de 1949 nace en la ciudad de Rengo La Asociación de Clubes Sociales Aucas de Chile, cuyo principal objetivo es el cultivo de la amistad y solidaridad.\r\n\r\nDespués de 10 años, al calor de la amistad de un grupo de apoderados Sanbernardinos mediante la práctica del folclor, nace y se funda el Rehue N°10 de San Bernardo el 7 de diciembre de 1964, tomando el nombre de Maiponolipillán, en recuerdo del cacique mapuche que dominaba estas tierras.\r\n\r\nAl momento que nuestro A° Gabriel Olivos fijó su residencia en Rengo, entre peñas y presentaciones establecimos amistad con el Rehue N°1.  \r\n\r\nEn el recuerdo, nuestro imperecedero reconocimiento a los AA°  Raúl Franulic y Checo Reginato, fundadores del Movimiento Aucas de Chile por sus valiosos aportes en nuestra formación y apadrinamiento.\r\n\r\nEn estos largos 58 años de nuestro Rehue N°10, han pasado Amigos que siempre están en nuestro recuerdo y agradecimientos, porque cada uno de ellos han aportado a la grandeza de nuestra noble Institución. \r\n\r\nEn el caso del Rehue N°10 de San Bernardo,  tenemos entre nuestros objetivos aportar en el rescate y promoción de la historia, cultura e identidad de San Bernardo.\r\n\r\nwww.aucasdechile.cl",
+      "imagen_id": 84,
+      "galeria": [
+        85
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

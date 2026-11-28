@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-36.json",
+  "procesada": "2026-11-28T03:48:14+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 36,
+      "tipo": "evento",
+      "slug": "noches-de-musica-en-primero-de-mayo",
+      "titulo": "Noches de Música en Primero de Mayo",
+      "estado": "publicado",
+      "fecha": "2026-11-26",
+      "actualizado": "2026-11-23 15:00:03",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=36",
+      "url_publica": "https://culturasanbernardo.cl/actividad/noches-de-musica-en-primero-de-mayo",
+      "datos": {
+        "tipo": "Café Concert",
+        "cat": "musica",
+        "dia": "2026-11-26",
+        "hora": "20:00",
+        "horaFin": "22:00",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Ven a disfrutar música en vivo y servirte algo rico."
+      },
+      "cuerpo": "🎶 ¡LLEGAN LAS NOCHES DE MÚSICA A PRIMERO DE MAYO! 🎶\r\n\r\n¡Queremos seguir llenando de vida y cultura nuestro espacio! 🔥\r\n\r\nEste jueves 26 de noviembre damos inicio a «Noches de Música en Primero de Mayo», una nueva iniciativa que busca abrir las puertas de nuestro Centro Cultural a bandas y artistas de distintos estilos musicales, promoviendo el encuentro, la diversidad y la música en vivo en nuestra comuna.\r\n\r\n🎸 En esta primera jornada nos acompañará HABAJED, banda sanbernardina de cumbia que dará el puntapié inicial a este nuevo ciclo musical.\r\n\r\n🍔 Además, contaremos con foodtruck, para que puedan disfrutar de algo rico mientras compartimos una noche de música y comunidad.\r\n\r\n📅 Jueves 26 de noviembre\r\n🕗 20:00 a 22:00 horas\r\n📍 Centro Cultural Primero de Mayo\r\nPrimero de Mayo 147, San Bernardo.  \r\n🎟️ ¡ENTRADA LIBERADA Y ABIERTA A TODO PÚBLICO!\r\n\r\nEsta iniciativa es impulsada por MF Producciones, en colaboración con nuestro Centro Cultural, con el propósito de generar nuevos espacios para la música, visibilizar a los artistas locales y seguir fortaleciendo la vida cultural de nuestro querido barrio obrero ferroviario. \r\n\r\n¡Les esperamos para compartir una nueva noche de música, cultura y comunidad! 🎶",
+      "imagen_id": 82,
+      "galeria": [
+        83
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

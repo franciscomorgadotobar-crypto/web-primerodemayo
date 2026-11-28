@@ -1,0 +1,39 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-38.json",
+  "procesada": "2026-11-28T03:48:15+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 38,
+      "tipo": "evento",
+      "slug": "fonda-calienta-panuelos",
+      "titulo": "Fonda Calienta Pañuelos",
+      "estado": "publicado",
+      "fecha": "2026-09-17",
+      "actualizado": "2026-11-24 01:30:58",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=38",
+      "url_publica": "https://culturasanbernardo.cl/actividad/fonda-calienta-panuelos",
+      "datos": {
+        "tipo": "Encuentro",
+        "cat": "eventos",
+        "dia": "2026-09-17",
+        "hora": "19:00",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Fonda en Primero de Mayo"
+      },
+      "cuerpo": "El jueves 17 de septiembre de 2026, el Centro Cultural Primero de Mayo se llenó de música, baile y sabores tradicionales con la primera edición de la Fonda Calienta Pañuelos, una celebración dieciochera organizada por MF Producciones, Delicias MF y Los Morales, que reunió a la comunidad en torno a las tradiciones chilenas y la música en vivo.\r\n\r\nLa celebración contó con una variada programación artística. Joaquín Manqueñir y compañía fueron los encargados de llevar la cueca en vivo al escenario, mientras que Catalina y Jeremy deleitaron a los asistentes con una muestra de nuestro baile nacional. Posteriormente, la Agrupación Folclórica Puai Kuhane aportó el colorido y la energía de la cultura polinésica, con una presentación de música y danza en vivo que también invitó al público a sumarse al baile.\r\n\r\nEl cierre musical estuvo a cargo de Sin Recreo, banda que se presentó en un formato acústico especialmente preparado para la ocasión, contagiando a los asistentes con sus ritmos tropicales y poniendo a todos a bailar al ritmo de la cumbia.\r\n\r\nTras esta exitosa experiencia piloto, la Fonda Calienta Pañuelos proyecta su regreso en 2027, esta vez con una jornada extendida, más música bailable y una renovada oferta gastronómica, para seguir celebrando nuestras tradiciones en el Centro Cultural Primero de Mayo.",
+      "imagen_id": 77,
+      "galeria": [
+        102,
+        103,
+        104,
+        105,
+        106
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

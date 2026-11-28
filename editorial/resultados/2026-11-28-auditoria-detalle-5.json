@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-5.json",
+  "procesada": "2026-11-28T03:48:20+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 5,
+      "tipo": "exposicion",
+      "slug": "voces-del-barrio",
+      "titulo": "Voces del barrio",
+      "estado": "publicado",
+      "fecha": "2027-01-15",
+      "actualizado": "2026-11-21 22:17:38",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=5",
+      "url_publica": "https://culturasanbernardo.cl/exposicion/voces-del-barrio",
+      "datos": {
+        "sub": "Archivo oral comunitario",
+        "desc": "Instalación sonora con relatos de vecinas y vecinos sobre la vida del barrio y su estación.",
+        "sala": "Sala Andén",
+        "horario": "10:00 a 19:00",
+        "desde": "2027-01-15",
+        "hasta": "2027-04-30",
+        "entrada": "Próximamente",
+        "reserva": false,
+        "destacada": false
+      },
+      "cuerpo": "",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

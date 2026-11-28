@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-3.json",
+  "procesada": "2026-11-28T03:48:11+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 3,
+      "tipo": "exposicion",
+      "slug": "jugar-en-el-anden",
+      "titulo": "Jugar en el andén",
+      "estado": "publicado",
+      "fecha": "2026-06-11",
+      "actualizado": "2026-11-21 22:17:38",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=3",
+      "url_publica": "https://culturasanbernardo.cl/exposicion/jugar-en-el-anden",
+      "datos": {
+        "sub": "Un espacio de arte para jugar e imaginar",
+        "desc": "Instalación interactiva para infancias: trenes de cartón, mapas gigantes y sonidos del viaje.",
+        "sala": "Galería Vagón Infantil",
+        "horario": "Martes a domingo",
+        "desde": "2026-06-11",
+        "hasta": "2027-05-30",
+        "entrada": "Entrada gratuita",
+        "reserva": true,
+        "destacada": false
+      },
+      "cuerpo": "",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

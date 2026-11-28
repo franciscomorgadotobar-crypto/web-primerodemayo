@@ -1,0 +1,37 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-35.json",
+  "procesada": "2026-11-28T03:48:14+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 35,
+      "tipo": "evento",
+      "slug": "metele-rock-vol-4",
+      "titulo": "MÉTELE ROCK VOL.4",
+      "estado": "publicado",
+      "fecha": "2027-01-16",
+      "actualizado": "2026-11-23 15:04:04",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=35",
+      "url_publica": "https://culturasanbernardo.cl/actividad/metele-rock-vol-4",
+      "datos": {
+        "tipo": "Festival de Bandas",
+        "cat": "musica",
+        "dia": "2027-01-16",
+        "hora": "18:00",
+        "horaFin": "23:00",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Festival de Bandas Emergentes"
+      },
+      "cuerpo": "Cuarta versión del festival de bandas emergentes, organizado por MF Producciones, que reunió a 8 bandas y mas de 150 espectadores durante su tercera versión, realizada en Centro Cultural Primero de Mayo por primera vez.",
+      "imagen_id": 56,
+      "galeria": [
+        57,
+        58,
+        59
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

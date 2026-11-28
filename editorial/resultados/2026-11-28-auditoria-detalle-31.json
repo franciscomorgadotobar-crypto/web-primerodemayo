@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-31.json",
+  "procesada": "2026-11-28T03:48:12+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 31,
+      "tipo": "evento",
+      "slug": "lanzamiento-del-fanzine-flor-del-tren",
+      "titulo": "Lanzamiento del fanzine «Flor del Tren»",
+      "estado": "publicado",
+      "fecha": "2026-03-28",
+      "actualizado": "2026-11-22 13:24:53",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=31",
+      "url_publica": "https://culturasanbernardo.cl/actividad/lanzamiento-del-fanzine-flor-del-tren",
+      "datos": {
+        "tipo": "Lanzamiento",
+        "cat": "actividades",
+        "dia": "2026-03-28",
+        "hora": "12:00",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Concurso literario y publicación autogestionada: 19 microrrelatos ilustrados sobre la Flor del Tren. Entrada liberada."
+      },
+      "cuerpo": "Hace un año que estamos trabajando en torno a esta idea de Concurso Literario y Publicación Autogestionada. Son 19 escritos originales acerca de la Flor del Tren como le llamamos a los dedales de oro 🏵️ que suelen crecer cerca de las líneas férreas\r\nCon la colaboración de desobedienteditorial diagramamos, diseñamos este fanzine de textos e ilustraciones a cargo de:\r\nxilodemiamor grabadosalsinayelmar paula_flup ls_arte_atelier\r\nCada microrrelato fue ilustrado por artistas nacionales y este próximo sábado 28/03 realizaremos su lanzamiento oficial en centroculturalprimerodemayo en San Bernardo a contar del mediodía. Les estaremos esperando para que compartan con nosotrxs del proceso y resultado de esta bella publicación. Así como también si quieren adquirirla en físico estará a solo $5000 pesitos, primera edición full color y encuadernado handmade.\r\n\r\nCuando:\r\n28 de Marzo desde el mediodía\r\n\r\nDónde:\r\nPrimero de Mayo 147, San Bernardo.\r\n\r\nTendremos exposición de originales y proceso de edición, presentación fanzine, premiación ganadora 🥇, micrófono abierto y otras sorpresas 🎉 Agradecemos la difusión para llegar a más personas\r\n\r\n(Publicado originalmente en el Instagram del centro.)",
+      "imagen_id": 37,
+      "galeria": [
+        38
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

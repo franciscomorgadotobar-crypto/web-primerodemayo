@@ -1,0 +1,28 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-7.json",
+  "procesada": "2026-11-28T03:48:21+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 7,
+      "tipo": "noticia",
+      "slug": "n1",
+      "titulo": "Abre «Rieles de la memoria», nuestra gran muestra de verano",
+      "estado": "publicado",
+      "fecha": "2026-11-05",
+      "actualizado": "2026-11-24 16:17:05",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=7",
+      "url_publica": "https://culturasanbernardo.cl/noticia/n1",
+      "datos": {
+        "fecha": "2026-11-05",
+        "bajada": "Más de 200 piezas del archivo ferroviario se exhiben por primera vez."
+      },
+      "cuerpo": "",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-26.json",
+  "procesada": "2026-11-28T03:48:10+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 26,
+      "tipo": "evento",
+      "slug": "orbita-circuito-de-mujeres-y-ropero-circular",
+      "titulo": "ÓRBITA: Circuito de mujeres y ropero circular",
+      "estado": "publicado",
+      "fecha": "2026-06-06",
+      "actualizado": "2026-11-22 13:23:52",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=26",
+      "url_publica": "https://culturasanbernardo.cl/actividad/orbita-circuito-de-mujeres-y-ropero-circular",
+      "datos": {
+        "tipo": "Encuentro",
+        "cat": "eventos",
+        "dia": "2026-06-06",
+        "hora": "16:00",
+        "horaFin": "",
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "Circuito de mujeres artistas y ropero circular, todo en un mismo lugar."
+      },
+      "cuerpo": "Cada vez más cerca del 6 de junio!\r\nSábado desde las 16hs les esperamos en nuestro espacio centroculturalprimerodemayo a pasos de plaza Guarello y cercano a estación Maestranza del tren central (pagas con la misma bip!) Te esperamos en ÓRBITA Circuito de mujeres y también ropero circular! Todo en un mismo lugar, ven a disfrutar con nosotrxs!!\r\n\r\nkellastambuk\r\nlacatadoradeferias\r\npatito.lagos\r\n\r\n(Publicado originalmente en el Instagram del centro.)",
+      "imagen_id": 12,
+      "galeria": [
+        13
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-4.json",
+  "procesada": "2026-11-28T03:48:17+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 4,
+      "tipo": "exposicion",
+      "slug": "afiches-de-lucha",
+      "titulo": "Afiches de lucha",
+      "estado": "publicado",
+      "fecha": "2026-08-20",
+      "actualizado": "2026-11-21 22:17:38",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=4",
+      "url_publica": "https://culturasanbernardo.cl/exposicion/afiches-de-lucha",
+      "datos": {
+        "sub": "Gráfica social chilena 1960–2020",
+        "desc": "Serigrafías, carteles y panfletos que acompañaron organizaciones sindicales, vecinales y estudiantiles.",
+        "sala": "Sala Estrella Roja",
+        "horario": "10:00 a 19:00",
+        "desde": "2026-08-20",
+        "hasta": "2026-12-06",
+        "entrada": "Entrada liberada",
+        "reserva": false,
+        "destacada": false
+      },
+      "cuerpo": "",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}

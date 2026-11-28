@@ -1,0 +1,38 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-auditoria-detalle-25.json",
+  "procesada": "2026-11-28T03:48:09+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 25,
+      "tipo": "evento",
+      "slug": "marcha-y-cabildo-abierto-por-el-cerro-chena",
+      "titulo": "Marcha y Cabildo abierto por el Cerro Chena",
+      "estado": "publicado",
+      "fecha": "2026-07-11",
+      "actualizado": "2026-11-23 03:48:51",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=25",
+      "url_publica": "https://culturasanbernardo.cl/actividad/marcha-y-cabildo-abierto-por-el-cerro-chena",
+      "datos": {
+        "tipo": "Comunidad",
+        "cat": "actividades",
+        "dia": "2026-07-11",
+        "hora": "",
+        "horaFin": "",
+        "lugar": "San Bernardo",
+        "desc": "Participamos en la marcha familiar por el Cerro Chena y en una de las 15 mesas del Cabildo abierto."
+      },
+      "cuerpo": "11.07.2026\r\nLa marcha del sábado reciente fue una manifestación familiar con alta convocatoria y muy tranquila, participamos de ella con mucho entusiasmo! Nos reencontramos con amistades de antaño, vecins y colegas, conocimos también a personas de otras organizaciones territoriales como por ejemplo a la colectivatijeral 🔥\r\nEsto es solo el comienzo de una demanda social que va en alza. Posterior a la caminata integramos una de las 15 mesas del Cabildo abierto en donde trabajamos en preguntas tales como:\r\n¿Por qué es importante el cerro Chena para tí?\r\n¿Cuales son las prioridades que crees son necesarias cuando este parque se abra?\r\n¿Qué actividades propondrías para realizar en el parque? ¿Porqué?\r\n\r\nFue una jornada muy provechosa y simbólica 🥰 Llena de identidades en acción y ferviente cultura local. Muy conversada e inspiradora..\r\n\r\nDéjanos en comentarios tus recuerdos con el Chena y cuéntanos porque ¿Crees que es importante que las nuevas generaciones accedan a este espacio milenario para experimentarlo y atesorar vivencias como nosotrxs tenemos?\r\nTe leemos 👀\r\nComparte para llegar a más personas, así todos juntxs cantemos 🎶\r\n“Justicia Ambiental\r\npara la comuna\r\nque el cerro Chena sea\r\nel parque que nos una”\r\n“Los de Sanbk\r\nsomos caleta\r\nAbran el parque\r\npara andar en bicicleta 🚴”\r\n\r\n(Publicado originalmente en el Instagram del centro.)",
+      "imagen_id": 7,
+      "galeria": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "http": 200
+  },
+  "ok": true
+}
