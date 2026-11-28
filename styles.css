@@ -454,3 +454,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 @media(max-width:600px){.visor-opciones{gap:8px}.visor-aleatorio{min-height:44px;padding:8px 12px}.visor-opciones .visor-ayuda{font-size:.68rem}}
 @media(max-height:440px) and (orientation:landscape){.visor-aleatorio{min-height:32px;padding:5px 12px}}
 
+
+/* Evita que una tarjeta secundaria coincidente permanezca visible durante el fundido. */
+.hero-rota .diapo.rota-corte:not(.activa){opacity:0;visibility:hidden;transition:none}

@@ -225,15 +225,18 @@
       const pool = [];
       for (let i = 0; listas.some((l) => l[i]); i++) listas.forEach((l) => l[i] && pool.push(l[i]));
       const nCuadros = Math.min(3, pool.length);
-      // Con mucho material cada cuadro tiene su propia serie (cambian desfasados). Con poco, todos recorren
-      // la serie completa corridos en una posición y cambian juntos, así nunca muestran lo mismo a la vez.
-      const pocos = pool.length < nCuadros * 2;
+      // Cada cuadro tiene alternativas de todas las categorías para evitar títulos simultáneos.
       const cuadros = [];
+      const accesos = [
+        ["#/actividades", "Actividades y talleres", "Consulta nuestra programación"],
+        ["#/noticias", "Noticias del Centro Cultural", "Descubre las novedades"],
+        ["#/educacion", "Memoria y educación", "Explora nuestros contenidos"]
+      ];
       for (let k = 0; k < nCuadros; k++) {
-        const diapos = pocos ? pool.slice(k).concat(pool.slice(0, k)) : pool.filter((_, i) => i % nCuadros === k);
-        cuadros.push(diapos.length > 1
-          ? `<div class="hero-rota" data-rota="${k}"${pocos ? " data-juntos" : ""}>${diapos.map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}</div>`
-          : diapos[0]);
+        const diapos = pool.slice(k).concat(pool.slice(0, k));
+        const [ruta, titulo, texto] = accesos[k];
+        const reserva = `<a class="tile f-sombra" href="${ruta}" data-rota-reserva><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h3>${titulo}</h3><p>${texto}</p></a>`;
+        cuadros.push(`<div class="hero-rota" data-rota="${k}" data-rota-sec>${diapos.concat(reserva).map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}</div>`);
       }
 
       const proximas = proximasActs();
@@ -521,33 +524,84 @@
   let rotaTimers = [];
   function detenerRota() { rotaTimers.forEach((t) => { clearInterval(t); clearTimeout(t); }); rotaTimers = []; }
   function iniciarRota() {
-    $$("[data-rota]").forEach((caja, k) => {
+    const cajas = $$("[data-rota]", app);
+    const secundarios = cajas.filter(c => c.hasAttribute("data-rota-sec"));
+    const controles = [];
+    const clave = (el) => {
+      const h = el && $("h2,h3", el);
+      return h ? h.textContent.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim() : "";
+    };
+    const principal = $(".hero-grid > :first-child", app);
+    const clavePrincipal = () => clave(principal && (principal.matches("[data-rota]") ? $(".diapo.activa", principal) : principal));
+    function activar(caja, diapos, i, inmediato = false) {
+      diapos.forEach((el,n) => {
+        const activa = n === i;
+        if (activa) el.classList.remove("rota-corte");
+        else if (inmediato && el.classList.contains("activa")) el.classList.add("rota-corte");
+        el.classList.toggle("activa", activa);
+        if (el.tagName === "IMG") return;
+        if (activa) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
+        else { el.setAttribute("tabindex","-1"); el.setAttribute("aria-hidden","true"); }
+      });
+    }
+    function bloqueados(caja, extra = "") {
+      const claves = new Set([clavePrincipal(), extra].filter(Boolean));
+      secundarios.forEach(otra => {
+        if (otra !== caja) {
+          const activa = $(".diapo.activa:not([data-rota-reserva])", otra);
+          const k = clave(activa);
+          if (k) claves.add(k);
+        }
+      });
+      return claves;
+    }
+    function elegir(control, avanzar, extra = "", inmediato = false) {
+      const {caja, diapos} = control;
+      const bloque = bloqueados(caja, extra);
+      const actual = diapos[control.i];
+      if (!avanzar && !actual.hasAttribute("data-rota-reserva") && !bloque.has(clave(actual))) return;
+      const n = diapos.length - 1; // Última tarjeta = acceso de respaldo, nunca una actividad duplicada.
+      let elegido = n;
+      const inicio = control.i < n ? control.i + (avanzar ? 1 : 0) : 0;
+      for (let j = 0; j < n; j++) {
+        const idx = (inicio + j) % n;
+        if (!bloque.has(clave(diapos[idx]))) { elegido = idx; break; }
+      }
+      if (elegido !== control.i) { control.i = elegido; activar(caja, diapos, elegido, inmediato); }
+    }
+    function reconciliar(extra = "") {
+      controles.forEach(c => elegir(c, false, extra, true));
+    }
+    cajas.forEach((caja, k) => {
       const diapos = $$(".diapo", caja);
       if (diapos.length < 2) return;
       const INTERVALO = (+caja.dataset.intervalo || 6000) * (SIN_MOV ? 1.5 : 1);
       const loco = $(".loco", caja);
-      let i = 0, pausa = false;
+      const control = {caja, diapos, i:0};
+      const secundaria = caja.hasAttribute("data-rota-sec");
+      if (secundaria) controles.push(control);
+      let pausa = false;
       const andar = (ms) => { if (!loco) return; loco.style.animation = "none"; void loco.offsetWidth; loco.style.animation = `rotaAvance ${ms}ms linear both`; };
-      ["mouseenter", "focusin"].forEach((t) => caja.addEventListener(t, () => { pausa = true; caja.classList.add("pausa"); }));
-      ["mouseleave", "focusout"].forEach((t) => caja.addEventListener(t, () => { pausa = false; caja.classList.remove("pausa"); }));
+      ["mouseenter","focusin"].forEach(t => caja.addEventListener(t, () => { pausa = true; caja.classList.add("pausa"); }));
+      ["mouseleave","focusout"].forEach(t => caja.addEventListener(t, () => { pausa = false; caja.classList.remove("pausa"); }));
       const paso = () => {
         if (pausa || document.hidden) return;
-        i = (i + 1) % diapos.length;
-        diapos.forEach((el, n) => {
-          el.classList.toggle("activa", n === i);
-          if (el.tagName === "IMG") return;
-          if (n === i) { el.removeAttribute("tabindex"); el.removeAttribute("aria-hidden"); }
-          else { el.setAttribute("tabindex", "-1"); el.setAttribute("aria-hidden", "true"); }
-        });
-        const actual = diapos[i], anterior = diapos[(i - 1 + diapos.length) % diapos.length];
-        if (!actual.dataset.grupo || actual.dataset.grupo !== anterior.dataset.grupo) andar(INTERVALO * (+actual.dataset.n || 1));
+        if (secundaria) { elegir(control, true); return; }
+        const anterior = diapos[control.i], anteriorClave = clave(anterior);
+        control.i = (control.i + 1) % diapos.length;
+        activar(caja, diapos, control.i);
+        const actual = diapos[control.i];
+        if (!actual.dataset.grupo || actual.dataset.grupo !== anterior.dataset.grupo) {
+          andar(INTERVALO * (+actual.dataset.n || 1));
+          reconciliar(anteriorClave);
+        }
       };
-      // El carrusel «Así fue» parte con su intervalo completo; los cuadros chicos, desfasados para no moverse a la vez.
       const porGrupos = !!diapos[0].dataset.grupo;
-      const primero = porGrupos ? INTERVALO : 2500 + (caja.hasAttribute("data-juntos") ? 0 : k * 1500);
+      const primero = porGrupos ? INTERVALO : 2500 + k * 1500;
       andar(porGrupos ? INTERVALO * (+diapos[0].dataset.n || 1) : primero);
       rotaTimers.push(setTimeout(() => { paso(); rotaTimers.push(setInterval(paso, INTERVALO)); }, primero));
     });
+    reconciliar();
   }
   function observarAparece() {
     const els = $$(".aparece", app);
