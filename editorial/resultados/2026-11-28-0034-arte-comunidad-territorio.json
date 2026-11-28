@@ -1,0 +1,35 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-0034-arte-comunidad-territorio.json",
+  "procesada": "2026-11-28T03:34:34+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 122,
+      "url": "https://culturasanbernardo.cl/media/2026/11/7e8ca4d65a2212d2.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/11/7e8ca4d65a2212d2-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 123,
+      "url": "https://culturasanbernardo.cl/media/2026/11/607e60a4ea1a5509.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/11/607e60a4ea1a5509-mini.webp",
+      "http": 201
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "creado",
+    "id": 45,
+    "tipo": "noticia",
+    "slug": "arte-comunidad-y-territorio-2026",
+    "titulo": "Arte, comunidad y territorio: encuentro cultural en la Plaza Ángel Guarello",
+    "estado": "publicado",
+    "fecha": "2026-11-28",
+    "actualizado": "2026-11-28 03:34:38",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=45",
+    "url_publica": "https://culturasanbernardo.cl/noticia/arte-comunidad-y-territorio-2026",
+    "http": 201
+  },
+  "ok": true
+}
