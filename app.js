@@ -751,6 +751,7 @@
   const velo = $("#velo");
   let abierto = null;
   function abrir(el) {
+    cerrarMenu();
     cerrar();
     abierto = el;
     el.classList.add("abierto");
@@ -774,14 +775,33 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrar(); cerrarMenu(); } });
 
   // Menú móvil
-  const nav = $("#navPrincipal"), btnMenu = $("#btnMenu");
-  function cerrarMenu() { nav.classList.remove("abierto"); btnMenu.setAttribute("aria-expanded", "false"); if (!abierto) velo.classList.remove("abierto"); }
+  const nav = $("#navPrincipal"), btnMenu = $("#btnMenu"), btnCerrarMenu = $("#btnCerrarMenu");
+  const menuMovil = window.matchMedia("(max-width:1100px)");
+  function cerrarMenu() {
+    const estabaAbierto = nav.classList.contains("abierto");
+    const devolverFoco = estabaAbierto && nav.contains(document.activeElement);
+    nav.classList.remove("abierto");
+    document.body.classList.remove("menu-abierto");
+    btnMenu.setAttribute("aria-expanded", "false");
+    btnMenu.setAttribute("aria-label", "Abrir menú");
+    if (!abierto) velo.classList.remove("abierto");
+    if (devolverFoco && menuMovil.matches) btnMenu.focus({preventScroll:true});
+  }
   btnMenu.addEventListener("click", () => {
-    const a = !nav.classList.contains("abierto");
-    nav.classList.toggle("abierto", a);
-    btnMenu.setAttribute("aria-expanded", a);
-    velo.classList.toggle("abierto", a);
+    if (nav.classList.contains("abierto")) { cerrarMenu(); return; }
+    if (!menuMovil.matches) return;
+    cerrar();
+    document.body.classList.add("menu-abierto");
+    nav.classList.add("abierto");
+    btnMenu.setAttribute("aria-expanded", "true");
+    btnMenu.setAttribute("aria-label", "Cerrar menú");
+    velo.classList.add("abierto");
+    btnCerrarMenu.focus({preventScroll:true});
   });
+  btnCerrarMenu.addEventListener("click", cerrarMenu);
+  nav.addEventListener("click", e => { if (e.target.closest("a")) cerrarMenu(); });
+  menuMovil.addEventListener("change", cerrarMenu);
+
 
   // Toast
   let tt;

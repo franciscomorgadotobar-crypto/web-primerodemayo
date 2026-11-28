@@ -88,3 +88,5 @@ La página /enlaces/ tiene diseño editorial ferroviario (paleta institucional, 
 
 
 La prueba gráfica histórica se retiró de ambas páginas. Mantener el convoy SVG sencillo de seis vagones en Home y /enlaces/; el Home conserva su sincronización con las fotos de Así fue y /enlaces/ su ciclo continuo de 11 segundos.
+
+Menú móvil: `.cabecera` sticky crea un contexto de apilamiento. Al abrir el menú, `body.menu-abierto` eleva la cabecera a 95, por encima de `.velo` (90) y por debajo de paneles (100/110). Al cerrar, se restaura la capa original y el desplazamiento. Mantener cierre interno, por fondo, Escape y cambio de ancho.

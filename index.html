@@ -59,6 +59,7 @@
       <span>Centro Cultural<small>Primero de Mayo</small></span>
     </a>
     <nav class="nav-principal" id="navPrincipal" aria-label="Principal">
+      <button class="menu-cerrar" id="btnCerrarMenu" type="button" aria-label="Cerrar menú">×</button>
       <a href="#/exposiciones" data-ruta="exposiciones">Exposiciones<span class="tip">Muestras actuales, anteriores y futuras.</span></a>
       <a href="#/actividades" data-ruta="actividades">Actividades y talleres<span class="tip">Talleres, conciertos y eventos.</span></a>
       <a href="#/educacion" data-ruta="educacion">Educación<span class="tip">Recursos educativos, espacio lector, visitas mediadas y más.</span></a>
@@ -69,7 +70,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       </button>
     </nav>
-    <button class="btn-menu" id="btnMenu" type="button" aria-label="Abrir menú" aria-expanded="false">
+    <button class="btn-menu" id="btnMenu" type="button" aria-label="Abrir menú" aria-controls="navPrincipal" aria-expanded="false">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
   </div>
