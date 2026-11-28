@@ -444,3 +444,10 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .visor-opciones{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}.visor-aleatorio{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid #c52c34;border-radius:4px;background:var(--rojo-osc);color:#fff;font-size:.83rem;font-weight:700;white-space:nowrap}.visor-aleatorio:hover{background:var(--rojo)}.visor-aleatorio svg{flex-shrink:0}.visor-opciones .visor-ayuda{margin:0}
 @media(max-width:600px){.visor-opciones{gap:8px}.visor-aleatorio{min-height:44px;padding:8px 12px}.visor-opciones .visor-ayuda{font-size:.68rem}}
 @media(max-height:440px) and (orientation:landscape){.visor-aleatorio{min-height:32px;padding:5px 12px}}
+
+/* PRUEBA LOCOMOTORA SAN BERNARDO: eliminar este bloque para recuperar el icono SVG original. */
+.rota-via{height:39px}
+.rota-via .loco{width:120px;height:35px;background:url("/img/locomotora-san-bernardo-v1.webp") center bottom/contain no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #000)}
+.rota-via .loco svg{visibility:hidden}
+.hero .hero-rota.hero-principal>.diapo{padding-bottom:58px}
+/* FIN PRUEBA LOCOMOTORA SAN BERNARDO */
