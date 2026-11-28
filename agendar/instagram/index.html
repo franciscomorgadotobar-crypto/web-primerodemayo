@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="/agendar/">
+<meta name="robots" content="noindex, follow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solicitar un espacio · Centro Cultural Primero de Mayo</title>
+<meta name="description" content="Solicita fecha y horario para usar un espacio del Centro Cultural Primero de Mayo. Revisa la disponibilidad en tiempo real.">
+<link rel="icon" href="../img/logo.webp">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="canonical" href="https://culturasanbernardo.cl/agendar/instagram/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Centro Cultural Primero de Mayo">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Solicitar un espacio · Centro Cultural Primero de Mayo">
+<meta property="og:description" content="Revisa la disponibilidad y solicita fecha y horario para usar un espacio del centro.">
+<meta property="og:url" content="https://culturasanbernardo.cl/agendar/instagram/">
+<meta property="og:image" content="https://culturasanbernardo.cl/img/compartir.jpg">
+<meta property="og:image:secure_url" content="https://culturasanbernardo.cl/img/compartir.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo del Centro Cultural Primero de Mayo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://culturasanbernardo.cl/img/compartir.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=__VERSION__">
+<link rel="stylesheet" href="agendar.css?v=__VERSION__">
+</head>
+<body class="ag-instagram">
+
+<header class="cabecera">
+  <div class="contenedor">
+    <div class="marca">
+      <img src="../img/logo.webp" alt="Logo Centro Cultural Primero de Mayo">
+      <span>Centro Cultural<small>Primero de Mayo</small></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="ag-ig-intro"><div class="contenedor">
+    <h1>Solicita un espacio</h1>
+    <p>Elige una fecha y uno o más horarios. Cuéntanos qué actividad quieres realizar y te responderemos por correo.</p>
+    <p class="ag-ig-nota">Tu reserva se confirma únicamente cuando el Centro Cultural aprueba la solicitud.</p>
+  </div></section>
+
+  <section class="seccion"><div class="contenedor ag-grid">
+
+    <!-- Paso 1: fecha y bloque -->
+    <div class="ag-col">
+      <h2 class="ag-paso"><span>1</span> Fecha y horario</h2>
+      <div class="ag-cal-caja">
+        <div class="cal-cab">
+          <button type="button" id="agPrev" aria-label="Mes anterior">‹</button>
+          <b id="agMes"></b>
+          <button type="button" id="agNext" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="cal ag-cal" id="agCal" aria-label="Calendario de disponibilidad"></div>
+        <ul class="ag-leyenda" aria-label="Leyenda">
+          <li><i class="libre"></i>Disponible</li>
+          <li><i class="parcial"></i>Parcial</li>
+          <li><i class="ocupado"></i>Ocupado</li>
+        </ul>
+        <p class="ag-estado" id="agEstado" role="status">Cargando disponibilidad…</p>
+      </div>
+
+      <div class="ag-bloques" id="agBloques" hidden>
+        <h3 id="agFechaTxt"></h3>
+        <p class="ag-ayuda">Puedes seleccionar uno o más bloques para una misma actividad.</p>
+        <div class="ag-bloques-lista" id="agBloquesLista" role="group" aria-label="Horarios disponibles"></div>
+      </div>
+    </div>
+
+    <!-- Paso 2: datos -->
+    <div class="ag-col">
+      <h2 class="ag-paso"><span>2</span> Tus datos</h2>
+      <form id="agForm" novalidate>
+        <div class="ag-elegido" id="agElegido">Aún no eliges fecha y horario.</div>
+        <div class="form-grid">
+          <div class="campo ancho"><label for="agNombre">Nombre y apellido *</label><input id="agNombre" name="nombre" required maxlength="120" autocomplete="name"></div>
+          <div class="campo"><label for="agEmail">Correo *</label><input id="agEmail" name="email" type="email" required maxlength="160" autocomplete="email"></div>
+          <div class="campo"><label for="agTel">Teléfono *</label><input id="agTel" name="telefono" type="tel" required maxlength="40" autocomplete="tel" placeholder="+56 9 …"></div>
+          <div class="campo ancho"><label for="agTipo">Tipo de actividad *</label>
+            <select id="agTipo" name="tipo" required>
+              <option value="">Selecciona…</option>
+              <option>Reunión</option><option>Taller o clase</option><option>Ensayo</option>
+              <option>Evento cultural</option><option>Celebración</option><option>Otro</option>
+            </select></div>
+          <div class="campo ancho"><label for="agMotivo">Motivo de la solicitud *</label><textarea id="agMotivo" name="motivo" rows="5" required maxlength="2000" placeholder="Cuéntanos qué actividad quieres hacer, cuántas personas asistirán y qué necesitas."></textarea></div>
+          <div class="ag-trampa" aria-hidden="true"><label for="agWeb">No completar</label><input id="agWeb" name="sitio_web" tabindex="-1" autocomplete="off"></div>
+          <div class="ag-verificacion ancho">
+            <label class="ag-check"><input type="checkbox" id="agHumano" required disabled> No soy un robot</label>
+            <span id="agVerEstado" role="status" class="ag-ver-estado"></span>
+            <button type="button" id="agVerActualizar" class="btn btn-borde" hidden>Reintentar</button>
+          </div>
+          <label class="ag-check ancho"><input type="checkbox" id="agAcepto" required> Acepto que el centro use estos datos solo para responder mi solicitud.</label>
+        </div>
+        <p class="aviso oculto" id="agMsg" role="alert"></p>
+        <button class="btn btn-rojo" type="submit" id="agEnviar">Enviar solicitud</button>
+      </form>
+
+      <div class="ag-ok" id="agOk" hidden>
+        <button type="button" class="ag-cerrar-ok" id="agCerrarOk" aria-label="Cerrar confirmación y seguir navegando">×</button>
+        <h2>¡Solicitud enviada!</h2>
+        <p id="agOkTxt"></p>
+        <p>Te escribiremos al correo que indicaste. Mientras no recibas la aprobación, la fecha no está reservada.</p>
+        <button type="button" class="btn btn-negro" data-ag-cerrar>Consultar otra fecha</button>
+        <p class="ag-ayuda">También puedes cerrar este mensaje con × para continuar.</p>
+      </div>
+    </div>
+
+  </div></section>
+</main>
+
+<footer class="pie">
+  <div class="riel" aria-hidden="true"></div>
+  <div class="contenedor"><div class="pie-legal">
+    <span>© <span id="anio"></span> Centro Cultural Primero de Mayo</span>
+    <span class="estrellas" aria-hidden="true">★ ★ ★</span>
+  </div></div>
+</footer>
+
+<script src="../datos-agenda.js?v=__VERSION__"></script>
+<script src="../api/datos.php"></script>
+<script src="agendar.js?v=__VERSION__"></script>
+</body>
+</html>

@@ -77,3 +77,6 @@ El cuerpo de las publicaciones admite formato visual en el editor Soy socio medi
 
 ## Agendamiento de varios bloques (esquema v10)
 Una solicitud puede contener uno o varios bloques de una misma fecha. Los campos bloque y prop_bloque son SET ordenados; bloque_txt admite todos los bloques. Los índices únicos generados por fecha para mañana, tarde y noche garantizan exclusión al aprobar. No usar clave_aprobada para detectar cruces: usar horario_ocupado/bloque_aprobado y máscara de bloques. Disponibilidad devuelve un registro por bloque aprobado. La verificación pública usa casilla «No soy un robot» con token de sesión de un solo uso, tiempo mínimo, trampa y límites de solicitudes por IP y correo; no es un CAPTCHA y no distingue por sí sola humanos de bots. Las solicitudes pendientes no reservan horarios.
+
+## Enlace de Instagram
+`/agendar/instagram/` es una vista independiente, sin enlaces de navegación hacia la web principal, no indexada y no enlazada desde el Home. Comparte los JS, CSS, API, sesión de seguridad y base de datos de `/agendar/` mediante base href. Se genera desde `agendar/index.html` con `scripts/generar-agenda-instagram.py` en cada despliegue; actualizar el generador si cambia la estructura del formulario. No modificar solo la copia generada. El acceso de agendamiento preexistente del sitio permanece intacto.

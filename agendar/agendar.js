@@ -162,7 +162,7 @@
     }
   }
   $("#agVerActualizar").addEventListener("click", cargarVerificacion);
-  $("#agCerrarOk").addEventListener("click", () => {
+  function cerrarConfirmacion() {
     $("#agOk").hidden = true;
     $("#agForm").hidden = false;
     $("#agForm").reset();
@@ -171,7 +171,9 @@
     pintarCal(); pintarBloques(); pintarElegido();
     cargarVerificacion();
     $("#agCal").scrollIntoView({behavior:"smooth",block:"center"});
-  });
+  }
+  $("#agCerrarOk").addEventListener("click", cerrarConfirmacion);
+  document.querySelectorAll("[data-ag-cerrar]").forEach(b => b.addEventListener("click", cerrarConfirmacion));
 
   // ---------- Envío ----------
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
