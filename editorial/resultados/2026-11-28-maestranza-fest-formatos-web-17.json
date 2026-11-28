@@ -1,0 +1,42 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-maestranza-fest-formatos-web-17.json",
+  "procesada": "2026-11-28T17:55:30+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 125,
+      "url": "https://culturasanbernardo.cl/media/2026/11/1c9b7ff72dc6b457.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/11/1c9b7ff72dc6b457-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 126,
+      "url": "https://culturasanbernardo.cl/media/2026/11/81164f066755238b.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/11/81164f066755238b-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 127,
+      "url": "https://culturasanbernardo.cl/media/2026/11/09a545d272352ede.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/11/09a545d272352ede-mini.webp",
+      "http": 201
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 17,
+    "tipo": "evento",
+    "slug": "ensamble-maestranza",
+    "titulo": "Maestranza Fest",
+    "estado": "publicado",
+    "fecha": "2026-11-28",
+    "actualizado": "2026-11-28 17:55:34",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=17",
+    "url_publica": "https://culturasanbernardo.cl/actividad/ensamble-maestranza",
+    "http": 200
+  },
+  "ok": true
+}
