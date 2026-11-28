@@ -100,7 +100,7 @@
   const imagen = (texto, i, estado, verde, foto) =>
     `<div class="imagen">${foto ? `<img class="foto" src="${esc(foto.mini || foto.url)}" alt="${esc(foto.alt || "")}" loading="lazy">` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}${estado ? `<span class="estado${verde ? " verde" : ""}">${esc(estado)}</span>` : ""}<span class="marca-agua" aria-hidden="true">${esc(texto)}</span></div>`;
   // Texto largo escrito en el panel: párrafos separados por línea en blanco.
-  const parrafos = (t) => String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const parrafos = (t) => window.CCPMFormato ? window.CCPMFormato.render(t) : String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const galeriaHtml = (g) => (g && g.length ? `<div class="galeria-pub">${g.map((f) => `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.mini)}" alt="${esc(f.alt || "")}" loading="lazy"></a>`).join("")}</div>` : "");
   const fotoDetalle = (o) => (o.img ? `<img class="foto-detalle" src="${esc(o.img.url)}" alt="${esc(o.img.alt || o.titulo)}">` : "");
 

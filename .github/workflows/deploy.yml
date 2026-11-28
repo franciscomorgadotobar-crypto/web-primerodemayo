@@ -15,6 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Comprobar sintaxis del editor y sitio
+        run: |
+          node --check formato-editorial.js
+          node --check socio/editor-formato.js
+          node --check app.js
+          php -l socio/editar.php
+
       - name: Versión de archivos (evita que el navegador use CSS/JS viejos)
         run: sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html difusion/index.html
 

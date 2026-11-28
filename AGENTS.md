@@ -71,3 +71,6 @@ Los datos FTP están en los secretos del repo (`FTP_SERVER`, `FTP_USERNAME`, `FT
 ## Enlaces públicos compartibles
 
 Las rutas `/actividad/<slug>`, `/noticia/<slug>` y `/exposicion/<slug>` se sirven mediante `publicacion.php` y rewrite de Apache. Consultan únicamente contenido publicado y generan metadatos Open Graph/Twitter en el HTML inicial. Las imágenes sociales se convierten a JPEG 1200×630 sin cortar afiches; la URL incluye el ID de imagen. El frontend mantiene las rutas hash para secciones y admite enlaces históricos. Las tarjetas, botones Compartir/Copiar, Soy socio y newsletter usan enlaces limpios. Verificar tras desplegar con curl la ruta de detalle, sus metadatos y la imagen, y comprobar 404 para borradores.
+
+## Formato editorial
+El cuerpo de las publicaciones admite formato visual en el editor Soy socio mediante `formato-editorial.js` (renderizado seguro compartido) y `socio/editor-formato.js`. El texto histórico sin prefijo conserva su formato plano. El prefijo `[CCPM-FORMATO-1]` seguido de un salto de línea identifica HTML limitado y reconstruido con lista de etiquetas y atributos permitidos antes de renderizar. No insertar HTML arbitrario. Los resúmenes y títulos se mantienen en texto plano. No se necesita migración de base de datos.

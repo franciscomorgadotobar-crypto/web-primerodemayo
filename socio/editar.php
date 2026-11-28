@@ -158,6 +158,32 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       </div>
       <label class="label" for="cuerpo"><?= $asiFue ? 'Reseña de la actividad (página de detalle)' : 'Texto completo (página de detalle)' ?></label>
       <textarea class="field" id="cuerpo" name="cuerpo" rows="10" placeholder="Deja una línea en blanco entre párrafos."><?= h($c['cuerpo'] ?? '') ?></textarea>
+      <div id="editorFormato" class="editor-formato" hidden>
+        <div id="editorBarra" class="editor-barra" role="toolbar" aria-label="Formato del texto">
+          <button type="button" data-cmd="formatBlock" data-val="p" title="Párrafo">Párrafo</button>
+          <button type="button" data-cmd="formatBlock" data-val="h2" title="Título de sección">T1</button>
+          <button type="button" data-cmd="formatBlock" data-val="h3" title="Subtítulo">T2</button>
+          <span class="editor-sep" aria-hidden="true"></span>
+          <button type="button" data-cmd="bold" data-toggle aria-pressed="false" title="Negrita" aria-label="Negrita"><b>B</b></button>
+          <button type="button" data-cmd="italic" data-toggle aria-pressed="false" title="Cursiva" aria-label="Cursiva"><i>I</i></button>
+          <button type="button" data-cmd="underline" data-toggle aria-pressed="false" title="Subrayar" aria-label="Subrayar"><u>U</u></button>
+          <button type="button" data-cmd="foreColor" data-val="#e3000f" class="editor-rojo" title="Texto rojo" aria-label="Texto rojo">A</button>
+          <button type="button" data-cmd="foreColor" data-val="#171717" title="Texto negro" aria-label="Texto negro">A</button>
+          <span class="editor-sep" aria-hidden="true"></span>
+          <button type="button" data-cmd="insertUnorderedList" data-toggle aria-pressed="false" title="Lista con viñetas" aria-label="Lista con viñetas">• Lista</button>
+          <button type="button" data-cmd="insertOrderedList" data-toggle aria-pressed="false" title="Lista numerada" aria-label="Lista numerada">1. Lista</button>
+          <button type="button" data-cmd="formatBlock" data-val="blockquote" title="Cita">Cita</button>
+          <button type="button" data-cmd="createLink" title="Agregar enlace">Enlace</button>
+          <button type="button" data-cmd="unlink" title="Quitar enlace">Quitar enlace</button>
+          <span class="editor-sep" aria-hidden="true"></span>
+          <button type="button" data-cmd="undo" title="Deshacer" aria-label="Deshacer">↶</button>
+          <button type="button" data-cmd="redo" title="Rehacer" aria-label="Rehacer">↷</button>
+          <button type="button" data-cmd="removeFormat" title="Quitar formato del texto">Limpiar</button>
+        </div>
+        <div id="editorCuerpo" class="editor-cuerpo ccpm-formato" role="textbox" aria-multiline="true" aria-label="Texto completo" spellcheck="true"></div>
+      </div>
+      <p id="editorError" class="mini" role="alert" style="color:#b3000c" hidden></p>
+      <p class="mini muted">Selecciona texto y aplica formato desde la barra. Los cambios se guardan con la publicación.</p>
     </div>
 
     <div class="panel" data-tour="ed-fotos">
@@ -303,4 +329,6 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
   });
 })();
 </script>
+<script src="../formato-editorial.js?v=<?= (int)@filemtime(dirname(__DIR__) . '/formato-editorial.js') ?>"></script>
+<script src="editor-formato.js?v=<?= (int)@filemtime(__DIR__ . '/editor-formato.js') ?>"></script>
 <?php pie();

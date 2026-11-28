@@ -65,7 +65,7 @@
         x: 'Este botón abre un formulario en blanco. Veamos cómo es.' },
       { p: 'editar.php?tipo=evento', s: '#formEditar .panel', t: 'Título y datos',
         x: 'Completa el título y los campos. Los que tienen <b>*</b> son obligatorios para publicar o enviar a revisión; un borrador puede quedar incompleto. Si dejas la hora vacía, el sitio muestra «Horario por confirmar».' },
-      { p: 'editar.php?tipo=evento', s: '#cuerpo', t: 'Texto completo',
+      { p: 'editar.php?tipo=evento', s: '#editorFormato', t: 'Texto completo',
         x: 'Es lo que se lee al abrir la página del evento. Deja una línea en blanco entre párrafos.' },
       { p: 'editar.php?tipo=evento', s: '[data-tour="ed-fotos"]', t: 'Fotos',
         x: 'Elige la <b>foto principal</b> desde la biblioteca o sube una nueva. La <b>galería</b> admite varias fotos, por ejemplo el registro de una actividad.' },

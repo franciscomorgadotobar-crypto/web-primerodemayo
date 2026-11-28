@@ -423,3 +423,16 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .galeria-export-form select{font:inherit;padding:8px;border:1px solid #aaa;border-radius:4px;width:100%;background:#fff;color:#111}
 .galeria-export-form p{font-size:.85rem;margin:0}
 @media(max-width:600px){.galeria-export{width:100%}.galeria-export-form{width:100%;box-sizing:border-box}}
+
+/* Formato elegido por el editor, independiente de la bajada institucional. */
+.prosa .ccpm-formato strong{color:inherit}
+.ccpm-formato .ccpm-rojo{color:#b3000c!important}
+.ccpm-formato .ccpm-negro{color:#171717!important}
+.ccpm-formato h2,.ccpm-formato h3{margin:1.2em 0 .45em;line-height:1.2}
+.ccpm-formato h2{font-size:1.5em}.ccpm-formato h3{font-size:1.2em}
+.ccpm-formato ul,.ccpm-formato ol{margin:.8em 0;padding-left:1.6em}
+.ccpm-formato ul{list-style:disc}.ccpm-formato ol{list-style:decimal}
+.ccpm-formato li{margin:.25em 0}
+.ccpm-formato blockquote{border-left:3px solid var(--rojo);margin:1em 0;padding:.3em 1em}
+.ccpm-formato a{color:#b3000c;text-decoration:underline;overflow-wrap:anywhere}
+.ccpm-formato{overflow-wrap:anywhere}
