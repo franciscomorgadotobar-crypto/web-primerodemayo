@@ -1,0 +1,12 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-0031-consulta-arte-comunidad-territorio.json",
+  "procesada": "2026-11-28T03:32:58+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "total": 0,
+    "contenidos": [],
+    "http": 200
+  },
+  "ok": true
+}
