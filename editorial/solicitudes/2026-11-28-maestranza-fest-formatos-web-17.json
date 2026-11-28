@@ -1,0 +1,19 @@
+{
+  "accion": "guardar",
+  "id": 17,
+  "estado": "publicado",
+  "imagen": {
+    "archivo": "maestranza-fest-horizontal.webp",
+    "alt": "Maestranza Fest — afiche horizontal, sábado 28 de noviembre a las 19:00 horas."
+  },
+  "galeria_imagenes": [
+    {
+      "archivo": "maestranza-fest-vertical.webp",
+      "alt": "Maestranza Fest — versión vertical para historias."
+    },
+    {
+      "archivo": "maestranza-fest-cuadrado.webp",
+      "alt": "Maestranza Fest — afiche cuadrado para publicaciones."
+    }
+  ]
+}
