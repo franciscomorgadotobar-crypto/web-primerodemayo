@@ -80,3 +80,6 @@ Una solicitud puede contener uno o varios bloques de una misma fecha. Los campos
 
 ## Enlace de Instagram
 `/agendar/instagram/` es una vista independiente, sin enlaces de navegación hacia la web principal, no indexada y no enlazada desde el Home. Comparte los JS, CSS, API, sesión de seguridad y base de datos de `/agendar/` mediante base href. Se genera desde `agendar/index.html` con `scripts/generar-agenda-instagram.py` en cada despliegue; actualizar el generador si cambia la estructura del formulario. No modificar solo la copia generada. El acceso de agendamiento preexistente del sitio permanece intacto.
+
+## Página de enlaces para redes
+`/enlaces/` es el hub público de enlaces del Centro Cultural para la biografía de Instagram. No se enlaza desde la portada y tiene noindex. Sus accesos fijos viven en `enlaces/index.html`; la sección de últimas noticias se actualiza desde `/api/datos.php`, solo con noticias publicadas con cuerpo. Utiliza el agendamiento independiente `/agendar/instagram/` y no crea otra agenda. Los archivos están versionados por el despliegue.

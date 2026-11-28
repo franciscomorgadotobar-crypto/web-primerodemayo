@@ -22,11 +22,12 @@ jobs:
           node --check app.js
           php -l socio/editar.php
           node --check agendar/agendar.js
+          node --check enlaces/enlaces.js
           for f in agendar/api/_comun.php agendar/api/_verificacion.php agendar/api/verificacion.php agendar/api/solicitar.php agendar/api/disponibilidad.php agendar/respuesta.php socio/solicitud.php socio/solicitudes.php; do php -l "$f" || exit 1; done
 
       - name: Versión de archivos (evita que el navegador use CSS/JS viejos)
         run: |
-          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html difusion/index.html
+          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html difusion/index.html enlaces/index.html
           python3 scripts/generar-agenda-instagram.py
 
       - name: Subir por FTP
