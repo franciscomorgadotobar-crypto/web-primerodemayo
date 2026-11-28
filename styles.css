@@ -375,11 +375,20 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .hero-principal{grid-row:span 2;min-height:460px}
 .hero-grid.sin-lateral .hero-principal{grid-row:auto}
 .hero-principal .tile h2{font-size:clamp(2.4rem,5vw,4.4rem);max-width:12ch}
-.rota-via{position:absolute;left:16px;right:16px;bottom:9px;height:13px;z-index:3;pointer-events:none;border-bottom:1px solid rgba(255,255,255,.3)}
-.loco{position:absolute;left:0;bottom:1px;width:26px;height:12px;color:rgba(255,255,255,.92)}
-.loco svg{display:block;width:100%;height:100%}
+.rota-via{position:absolute;left:16px;right:16px;bottom:9px;height:22px;z-index:3;pointer-events:none;overflow:hidden;color:rgba(255,255,255,.92);background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 15px) center bottom/100% 7px no-repeat}
+.rota-via::before,.rota-via::after{content:"";position:absolute;left:0;right:0;height:2px;background:currentColor;bottom:6px}
+.rota-via::after{bottom:1px}
+.loco{position:absolute;left:0;bottom:4px;display:flex;align-items:flex-end;gap:3px;width:max-content;height:17px;z-index:1;color:inherit}
+.loco .locomotora{display:block;flex:0 0 37px;width:37px;height:17px}
+.loco .vagon{display:block;flex:0 0 28px;width:28px;height:14px;position:relative}
+.loco .vagon::after{content:"";position:absolute;right:-3px;bottom:5px;width:3px;height:2px;background:currentColor}
+.loco svg{display:block;width:100%;height:100%;fill:currentColor;stroke:none}
+.loco .ventanas{fill:#161616}
+.loco .divisiones{fill:none;stroke:#161616;stroke-width:.65}
 .pausa .loco{animation-play-state:paused!important}
-@keyframes rotaAvance{from{left:0;transform:translateX(0)}to{left:100%;transform:translateX(-100%)}}
+@keyframes rotaAvance{0%{left:0;transform:translateX(calc(-100% - 2px))}100%{left:100%;transform:translateX(2px)}}
+.hero .hero-rota.hero-principal>.diapo{padding-bottom:44px}
+@media(prefers-reduced-motion:reduce){.rota-via .loco{animation:none!important;left:0;transform:none}}
 @media (max-width:900px){.hero-principal{grid-row:auto;min-height:380px}}
 
 /* Navegación por páginas completas en el Home, sin barra de desplazamiento */
@@ -401,7 +410,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-auto-rows:auto}
   .hero .hero-rota{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-width:0}
   .hero .hero-rota>.diapo{position:relative;inset:auto;grid-area:1/1;min-width:0;min-height:240px}
-  .hero .hero-rota.hero-principal>.diapo{min-height:380px;padding-bottom:36px}
+  .hero .hero-rota.hero-principal>.diapo{min-height:380px;padding-bottom:44px}
   .hero .tile{padding:24px;min-width:0}
   .hero .tile h2,.hero .tile h3{max-width:100%;overflow-wrap:anywhere;line-height:1.08}
   .hero .tile h3{font-size:clamp(1.5rem,4.5vw,2rem)}
@@ -412,7 +421,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 }
 @media (max-width:640px){
   .hero .tile{padding:20px 18px}
-  .hero .hero-rota.hero-principal>.diapo{min-height:320px;padding-bottom:36px}
+  .hero .hero-rota.hero-principal>.diapo{min-height:320px;padding-bottom:44px}
   .hero .hero-principal,.hero-grid>.tile:first-child{min-height:320px}
 }
 
@@ -445,9 +454,3 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 @media(max-width:600px){.visor-opciones{gap:8px}.visor-aleatorio{min-height:44px;padding:8px 12px}.visor-opciones .visor-ayuda{font-size:.68rem}}
 @media(max-height:440px) and (orientation:landscape){.visor-aleatorio{min-height:32px;padding:5px 12px}}
 
-/* PRUEBA LOCOMOTORA SAN BERNARDO: eliminar este bloque para recuperar el icono SVG original. */
-.rota-via{height:39px}
-.rota-via .loco{width:120px;height:35px;background:url("/img/locomotora-san-bernardo-v1.webp") center bottom/contain no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #000)}
-.rota-via .loco svg{visibility:hidden}
-.hero .hero-rota.hero-principal>.diapo{padding-bottom:58px}
-/* FIN PRUEBA LOCOMOTORA SAN BERNARDO */

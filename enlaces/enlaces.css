@@ -13,9 +13,3 @@ footer{margin-top:25px;color:#ccc;text-align:center}footer p{display:flex;justif
 /* Carrusel editorial mixto: conserva la tarjeta horizontal y muestra los afiches completos. */
 .carrusel{position:relative}.contenido-evento .foto img,.contenido-expo .foto img{object-fit:contain;background:#111}.contenido-noticia .etiqueta,.contenido-educa .etiqueta,.contenido-archivo .etiqueta,.contenido-expo .etiqueta{background:#333}.actividad h3{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.actividad .foto:has(img){background:#111}.controles{flex-shrink:0}.controles #pausa{font-size:.9rem;font-weight:700}.seccion-cab h2{min-width:0}.actividad .etiqueta{max-width:100%;overflow-wrap:anywhere}
 
-/* PRUEBA LOCOMOTORA SAN BERNARDO: eliminar este bloque para recuperar el icono SVG original. */
-.reserva .via{height:48px;margin-top:14px}
-.reserva .tren{height:42px}
-.reserva .tren .locomotora{flex-basis:144px;width:144px;height:42px;background:url("/img/locomotora-san-bernardo-v1.webp") center bottom/contain no-repeat}
-.reserva .tren .locomotora svg{visibility:hidden}
-/* FIN PRUEBA LOCOMOTORA SAN BERNARDO */
