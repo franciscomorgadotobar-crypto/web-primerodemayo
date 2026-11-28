@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-40.json",
+  "procesada": "2026-11-28T12:57:58+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 40,
+    "tipo": "evento",
+    "slug": "la-maestranza-que-vivimos",
+    "titulo": "La Maestranza que vivimos",
+    "estado": "publicado",
+    "fecha": "2026-11-27",
+    "actualizado": "2026-11-28 12:57:59",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=40",
+    "url_publica": "https://culturasanbernardo.cl/actividad/la-maestranza-que-vivimos",
+    "http": 200
+  },
+  "ok": true
+}

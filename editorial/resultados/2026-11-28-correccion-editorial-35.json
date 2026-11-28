@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-35.json",
+  "procesada": "2026-11-28T12:57:57+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 35,
+    "tipo": "evento",
+    "slug": "metele-rock-vol-4",
+    "titulo": "MÉTELE ROCK VOL.4",
+    "estado": "publicado",
+    "fecha": "2027-01-16",
+    "actualizado": "2026-11-28 12:57:57",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=35",
+    "url_publica": "https://culturasanbernardo.cl/actividad/metele-rock-vol-4",
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-25.json",
+  "procesada": "2026-11-28T12:57:51+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 25,
+    "tipo": "evento",
+    "slug": "marcha-y-cabildo-abierto-por-el-cerro-chena",
+    "titulo": "Marcha y Cabildo abierto por el Cerro Chena",
+    "estado": "publicado",
+    "fecha": "2026-07-11",
+    "actualizado": "2026-11-28 12:57:52",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=25",
+    "url_publica": "https://culturasanbernardo.cl/actividad/marcha-y-cabildo-abierto-por-el-cerro-chena",
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-28.json",
+  "procesada": "2026-11-28T12:57:53+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 28,
+    "tipo": "evento",
+    "slug": "premiacion-de-mejores-puntajes-paes-2025-con-aucas-rehue-n10",
+    "titulo": "Premiación de mejores puntajes PAES 2025 con Aucas Rehue N°10",
+    "estado": "publicado",
+    "fecha": "2026-05-09",
+    "actualizado": "2026-11-28 12:57:54",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=28",
+    "url_publica": "https://culturasanbernardo.cl/actividad/premiacion-de-mejores-puntajes-paes-2025-con-aucas-rehue-n10",
+    "http": 200
+  },
+  "ok": true
+}

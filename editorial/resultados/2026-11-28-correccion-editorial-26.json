@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-26.json",
+  "procesada": "2026-11-28T12:57:52+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 26,
+    "tipo": "evento",
+    "slug": "orbita-circuito-de-mujeres-y-ropero-circular",
+    "titulo": "ÓRBITA: Circuito de mujeres y ropero circular",
+    "estado": "publicado",
+    "fecha": "2026-06-06",
+    "actualizado": "2026-11-28 12:57:53",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=26",
+    "url_publica": "https://culturasanbernardo.cl/actividad/orbita-circuito-de-mujeres-y-ropero-circular",
+    "http": 200
+  },
+  "ok": true
+}

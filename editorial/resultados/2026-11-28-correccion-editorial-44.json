@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-44.json",
+  "procesada": "2026-11-28T12:57:59+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 44,
+    "tipo": "evento",
+    "slug": "noches-de-musica-en-primero-de-mayo-2",
+    "titulo": "Noches de Música en Primero de Mayo",
+    "estado": "publicado",
+    "fecha": "2026-12-18",
+    "actualizado": "2026-11-28 12:57:59",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=44",
+    "url_publica": "https://culturasanbernardo.cl/actividad/noches-de-musica-en-primero-de-mayo-2",
+    "http": 200
+  },
+  "ok": true
+}

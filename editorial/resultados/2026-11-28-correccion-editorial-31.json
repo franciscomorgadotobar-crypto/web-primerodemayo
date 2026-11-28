@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-31.json",
+  "procesada": "2026-11-28T12:57:54+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 31,
+    "tipo": "evento",
+    "slug": "lanzamiento-del-fanzine-flor-del-tren",
+    "titulo": "Lanzamiento del fanzine «Flor del Tren»",
+    "estado": "publicado",
+    "fecha": "2026-03-28",
+    "actualizado": "2026-11-28 12:57:55",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=31",
+    "url_publica": "https://culturasanbernardo.cl/actividad/lanzamiento-del-fanzine-flor-del-tren",
+    "http": 200
+  },
+  "ok": true
+}

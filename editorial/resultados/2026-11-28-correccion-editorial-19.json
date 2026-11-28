@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-19.json",
+  "procesada": "2026-11-28T12:57:50+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 19,
+    "tipo": "evento",
+    "slug": "aniversario-rehue-10",
+    "titulo": "Aucas de Chile: aniversario del Rehue N.º 10",
+    "estado": "publicado",
+    "fecha": "2026-12-13",
+    "actualizado": "2026-11-28 12:57:51",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=19",
+    "url_publica": "https://culturasanbernardo.cl/actividad/aniversario-rehue-10",
+    "http": 200
+  },
+  "ok": true
+}

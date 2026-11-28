@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-30.json",
+  "procesada": "2026-11-28T12:57:54+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 30,
+    "tipo": "evento",
+    "slug": "jornada-musical-cuecas-musica-andina-y-boleros",
+    "titulo": "Jornada musical: cuecas, música andina y boleros",
+    "estado": "publicado",
+    "fecha": "2026-04-18",
+    "actualizado": "2026-11-28 12:57:54",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=30",
+    "url_publica": "https://culturasanbernardo.cl/actividad/jornada-musical-cuecas-musica-andina-y-boleros",
+    "http": 200
+  },
+  "ok": true
+}

@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-32.json",
+  "procesada": "2026-11-28T12:57:55+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 32,
+    "tipo": "evento",
+    "slug": "coloquio-alma-origen-y-futuro-del-pueblo-de-san-bernardo",
+    "titulo": "Coloquio: Alma, Origen y Futuro del pueblo de San Bernardo",
+    "estado": "publicado",
+    "fecha": "2026-02-09",
+    "actualizado": "2026-11-28 12:57:56",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=32",
+    "url_publica": "https://culturasanbernardo.cl/actividad/coloquio-alma-origen-y-futuro-del-pueblo-de-san-bernardo",
+    "http": 200
+  },
+  "ok": true
+}

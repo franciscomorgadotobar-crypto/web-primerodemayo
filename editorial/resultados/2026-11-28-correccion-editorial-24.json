@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-28-correccion-editorial-24.json",
+  "procesada": "2026-11-28T12:57:51+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 24,
+    "tipo": "evento",
+    "slug": "gran-final-con-la-ayuda-de-mis-amigos",
+    "titulo": "Gran final «Con la ayuda de mis amigos»",
+    "estado": "publicado",
+    "fecha": "2026-10-17",
+    "actualizado": "2026-11-28 12:57:51",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=24",
+    "url_publica": "https://culturasanbernardo.cl/actividad/gran-final-con-la-ayuda-de-mis-amigos",
+    "http": 200
+  },
+  "ok": true
+}
