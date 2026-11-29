@@ -90,6 +90,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $r = guardar_imagen($_FILES['imagen_nueva'], $titulo);
         if (is_int($r)) $imagenId = $r; else $errores[] = "Foto principal: {$r}";
     }
+    // Variantes opcionales independientes; no se agregan a la galería.
+    foreach (['miniatura_id' => 'Miniatura', 'portada_id' => 'Portada'] as $claveFoto => $labelFoto) {
+        $mid = (int)($_POST[$claveFoto] ?? 0) ?: null;
+        if ($mid && !medio($mid)) { $errores[] = "$labelFoto: imagen no encontrada."; $mid = null; }
+        if (!empty($_FILES[$claveFoto . '_nueva']['name'])) {
+            $r = guardar_imagen($_FILES[$claveFoto . '_nueva'], $titulo);
+            if (is_int($r)) $mid = $r; else $errores[] = "$labelFoto: $r";
+        }
+        $nuevos[$claveFoto] = $mid;
+    }
     $gal = array_values(array_filter(array_map('intval', explode(',', (string)($_POST['galeria'] ?? ''))), fn($x) => $x && medio($x)));
     if (!empty($_FILES['galeria_nuevas']['name'][0])) {
         foreach ($_FILES['galeria_nuevas']['name'] as $i => $n) {
@@ -127,6 +137,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $img = medio((int)($c['imagen_id'] ?? 0));
+$imgMini = medio((int)($datos['miniatura_id'] ?? 0));
+$imgPortada = medio((int)($datos['portada_id'] ?? 0));
+$imgPrevia = $imgMini ?: ($img ?: $imgPortada);
 $hist = [];
 if ($id) { $q = $pdo->prepare("SELECT * FROM contenido_historial WHERE contenido_id = ? ORDER BY creada DESC, id DESC LIMIT 30"); $q->execute([$id]); $hist = $q->fetchAll(); }
 $slugActual = (string)($c['slug'] ?? '');
@@ -193,8 +206,26 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     </div>
 
     <div class="panel" data-tour="ed-fotos">
-      <h2>Fotos</h2>
-      <label class="label">Foto principal</label>
+      <h2>Imágenes de la publicación</h2>
+      <p class="mini muted">Puedes asignar las tres imágenes por separado. Si solo eliges una, se usa automáticamente en los demás espacios. Las fotos adicionales de galería son independientes.</p>
+      <?php foreach ([
+          'miniatura_id' => ['1. Miniatura', 'Para las tarjetas y listados. Formato cuadrado recomendado (1:1).', $imgMini, 'fotoMiniatura'],
+          'portada_id' => ['2. Portada', 'Para los destacados del inicio y al compartir la publicación. Formato panorámico (2:1).', $imgPortada, 'fotoPortada']
+      ] as $claveFoto => [$nombreFoto, $ayudaFoto, $medioFoto, $vistaFoto]): ?>
+      <div style="margin-top:18px;padding-bottom:18px;border-bottom:1px solid #ddd">
+        <label class="label"><?= h($nombreFoto) ?></label>
+        <p class="mini muted"><?= h($ayudaFoto) ?></p>
+        <input type="hidden" name="<?= h($claveFoto) ?>" id="<?= h($claveFoto) ?>" value="<?= (int)($datos[$claveFoto] ?? 0) ?: '' ?>">
+        <div class="foto-principal" id="<?= h($vistaFoto) ?>"><?php if ($medioFoto): ?><img src="<?= h(media_url($medioFoto['miniatura'])) ?>" alt="" style="object-fit:contain"><?php else: ?><span class="muted mini">Automática si no asignas una imagen</span><?php endif; ?></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn btnline" data-elegir="<?= h($claveFoto) ?>">Elegir de la biblioteca</button>
+          <label class="btn btnline">Subir imagen<input type="file" name="<?= h($claveFoto) ?>_nueva" accept="image/jpeg,image/png,image/webp" hidden data-previa="<?= h($vistaFoto) ?>" data-variante="<?= h($claveFoto) ?>"></label>
+          <button type="button" class="btn btnline" data-quitar-variante="<?= h($claveFoto) ?>">Quitar</button>
+        </div>
+      </div>
+      <?php endforeach; ?>
+      <label class="label" style="margin-top:18px">3. Imagen interior (foto principal)</label>
+      <p class="mini muted">Se muestra dentro del artículo, en su proporción original y sin recortes.</p>
       <input type="hidden" name="imagen_id" id="imagen_id" value="<?= (int)($c['imagen_id'] ?? 0) ?: '' ?>">
       <div class="foto-principal" id="fotoPrincipal"><?php if ($img): ?><img src="<?= h(media_url($img['miniatura'])) ?>" alt=""><?php else: ?><span class="muted mini">Sin foto principal</span><?php endif; ?></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -202,7 +233,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <label class="btn btnline">Subir nueva<input type="file" name="imagen_nueva" accept="image/jpeg,image/png,image/webp" hidden data-previa="fotoPrincipal"></label>
         <button type="button" class="btn btnline" id="quitarPrincipal">Quitar</button>
       </div>
-      <label class="label" style="margin-top:22px">Galería (fotos del evento, registro, etc.)</label>
+      <label class="label" style="margin-top:22px">4. Galería de imágenes adicionales</label>
       <input type="hidden" name="galeria" id="galeria" value="<?= h(implode(',', $galeria)) ?>">
       <div class="galeria-edit" id="galeriaEdit">
         <?php foreach ($galeria as $gid): $gm = medio((int)$gid); if (!$gm) continue; ?>
@@ -217,7 +248,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       <?php if ($tipo === 'evento'): ?>
       <div style="margin-top:22px;padding-top:16px;border-top:1px solid #ddd">
         <h3>Fotos de portada (Home)</h3>
-        <p class="mini muted">Elige hasta 3 fotos de la foto principal o galería, en el orden que quieras mostrarlas. Si no eliges ninguna, se usa solo la foto principal (o la primera de la galería). Las nuevas subidas se pueden elegir después de guardar.</p>
+        <p class="mini muted">Elige hasta 3 fotos de la foto principal o galería, en el orden que quieras mostrarlas. Si no eliges ninguna, se usa la portada independiente, o la imagen de respaldo. Si eliges fotos aquí, esta selección prevalece para «Así fue». Las nuevas subidas se pueden elegir después de guardar.</p>
         <input type="hidden" id="portadaFotos" name="portada_fotos" value="<?= h(implode(',', array_slice((array)($datos['portada_fotos'] ?? []), 0, 3))) ?>">
         <p id="portadaCuenta" class="mini muted" aria-live="polite"></p>
         <div id="portadaOpciones" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px"></div>
@@ -264,7 +295,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     <div class="panel">
       <h3>Vista previa de la tarjeta</h3>
       <div class="previa-tarjeta" id="previa">
-        <div class="pv-img" id="pvImg"><?php if ($img): ?><img src="<?= h(media_url($img['miniatura'])) ?>" alt=""><?php endif; ?></div>
+        <div class="pv-img" id="pvImg"><?php if ($imgPrevia): ?><img src="<?= h(media_url($imgPrevia['miniatura'])) ?>" alt=""><?php endif; ?></div>
         <div class="pv-cuerpo"><span class="pv-tipo" id="pvTipo"></span><b id="pvTitulo"></b><p id="pvDesc"></p></div>
       </div>
     </div>
@@ -326,16 +357,34 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
   // Galería: quitar
   function syncGal() { $('#galeria').value = Array.prototype.map.call(document.querySelectorAll('#galeriaEdit figure'), function (f) { return f.dataset.id; }).join(','); pintarPortadas(); }
   $('#galeriaEdit').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { e.target.parentNode.remove(); syncGal(); } });
-  $('#quitarPrincipal').addEventListener('click', function () { $('#imagen_id').value = ''; $('#fotoPrincipal').innerHTML = '<span class="muted mini">Sin foto principal</span>'; $('#pvImg').innerHTML = ''; pintarPortadas(); });
+  var variantes = {miniatura_id:'fotoMiniatura', portada_id:'fotoPortada'};
+  function refrescarPreviaFoto() {
+    var im = $('#fotoMiniatura img') || $('#fotoPrincipal img') || $('#fotoPortada img');
+    $('#pvImg').replaceChildren();
+    if (im) { var copia = im.cloneNode(); if ($('#fotoMiniatura img')) copia.style.objectFit = 'contain'; $('#pvImg').append(copia); }
+  }
+  function asignarVariante(k, id, src) {
+    $('#' + k).value = id || '';
+    var cont = $('#' + variantes[k]); cont.replaceChildren();
+    if (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; im.style.objectFit = 'contain'; cont.append(im); }
+    else { var span = document.createElement('span'); span.className = 'muted mini'; span.textContent = 'Automática si no asignas una imagen'; cont.append(span); }
+    refrescarPreviaFoto();
+  }
+  document.querySelectorAll('[data-quitar-variante]').forEach(function(b) {
+    b.addEventListener('click', function() { var k=b.dataset.quitarVariante; document.querySelector('[name="' + k + '_nueva"]').value=''; asignarVariante(k,'',''); });
+  });
+  $('#quitarPrincipal').addEventListener('click', function () { $('input[name="imagen_nueva"]').value = ''; $('#imagen_id').value = ''; $('#fotoPrincipal').innerHTML = '<span class="muted mini">Sin foto principal</span>'; refrescarPreviaFoto(); pintarPortadas(); });
 
   // Previsualizar archivos nuevos
   document.querySelectorAll('input[type=file][data-previa]').forEach(function (inp) {
     inp.addEventListener('change', function () {
-      if (inp.dataset.previa === 'fotoPrincipal' && inp.files[0]) {
+      if (inp.dataset.variante) {
+        if (inp.files[0]) asignarVariante(inp.dataset.variante, '', URL.createObjectURL(inp.files[0]));
+      } else if (inp.dataset.previa === 'fotoPrincipal' && inp.files[0]) {
         var url = URL.createObjectURL(inp.files[0]);
         $('#fotoPrincipal').innerHTML = '<img src="' + url + '" alt="">'; $('#pvImg').innerHTML = '<img src="' + url + '" alt="">';
-        $('#imagen_id').value = ''; pintarPortadas();
-      } else { $('#galeriaNuevas').textContent = inp.files.length ? inp.files.length + ' foto(s) nuevas se subirán al guardar.' : ''; }
+        $('#imagen_id').value = ''; refrescarPreviaFoto(); pintarPortadas();
+      } else if (inp.dataset.previa === 'galeriaNuevas') { $('#galeriaNuevas').textContent = inp.files.length ? inp.files.length + ' foto(s) nuevas se subirán al guardar.' : ''; }
     });
   });
 
@@ -352,10 +401,15 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
   $('#selCerrar').addEventListener('click', function () { $('#selector').hidden = true; });
   $('#selGrid').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (modo === 'principal') {
+    if (variantes[modo]) {
+      document.querySelector('[name="' + modo + '_nueva"]').value = '';
+      asignarVariante(modo,b.dataset.id,b.dataset.mini);
+      $('#selector').hidden = true;
+    } else if (modo === 'principal') {
+      $('input[name="imagen_nueva"]').value = '';
       $('#imagen_id').value = b.dataset.id;
       $('#fotoPrincipal').innerHTML = '<img src="' + b.dataset.mini + '" alt="">'; $('#pvImg').innerHTML = '<img src="' + b.dataset.mini + '" alt="">';
-      $('#selector').hidden = true; pintarPortadas();
+      $('#selector').hidden = true; refrescarPreviaFoto(); pintarPortadas();
     } else {
       if (!document.querySelector('#galeriaEdit figure[data-id="' + b.dataset.id + '"]')) {
         $('#galeriaEdit').insertAdjacentHTML('beforeend', '<figure data-id="' + b.dataset.id + '"><img src="' + b.dataset.mini + '" alt=""><button type="button" aria-label="Quitar foto">×</button></figure>');

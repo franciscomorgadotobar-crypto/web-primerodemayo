@@ -112,3 +112,6 @@ Si no aparece el resultado en 3 minutos, revisa la ejecución en Actions; se pue
 ## Cambiar de sección
 
 `{"accion":"mover","id":41,"nuevo_tipo":"educacion","datos":{"tipo":"Patrimonio e historia"}}` mueve el mismo registro a Educación como borrador. Conserva su ID, slug, cuerpo, imágenes e historial. Los datos específicos de la sección anterior se reemplazan por los de destino; el resumen se traspasa automáticamente. No se permite mover archivados; mover publicados requiere permiso de publicación. El borrado definitivo se realiza únicamente desde Soy socio (editor o admin, con confirmación), no desde el token de integración. Las fotos permanecen en la biblioteca.
+
+## Imágenes independientes
+En cualquier tipo, `imagen`/`imagen_id` es la imagen interior. Los campos opcionales `datos.miniatura_id` y `datos.portada_id` aceptan un ID de medio ya subido o `null` para regresar al respaldo automático. La miniatura se usa en tarjetas y la portada en Home y redes. Si solo se asigna una imagen, se reutiliza en las demás vistas. La selección explícita de `portada_fotos` de eventos mantiene su comportamiento.

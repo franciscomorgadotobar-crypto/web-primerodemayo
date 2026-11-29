@@ -166,6 +166,10 @@ try {
     $campos = $in['datos'] ?? null;
     if (!is_array($campos)) fallo_editorial('Datos inválidos.', 422);
     foreach ($campos as $k => $v) {
+        if (in_array($k, ['miniatura_id', 'portada_id'], true)) {
+            if ($v !== null && (!is_int($v) || $v <= 0)) fallo_editorial("Imagen inválida para {$k}.", 422);
+            continue;
+        }
         if ($tipo === 'evento' && $k === 'portada_fotos') {
             if (!is_array($v) || !array_is_list($v) || count($v) > 3 || array_filter($v, fn($id) => !is_int($id) || $id <= 0)) fallo_editorial('Fotos de portada inválidas.', 422);
             continue;

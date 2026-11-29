@@ -147,8 +147,8 @@ function asegurar_htaccess_media(): void {
 
 /* ¿Dónde se usa una foto? (para no borrar fotos en uso) */
 function usos_medio(int $id): int {
-    $st = db()->prepare("SELECT COUNT(*) FROM contenidos WHERE imagen_id = ? OR JSON_CONTAINS(galeria, ?)");
-    $st->execute([$id, (string)$id]);
+    $st = db()->prepare("SELECT COUNT(*) FROM contenidos WHERE imagen_id = ? OR JSON_CONTAINS(galeria, ?) OR JSON_CONTAINS(datos, ?, '$.miniatura_id') OR JSON_CONTAINS(datos, ?, '$.portada_id')");
+    $st->execute([$id, (string)$id, (string)$id, (string)$id]);
     return (int)$st->fetchColumn();
 }
 
@@ -165,6 +165,12 @@ function validar_contenido_editorial(string $tipo, string $titulo, array $campos
         if ($t === 'time' && $v !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v)) { $errores[] = "«{$label}» no es una hora válida."; $v = ''; }
         if ($t === 'select' && $v !== '' && !isset($mod['campos'][$k][3][$v])) $v = '';
         $nuevos[$k] = $v;
+    }
+    foreach (['miniatura_id', 'portada_id'] as $k) {
+        if (!array_key_exists($k, $campos)) continue;
+        $v = $campos[$k];
+        if ($v !== null && (!is_int($v) || $v <= 0 || !medio($v))) $errores[] = "Imagen no válida para {$k}.";
+        else $nuevos[$k] = $v;
     }
     if ($tipo === 'evento' && array_key_exists('portada_fotos', $campos)) {
         $ids = $campos['portada_fotos'];
@@ -200,6 +206,13 @@ function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, str
             $permitidas = array_map('intval', array_merge($imagenId ? [$imagenId] : [], $gal));
             $nuevos['portada_fotos'] = array_slice(array_values(array_unique(array_intersect(array_map('intval', (array)($nuevos['portada_fotos'] ?? [])), $permitidas))), 0, 3);
         }
+        // Las ediciones de texto mediante API no deben borrar las variantes.
+        if ($id && (!array_key_exists('miniatura_id', $nuevos) || !array_key_exists('portada_id', $nuevos))) {
+            $st = $pdo->prepare("SELECT datos FROM contenidos WHERE id = ?");
+            $st->execute([$id]);
+            $previos = json_decode((string)$st->fetchColumn(), true) ?: [];
+            foreach (['miniatura_id', 'portada_id'] as $k) if (!array_key_exists($k, $nuevos) && isset($previos[$k])) $nuevos[$k] = $previos[$k];
+        }
         $json = json_encode($nuevos, JSON_UNESCAPED_UNICODE);
         $galJson = json_encode($gal);
         if ($id) {
@@ -228,7 +241,7 @@ function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array 
     $id = (int)$c['id'];
     if (!isset(MODULOS[$nuevoTipo]) || $nuevoTipo === $c['tipo']) throw new DomainException('Selecciona una sección diferente.');
     $d = json_decode($c['datos'], true) ?: [];
-    $base = array_intersect_key($d, MODULOS[$nuevoTipo]['campos']);
+    $base = array_intersect_key($d, MODULOS[$nuevoTipo]['campos'] + ['miniatura_id' => true, 'portada_id' => true]);
     // La etiqueta de actividad/recurso y el resumen pueden tener distintos nombres.
     if (isset(MODULOS[$nuevoTipo]['campos']['desc']) && empty($base['desc'])) $base['desc'] = $d['bajada'] ?? $d['sub'] ?? '';
     if ($nuevoTipo === 'noticia') {

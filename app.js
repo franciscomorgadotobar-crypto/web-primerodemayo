@@ -97,8 +97,9 @@
 
   // ---------- Plantillas ----------
   const meta = (items) => `<ul class="meta">${items.filter((x) => x && x[1]).map(([i, t]) => `<li>${ICO[i]}<span>${esc(t)}</span></li>`).join("")}</ul>`;
+  const imagenTarjeta = (o) => o.imgMiniatura ? {...o.imgMiniatura, encuadrePropio:true} : o.img;
   const imagen = (texto, i, estado, verde, foto) =>
-    `<div class="imagen">${foto ? `<img class="foto" src="${esc(foto.mini || foto.url)}" alt="${esc(foto.alt || "")}" loading="lazy">` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}${estado ? `<span class="estado${verde ? " verde" : ""}">${esc(estado)}</span>` : ""}<span class="marca-agua" aria-hidden="true">${esc(texto)}</span></div>`;
+    `<div class="imagen${foto && foto.encuadrePropio ? " imagen-personalizada" : ""}">${foto ? `<img class="foto" src="${esc(foto.mini || foto.url)}" alt="${esc(foto.alt || "")}" loading="lazy">` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}${estado ? `<span class="estado${verde ? " verde" : ""}">${esc(estado)}</span>` : ""}<span class="marca-agua" aria-hidden="true">${esc(texto)}</span></div>`;
   // Texto largo escrito en el panel: párrafos separados por línea en blanco.
   const parrafos = (t) => window.CCPMFormato ? window.CCPMFormato.render(t) : String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const galeriaHtml = (g, o) => (g && g.length ? `<div class="galeria-pub" data-galeria-pub data-galeria-titulo="${esc(o.titulo)}">${g.filter((f) => f && f.url).map((f) => `<a href="${esc(f.url)}" data-foto-pub aria-label="Ampliar foto: ${esc(f.alt || o.titulo)}"><img src="${esc(f.mini || f.url)}" alt="${esc(f.alt || o.titulo)}" loading="lazy"></a>`).join("")}</div>` : "");
@@ -107,7 +108,7 @@
   function tarjetaExpo(e, i) {
     const vigente = !e.futura && !e.anterior;
     return `<article class="tarjeta">
-      ${imagen(e.titulo.split(" ")[0], i, e.futura ? "Próximamente" : e.anterior ? "Finalizada" : e.entrada, vigente, e.img)}
+      ${imagen(e.titulo.split(" ")[0], i, e.futura ? "Próximamente" : e.anterior ? "Finalizada" : e.entrada, vigente, imagenTarjeta(e))}
       <div class="cuerpo">
         <span class="tipo">Exposición</span>
         <h3>${esc(e.titulo)}</h3>
@@ -121,7 +122,7 @@
   }
   function tarjetaAct(a, i) {
     return `<article class="tarjeta">
-      ${imagen(a.tipo, i + 1, a.inscripcion ? "Inscripciones abiertas" : "", true, a.img)}
+      ${imagen(a.tipo, i + 1, a.inscripcion ? "Inscripciones abiertas" : "", true, imagenTarjeta(a))}
       <div class="cuerpo">
         <span class="tipo">${esc(a.tipo)}</span>
         <h3>${esc(a.titulo)}</h3>
@@ -134,7 +135,7 @@
   }
   function tarjetaSimple(o, i, tipo, ruta, extra) {
     return `<article class="tarjeta">
-      ${imagen(o.titulo.split(" ")[0], i + 2, extra || "", true, o.img)}
+      ${imagen(o.titulo.split(" ")[0], i + 2, extra || "", true, imagenTarjeta(o))}
       <div class="cuerpo">
         <span class="tipo">${esc(tipo || o.tipo || "")}</span>
         <h3>${esc(o.titulo)}</h3>
@@ -171,7 +172,7 @@
     return out.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   }
   const VIA_LOCO = `<span class="rota-via" aria-hidden="true"><span class="loco"><span class="vagon vagon-1"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M5 3h4v3H5zm6 0h4v3h-4zm6 0h3v3h-3z" class="ventanas"/></svg></span><span class="vagon vagon-2"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M6 2.5v4m6-4v4m6-4v4" class="divisiones"/></svg></span><span class="vagon vagon-3"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M5 3h4v3H5zm6 0h4v3h-4zm6 0h3v3h-3z" class="ventanas"/></svg></span><span class="vagon vagon-4"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M6 2.5v4m6-4v4m6-4v4" class="divisiones"/></svg></span><span class="vagon vagon-5"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M5 3h4v3H5zm6 0h4v3h-4zm6 0h3v3h-3z" class="ventanas"/></svg></span><span class="vagon vagon-6"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M6 2.5v4m6-4v4m6-4v4" class="divisiones"/></svg></span><span class="locomotora"><svg viewBox="0 0 26 12" aria-hidden="true"><rect x="0" y="1" width="7" height="7" rx="1"/><rect x="7" y="3" width="14" height="5" rx="2"/><rect x="16.5" y="0" width="3" height="3.5"/><polygon points="21,7 25.5,10.5 21,10.5"/><rect x="0" y="8" width="22" height="1.6"/><circle cx="3.5" cy="10.4" r="1.6"/><circle cx="9.5" cy="10.4" r="1.6"/><circle cx="15.5" cy="10.4" r="1.6"/></svg></span></span></span>`;
-  const fotoDe = (o) => (o && (o.img || (o.galeria && o.galeria[0]))) || null;
+  const fotoDe = (o) => (o && (o.imgPortada || o.img || (o.galeria && o.galeria[0]))) || null;
   // Actividades realizadas, de la más reciente a la más antigua; primero las que tienen foto.
   const realizadas = () => { const p = pasadas(); return p.filter(fotoDe).concat(p.filter((a) => !fotoDe(a))); };
   const proximasActs = () => ACTIVIDADES.slice().sort((a, b) => proximaFecha(a) - proximaFecha(b)).filter((a) => proximaFecha(a) >= HOY);

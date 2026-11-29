@@ -21,6 +21,10 @@ jobs:
           node --check socio/editor-formato.js
           node --check app.js
           php -l socio/editar.php
+          php -l socio/_contenidos.php
+          php -l api/datos.php
+          php -l api/editorial.php
+          php -l publicacion.php
           php -l api/galeria-exportar.php
           php -l socio/medios-exportar.php
           node --check agendar/agendar.js

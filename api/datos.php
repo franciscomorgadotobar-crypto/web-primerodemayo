@@ -22,7 +22,13 @@ try {
         $it = (json_decode($c['datos'], true) ?: []);
         $it = ['id' => $c['slug'], 'titulo' => $c['titulo']] + $it;
         if ($c['cuerpo'] !== '') $it['cuerpo'] = $c['cuerpo'];
-        if ($f = $foto($c['imagen_id'])) $it['img'] = $f;
+        $interior = $foto($c['imagen_id']);
+        $miniatura = $foto($it['miniatura_id'] ?? 0);
+        $portada = $foto($it['portada_id'] ?? 0);
+        unset($it['miniatura_id'], $it['portada_id']);
+        if ($f = $interior ?: $portada ?: $miniatura) $it['img'] = $f;
+        if ($miniatura) $it['imgMiniatura'] = $miniatura;
+        if ($portada) $it['imgPortada'] = $portada;
         $gal = array_values(array_filter(array_map($foto, json_decode($c['galeria'], true) ?: [])));
         if ($gal) $it['galeria'] = $gal;
         if ($c['tipo'] === 'exposicion') {

@@ -31,6 +31,18 @@ try {
     $c = $st->fetch();
     if (!$c) og_error(404);
     $datos = json_decode($c['datos'], true) ?: [];
+    // Portada para redes; interior para el detalle sin JavaScript. Ambos con respaldo.
+    $interior = $c;
+    $stMedio = db()->prepare("SELECT id AS imagen_id, archivo, alt FROM medios WHERE id = ?");
+    $buscarMedio = function ($id) use ($stMedio) {
+        if (!(int)$id) return null;
+        $stMedio->execute([(int)$id]);
+        return $stMedio->fetch() ?: null;
+    };
+    $portada = $buscarMedio($datos['portada_id'] ?? 0);
+    $miniatura = $buscarMedio($datos['miniatura_id'] ?? 0);
+    if (empty($interior['archivo'])) $interior = $portada ?: $miniatura ?: $interior;
+    if ($portada || (empty($c['archivo']) && $miniatura)) $c = array_replace($c, $portada ?: $miniatura);
     $url = SITIO_PUBLICO . '/' . $ruta . '/' . $slug;
     $titulo = og_texto($c['titulo'], 200);
     $descripcion = og_texto((string)($datos['bajada'] ?? $datos['desc'] ?? $datos['sub'] ?? $c['cuerpo']), 240);
@@ -84,7 +96,7 @@ try {
     if ($n !== 1 || $html === null) og_error(503);
     // Contenido básico accesible para lectores sin JS; la app existente hidrata el detalle.
     $contenido = '<section class="seccion"><div class="contenedor"><h1>' . og_esc($titulo) . '</h1><p>' . og_esc($descripcion) . '</p>';
-    if ($imagen !== SITIO_PUBLICO . '/img/compartir.jpg') $contenido .= '<img class="foto-detalle" src="' . og_esc($imagen) . '" alt="' . og_esc($alt) . '">';
+    if (!empty($interior['archivo']) && preg_match('~^[0-9]{4}/[0-9]{2}/[a-f0-9]+\\.(?:webp|jpe?g|png)$~iD', $interior['archivo'])) $contenido .= '<img class="foto-detalle" src="' . og_esc(SITIO_PUBLICO . '/media/' . $interior['archivo']) . '" alt="' . og_esc((string)($interior['alt'] ?: $titulo)) . '">';
     $contenido .= '</div></section>';
     $html = str_replace('<main id="app" tabindex="-1"></main>','<main id="app" tabindex="-1">' . $contenido . '</main>',$html);
     header('Content-Type: text/html; charset=utf-8');
