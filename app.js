@@ -185,24 +185,21 @@
       const expos = vig.length ? vig : EXPOS.filter((e) => e.futura);
       const dest = expos.find((e) => e.destacada) || expos[0];
 
-      // Cuadro grande fijo: la última actividad realizada (con foto, si hay). Sin archivo, la exposición destacada.
-      // Cuadro grande: solo «Así fue». Recorre las actividades realizadas y, de cada una, hasta 3 fotos (principal + galería).
-      const fotosDe = (a) => [a.img].concat(a.galeria || []).filter((f, i, l) => f && f.url && l.findIndex((x) => x && x.url === f.url) === i);
-      const diaposAsi = [];
-      archivo.slice(0, 6).forEach((a, g) => {
-        const fs = fotosDe(a).slice(0, 3);
-        const grupo = fs.length ? fs : [null];
-        if (diaposAsi.length + grupo.length > 12) return;
-        grupo.forEach((f) => diaposAsi.push([a, f, g, grupo.length]));
+      // Una tarjeta por actividad, con texto fijo y hasta tres fondos seleccionados.
+      const fotosDe = (a) => {
+        const elegidas = Array.isArray(a.portada) ? a.portada : [];
+        const fotos = elegidas.length ? elegidas : [fotoDe(a)].filter(Boolean);
+        return fotos.filter((f,i,l) => f && f.url && l.findIndex(x => x && x.url === f.url) === i).slice(0,3);
+      };
+      const diaposAsi = archivo.slice(0,6).map((a,i) => {
+        const fs = fotosDe(a);
+        return `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="/actividad/${esc(a.id)}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
+          <div class="asi-fondos" aria-hidden="true">${fs.length ? fs.map((f,j) => `<img class="asi-foto${j ? "" : " visible"}" src="${esc(f.url)}" alt="" decoding="async">`).join("") : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}</div>
+          <span class="etiqueta">Así fue · ${esc(fmtCorto(d(a.dia)))}</span>
+          <h2>${esc(a.titulo)}</h2><p>${esc([a.tipo,a.lugar].filter(Boolean).join(" · "))}</p></a>`;
       });
-      const diapoAsi = ([a, f, g, n], i) => `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="/actividad/${esc(a.id)}" data-grupo="${g}" data-n="${n}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
-            ${f ? `<img class="fondo foto" src="${esc(f.url)}" alt="${esc(f.alt || a.titulo)}"${i ? ' loading="lazy"' : ""}>` : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}
-            <span class="etiqueta">Así fue · ${esc(fmtCorto(d(a.dia)))}</span>
-            <h2>${esc(a.titulo)}</h2><p>${esc([a.tipo, a.lugar].filter(Boolean).join(" · "))}</p></a>`;
-      const principal = diaposAsi.length > 1
-        ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="5000" aria-label="Así fue: actividades realizadas">${diaposAsi.map(diapoAsi).join("")}${VIA_LOCO}</div>`
-        : asiFue
-        ? diapoAsi(diaposAsi[0], 0).replace(' diapo activa', '')
+      const principal = asiFue
+        ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="12000" aria-label="Así fue: actividades realizadas">${diaposAsi.join("")}${VIA_LOCO}</div>`
         : dest ? `<a class="tile f-sombra" href="/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
             <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2><p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`
@@ -579,6 +576,46 @@
     }
     cajas.forEach((caja, k) => {
       const diapos = $$(".diapo", caja);
+      if (caja.dataset.rota === "asi" && diapos.length) {
+        // Un solo reloj para el tren, la actividad y sus fondos.
+        const DURACION = (+caja.dataset.intervalo || 12000) * (SIN_MOV ? 1.5 : 1);
+        const loco = $(".loco", caja);
+        let actual = 0, transcurrido = 0, previo = performance.now();
+        let sobre = false, foco = false;
+        const pausa = () => sobre || foco || document.hidden;
+        const marcarPausa = () => caja.classList.toggle("pausa", pausa());
+        caja.addEventListener("mouseenter", () => { sobre = true; marcarPausa(); });
+        caja.addEventListener("mouseleave", () => { sobre = false; marcarPausa(); });
+        caja.addEventListener("focusin", () => { foco = true; marcarPausa(); });
+        caja.addEventListener("focusout", e => { foco = caja.contains(e.relatedTarget); marcarPausa(); });
+        const pintar = () => {
+          const progreso = Math.min(1, transcurrido / DURACION);
+          const fotos = $(".asi-foto", diapos[actual]);
+          const indice = Math.min(fotos.length - 1, Math.floor(progreso * fotos.length));
+          fotos.forEach((f,i) => f.classList.toggle("visible", i === indice));
+          if (loco && !SIN_MOV) {
+            loco.style.left = (progreso * 100) + "%";
+            loco.style.transform = `translateX(calc(${(progreso - 1) * 100}% + ${4 * progreso - 2}px))`;
+          }
+        };
+        pintar();
+        rotaTimers.push(setInterval(() => {
+          const ahora = performance.now();
+          const delta = Math.min(150, Math.max(0, ahora - previo));
+          previo = ahora;
+          if (pausa()) return;
+          transcurrido += delta;
+          if (transcurrido >= DURACION) {
+            const anteriorClave = clave(diapos[actual]);
+            transcurrido %= DURACION;
+            actual = (actual + 1) % diapos.length;
+            pintar();
+            activar(caja, diapos, actual, true);
+            reconciliar(anteriorClave);
+          } else pintar();
+        }, 50));
+        return;
+      }
       if (diapos.length < 2) return;
       const INTERVALO = (+caja.dataset.intervalo || 6000) * (SIN_MOV ? 1.5 : 1);
       const loco = $(".loco", caja);
