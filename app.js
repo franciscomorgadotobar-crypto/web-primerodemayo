@@ -590,7 +590,7 @@
         caja.addEventListener("focusout", e => { foco = caja.contains(e.relatedTarget); marcarPausa(); });
         const pintar = () => {
           const progreso = Math.min(1, transcurrido / DURACION);
-          const fotos = $(".asi-foto", diapos[actual]);
+          const fotos = Array.from(diapos[actual].querySelectorAll(".asi-foto"));
           const indice = Math.min(fotos.length - 1, Math.floor(progreso * fotos.length));
           fotos.forEach((f,i) => f.classList.toggle("visible", i === indice));
           if (loco && !SIN_MOV) {
