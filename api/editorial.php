@@ -166,6 +166,10 @@ try {
     $campos = $in['datos'] ?? null;
     if (!is_array($campos)) fallo_editorial('Datos inválidos.', 422);
     foreach ($campos as $k => $v) {
+        if ($tipo === 'evento' && $k === 'portada_fotos') {
+            if (!is_array($v) || !array_is_list($v) || count($v) > 3 || array_filter($v, fn($id) => !is_int($id) || $id <= 0)) fallo_editorial('Fotos de portada inválidas.', 422);
+            continue;
+        }
         if (!isset(MODULOS[$tipo]['campos'][$k])) fallo_editorial("Campo no reconocido: {$k}.", 422);
         $def = MODULOS[$tipo]['campos'][$k];
         if ($def[1] === 'check') { if (!is_bool($v)) fallo_editorial("«{$k}» debe ser true o false.", 422); }
@@ -205,6 +209,9 @@ try {
     $gal = array_values(array_unique(array_map('id_editorial', $gal)));
     foreach (array_merge($gal, $imagenId ? [$imagenId] : []) as $mid) {
         if (!medio($mid)) { $pdo->rollBack(); fallo_editorial("Imagen no encontrada: {$mid}.", 422); }
+    }
+    if (isset($datos['portada_fotos']) && array_diff($datos['portada_fotos'], array_merge($imagenId ? [$imagenId] : [], $gal))) {
+        $pdo->rollBack(); fallo_editorial('Las fotos de portada deben pertenecer a la foto principal o galería.', 422);
     }
     $id = guardar_contenido_editorial($pdo, $tipo, $titulo, $cuerpo, $datos, $imagenId, $gal, $destino, $actor, $id, $slug);
     $st = $pdo->prepare("SELECT * FROM contenidos WHERE id = ?");
