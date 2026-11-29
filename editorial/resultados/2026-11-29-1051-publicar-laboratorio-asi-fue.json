@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-29-1051-publicar-laboratorio-asi-fue.json",
+  "procesada": "2026-11-29T13:56:30+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 42,
+    "tipo": "evento",
+    "slug": "laboratorio-gestion-cultural-comunitaria-primera-edicion",
+    "titulo": "Ocho martes, siete prototipos y una red: así fue el primer Laboratorio de Gestión Cultural Comunitaria en el Primero de Mayo",
+    "estado": "publicado",
+    "fecha": "2026-03-01",
+    "actualizado": "2026-11-29 13:56:31",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=42",
+    "url_publica": "https://culturasanbernardo.cl/actividad/laboratorio-gestion-cultural-comunitaria-primera-edicion",
+    "http": 200
+  },
+  "ok": true
+}
