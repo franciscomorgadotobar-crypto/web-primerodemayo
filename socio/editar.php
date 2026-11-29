@@ -100,6 +100,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     $gal = array_slice(array_values(array_unique($gal)), 0, 40);
+    if ($tipo === 'evento') {
+        $elegidas = array_values(array_unique(array_filter(array_map('intval', explode(',', (string)($_POST['portada_fotos'] ?? ''))))));
+        $permitidas = array_merge($imagenId ? [$imagenId] : [], $gal);
+        $nuevos['portada_fotos'] = array_slice(array_values(array_intersect($elegidas, $permitidas)), 0, 3);
+        if (count($elegidas) > 3) $errores[] = 'Selecciona como máximo tres fotos de portada.';
+    }
 
     if ($errores) {
         // Conserva lo escrito para corregir
@@ -208,6 +214,15 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <label class="btn btnline">Subir fotos<input type="file" name="galeria_nuevas[]" accept="image/jpeg,image/png,image/webp" multiple hidden data-previa="galeriaNuevas"></label>
       </div>
       <p class="mini muted" id="galeriaNuevas"></p>
+      <?php if ($tipo === 'evento'): ?>
+      <div style="margin-top:22px;padding-top:16px;border-top:1px solid #ddd">
+        <h3>Fotos de portada (Home)</h3>
+        <p class="mini muted">Elige hasta 3 fotos de la foto principal o galería, en el orden que quieras mostrarlas. Si no eliges ninguna, se usa solo la foto principal (o la primera de la galería). Las nuevas subidas se pueden elegir después de guardar.</p>
+        <input type="hidden" id="portadaFotos" name="portada_fotos" value="<?= h(implode(',', array_slice((array)($datos['portada_fotos'] ?? []), 0, 3))) ?>">
+        <p id="portadaCuenta" class="mini muted" aria-live="polite"></p>
+        <div id="portadaOpciones" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px"></div>
+      </div>
+      <?php endif; ?>
       <p class="mini muted">JPG, PNG o WEBP hasta 12 MB. Se reducen automáticamente para que la web cargue rápido.</p>
     </div>
   </fieldset>
@@ -286,10 +301,32 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
   }
   document.getElementById('formEditar').addEventListener('input', previa); previa();
 
+  // Selección de portada: solo imágenes que pertenecen a esta actividad.
+  function pintarPortadas() {
+    var campo = $('#portadaFotos'), cont = $('#portadaOpciones');
+    if (!campo || !cont) return;
+    var opciones = new Map(), principal = $('#imagen_id').value, img = $('#fotoPrincipal img');
+    if (principal && img) opciones.set(principal, img.src);
+    document.querySelectorAll('#galeriaEdit figure').forEach(function(f) { var im = f.querySelector('img'); if (im) opciones.set(f.dataset.id, im.src); });
+    var ids = campo.value.split(',').filter(function(id) { return opciones.has(id); }).slice(0,3);
+    campo.value = ids.join(',');
+    $('#portadaCuenta').textContent = ids.length + ' / 3 seleccionadas' + (ids.length ? '' : ' · portada automática');
+    cont.replaceChildren();
+    opciones.forEach(function(src,id) {
+      var pos = ids.indexOf(id), boton = document.createElement('button'), foto = document.createElement('img'), texto = document.createElement('span');
+      boton.type = 'button'; boton.className = 'btn btnline'; boton.style.cssText = 'display:grid;gap:5px;min-width:0;padding:5px;text-align:center;border:2px solid ' + (pos >= 0 ? '#e3000f' : '#ddd');
+      boton.setAttribute('aria-pressed', String(pos >= 0)); boton.disabled = <?= $soloLectura ? 'true' : 'false' ?> || (pos < 0 && ids.length >= 3);
+      foto.src = src; foto.alt = ''; foto.style.cssText = 'width:100%;height:74px;object-fit:cover';
+      texto.textContent = pos >= 0 ? 'Portada ' + (pos + 1) + ' · Quitar' : 'Elegir portada';
+      boton.append(foto,texto);
+      boton.addEventListener('click', function() { if (pos >= 0) ids.splice(pos,1); else if (ids.length < 3) ids.push(id); campo.value = ids.join(','); pintarPortadas(); });
+      cont.append(boton);
+    });
+  }
   // Galería: quitar
-  function syncGal() { $('#galeria').value = Array.prototype.map.call(document.querySelectorAll('#galeriaEdit figure'), function (f) { return f.dataset.id; }).join(','); }
+  function syncGal() { $('#galeria').value = Array.prototype.map.call(document.querySelectorAll('#galeriaEdit figure'), function (f) { return f.dataset.id; }).join(','); pintarPortadas(); }
   $('#galeriaEdit').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { e.target.parentNode.remove(); syncGal(); } });
-  $('#quitarPrincipal').addEventListener('click', function () { $('#imagen_id').value = ''; $('#fotoPrincipal').innerHTML = '<span class="muted mini">Sin foto principal</span>'; $('#pvImg').innerHTML = ''; });
+  $('#quitarPrincipal').addEventListener('click', function () { $('#imagen_id').value = ''; $('#fotoPrincipal').innerHTML = '<span class="muted mini">Sin foto principal</span>'; $('#pvImg').innerHTML = ''; pintarPortadas(); });
 
   // Previsualizar archivos nuevos
   document.querySelectorAll('input[type=file][data-previa]').forEach(function (inp) {
@@ -297,7 +334,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       if (inp.dataset.previa === 'fotoPrincipal' && inp.files[0]) {
         var url = URL.createObjectURL(inp.files[0]);
         $('#fotoPrincipal').innerHTML = '<img src="' + url + '" alt="">'; $('#pvImg').innerHTML = '<img src="' + url + '" alt="">';
-        $('#imagen_id').value = '';
+        $('#imagen_id').value = ''; pintarPortadas();
       } else { $('#galeriaNuevas').textContent = inp.files.length ? inp.files.length + ' foto(s) nuevas se subirán al guardar.' : ''; }
     });
   });
@@ -318,7 +355,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     if (modo === 'principal') {
       $('#imagen_id').value = b.dataset.id;
       $('#fotoPrincipal').innerHTML = '<img src="' + b.dataset.mini + '" alt="">'; $('#pvImg').innerHTML = '<img src="' + b.dataset.mini + '" alt="">';
-      $('#selector').hidden = true;
+      $('#selector').hidden = true; pintarPortadas();
     } else {
       if (!document.querySelector('#galeriaEdit figure[data-id="' + b.dataset.id + '"]')) {
         $('#galeriaEdit').insertAdjacentHTML('beforeend', '<figure data-id="' + b.dataset.id + '"><img src="' + b.dataset.mini + '" alt=""><button type="button" aria-label="Quitar foto">×</button></figure>');
@@ -327,6 +364,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       b.style.outline = '3px solid #e3000f';
     }
   });
+  pintarPortadas();
 })();
 </script>
 <script src="../formato-editorial.js?v=<?= (int)@filemtime(dirname(__DIR__) . '/formato-editorial.js') ?>"></script>
