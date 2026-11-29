@@ -166,6 +166,12 @@ function validar_contenido_editorial(string $tipo, string $titulo, array $campos
         if ($t === 'select' && $v !== '' && !isset($mod['campos'][$k][3][$v])) $v = '';
         $nuevos[$k] = $v;
     }
+    if ($tipo === 'evento' && array_key_exists('portada_fotos', $campos)) {
+        $ids = $campos['portada_fotos'];
+        if (!is_array($ids) || !array_is_list($ids) || count($ids) > 3 || array_filter($ids, fn($v) => !is_int($v) || $v <= 0)) {
+            $errores[] = 'Fotos de portada inválidas: selecciona hasta tres identificadores.';
+        } else $nuevos['portada_fotos'] = array_values(array_unique($ids));
+    }
     if ($tipo === 'educacion' && $nuevos['ruta'] !== '' && !preg_match('~^(#/[\w-]*|https?://\S+)$~', $nuevos['ruta'])) { $errores[] = 'El enlace debe empezar con #/ o https://'; }
     if ($tipo === 'exposicion' && $nuevos['desde'] && $nuevos['hasta'] && $nuevos['hasta'] < $nuevos['desde']) $errores[] = '«Hasta» no puede ser anterior a «Desde».';
     if ($tipo === 'evento' && $nuevos['hora'] && $nuevos['horaFin'] && $nuevos['horaFin'] <= $nuevos['hora']) $errores[] = 'La hora de término debe ser posterior a la de inicio.';
@@ -182,6 +188,17 @@ function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, str
         if ($tipo === 'exposicion' && $nuevos['destacada'] && $destino === 'publicado') {
             // Solo una exposición destacada en la portada
             $pdo->prepare("UPDATE contenidos SET datos = JSON_SET(datos, '$.destacada', false) WHERE tipo = 'exposicion' AND id <> ?")->execute([$id]);
+        }
+        if ($tipo === 'evento') {
+            // Una edición vía API que no modifica la selección conserva las portadas existentes.
+            if (!array_key_exists('portada_fotos', $nuevos) && $id) {
+                $st = $pdo->prepare("SELECT datos FROM contenidos WHERE id = ?");
+                $st->execute([$id]);
+                $previos = json_decode((string)$st->fetchColumn(), true) ?: [];
+                $nuevos['portada_fotos'] = $previos['portada_fotos'] ?? [];
+            }
+            $permitidas = array_map('intval', array_merge($imagenId ? [$imagenId] : [], $gal));
+            $nuevos['portada_fotos'] = array_slice(array_values(array_unique(array_intersect(array_map('intval', (array)($nuevos['portada_fotos'] ?? [])), $permitidas))), 0, 3);
         }
         $json = json_encode($nuevos, JSON_UNESCAPED_UNICODE);
         $galJson = json_encode($gal);
