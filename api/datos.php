@@ -30,7 +30,13 @@ try {
             $it['anterior'] = ($it['hasta'] ?? '9999') < $hoy;
             $it['destacada'] = !empty($it['destacada']);
         }
-        if ($c['tipo'] === 'evento') { $it['hora'] = $it['hora'] ?? ''; }
+        if ($c['tipo'] === 'evento') {
+            $it['hora'] = $it['hora'] ?? '';
+            $permitidas = array_map('intval', array_merge([(int)$c['imagen_id']], (array)json_decode($c['galeria'], true)));
+            $ids = array_slice(array_values(array_unique(array_intersect(array_map('intval', (array)($it['portada_fotos'] ?? [])), $permitidas))), 0, 3);
+            $it['portada'] = array_values(array_filter(array_map($foto, $ids)));
+            unset($it['portada_fotos']);
+        }
         $salida[$clave[$c['tipo']]][] = $it;
     }
     usort($salida['noticias'], fn($a, $b) => strcmp($b['fecha'] ?? '', $a['fecha'] ?? ''));
