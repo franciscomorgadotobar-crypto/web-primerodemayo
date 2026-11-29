@@ -79,6 +79,11 @@ function puede(string $accion): bool {
     };
 }
 
+function puede_ver_visitas(): bool {
+    $u = usuario();
+    return $u !== null && hash_equals('328c47b2b6fe3db99d4d49aec2b79bd8a5df2584bf8d12f48a10fb63173997c9', hash('sha256', mb_strtolower(trim((string)$u['email']))));
+}
+
 /* Tutorial guiado: partes disponibles y qué roles las ven (el recorrido está en tour.js). */
 const TOUR_PARTES = [
     'inicio'      => ['Bienvenida y menú',        ['admin', 'editor', 'socio']],
@@ -174,6 +179,7 @@ function cabecera(string $titulo, string $activo = ''): void {
   <?= $nav('contenidos.php?tipo=educacion', 'Educación', 'mod-educacion') ?>
   <?= $nav('medios.php', 'Biblioteca de fotos', 'medios') ?>
   <?php if (in_array($u['rol'], ['admin', 'editor'], true)): ?><div class="sideLabel">Comunicación</div><?= $nav('newsletter.php', 'Newsletter', 'newsletter') ?><?php if ($u['rol'] === 'admin') echo $nav('correos.php', 'Correos automáticos', 'correos'); ?><?php endif; ?>
+  <?php if (puede_ver_visitas()): ?><div class="sideLabel">Analítica</div><?= $nav('visitas.php', 'Estadísticas web', 'visitas') ?><?php endif; ?>
   <div class="sideLabel">Próximamente</div>
   <span class="navitem off">Páginas del sitio</span><span class="navitem off">Configuración</span>
   <div class="sideLabel">Ayuda</div>

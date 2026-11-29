@@ -101,3 +101,6 @@ El selector Cambiar sección separa Agenda y próximas actividades de Así fue, 
 
 ## Jerarquía editorial de detalles
 Las cabeceras de publicaciones usan `bannerPublicacion`: ruta sin repetir el título, título breve, subtítulo editorial independiente (`datos.subtitulo` en eventos, noticias y educación; `datos.sub` en exposiciones) y fecha cuando existe. Para eventos realizados la ruta indica Así fue y se muestra mes/año en la cabecera; el detalle conserva la fecha exacta. El CSS de detalles es responsivo y no cambia los banners de secciones. No se altera el contenido de artículos existentes automáticamente.
+
+## Estadísticas web
+`visitas.js` registra vistas de rutas públicas y clics del hub `/enlaces/`; `api/visitas.php` valida origen y agrega contadores diarios en `web_visitas_diarias` (v11). No guarda IP, usuarios ni URL completas. `socio/visitas.php` exige sesión y `puede_ver_visitas()` compara la huella del correo de la cuenta Francisco, sin conceder acceso por rol. El menú usa el mismo permiso. No confundir vistas con visitantes únicos ni clics con solicitudes. La serie comienza al desplegar; no se importa historial de Google.

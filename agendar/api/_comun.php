@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 10;
+const ESQUEMA_VERSION = 11;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -306,6 +306,16 @@ function migrar(PDO $pdo): void {
             ADD UNIQUE KEY uq_reserva_manana (reserva_manana),
             ADD UNIQUE KEY uq_reserva_tarde (reserva_tarde),
             ADD UNIQUE KEY uq_reserva_noche (reserva_noche)");
+    }
+    if ($v < 11) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS web_visitas_diarias (
+            fecha DATE NOT NULL,
+            ruta VARCHAR(190) NOT NULL,
+            origen VARCHAR(24) NOT NULL,
+            evento VARCHAR(24) NOT NULL,
+            cantidad BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            PRIMARY KEY (fecha, ruta, origen, evento)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
