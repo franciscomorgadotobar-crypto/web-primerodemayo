@@ -156,6 +156,14 @@
       <p class="migas"><a href="#/">Inicio</a> / ${migas || esc(titulo)}</p>
       <h1>${esc(titulo)}</h1>${texto ? `<p>${esc(texto)}</p>` : ""}</div></section>`;
 
+  // Cabecera de detalle: ruta breve, título, subtítulo editorial y fecha independientes.
+  const bannerPublicacion = (titulo, subtitulo, fondo, migas, fecha = "") =>
+    `<section class="banner banner-publicacion"><div class="fondo ${fondo} f-sombra"></div><div class="contenedor">
+      <p class="migas"><a href="#/">Inicio</a> / ${migas}</p>
+      <h1>${esc(titulo)}</h1>${subtitulo ? `<p class="subtitulo-publicacion">${esc(subtitulo)}</p>` : ""}
+      ${fecha ? `<p class="fecha-publicacion">${esc(fecha)}</p>` : ""}</div></section>`;
+  const mesAnio = (f) => `${MESES[f.getMonth()].charAt(0).toUpperCase() + MESES[f.getMonth()].slice(1)} de ${f.getFullYear()}`;
+
   // ---------- Páginas ----------
   const vigentes = () => EXPOS.filter((e) => !e.futura && !e.anterior);
   const pasadas = () => ACTIVIDADES.filter((a) => a.dia && d(a.dia) < HOY).sort((a, b) => d(b.dia) - d(a.dia));
@@ -418,7 +426,7 @@
   function detalleExpo(id) {
     const e = EXPOS.find((x) => x.id === id);
     if (!e) return null;
-    return `${banner(e.titulo, e.sub, "f-via", `<a href="#/exposiciones">Exposiciones</a> / ${esc(e.titulo)}`)}
+    return `${bannerPublicacion(e.titulo, e.sub, "f-via", '<a href="#/exposiciones">Exposiciones</a>', e.desde && e.hasta ? `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}` : "")}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
         <div class="prosa">${fotoDetalle(e)}${botonesCompartir("exposicion", e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}${galeriaHtml(e.galeria, e)}</div>
         <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["entrada", e.entrada]])}
@@ -428,7 +436,8 @@
   function detalleAct(id) {
     const a = ACTIVIDADES.find((x) => x.id === id);
     if (!a) return null;
-    return `${banner(a.titulo, a.tipo, "f-estrella", `<a href="#/actividades">Actividades y talleres</a> / ${esc(a.titulo)}`)}
+    const historica = a.dia && d(a.dia) < HOY;
+    return `${bannerPublicacion(a.titulo, a.subtitulo || a.tipo, "f-estrella", historica ? '<a href="#/actividades">Así fue</a>' : '<a href="#/actividades">Actividades y talleres</a>', a.dia ? (historica ? mesAnio(d(a.dia)) : fmt(d(a.dia))) : "")}
       <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
         <div class="prosa">${fotoDetalle(a)}${botonesCompartir("actividad", a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}${galeriaHtml(a.galeria, a)}</div>
         <div>${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
@@ -438,7 +447,7 @@
   function detalleNoticia(id) {
     const n = NOTICIAS.find((x) => x.id === id);
     if (!n) return null;
-    return `${banner(n.titulo, fmt(d(n.fecha)), "f-gris", `<a href="#/noticias">Noticias</a>`)}
+    return `${bannerPublicacion(n.titulo, n.subtitulo || "", "f-gris", '<a href="#/noticias">Noticias</a>', n.fecha ? fmt(d(n.fecha)) : "")}
       <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria, n)}</div></div></section>`;
   }
 
@@ -446,7 +455,7 @@
     const e = EDUCACION.find((x) => x.id === id);
     if (!e) return null;
     const externa = e.ruta && e.ruta !== "#/educacion" && /^(#\/[a-z0-9-]*|https?:\/\/)/i.test(e.ruta);
-    return `${banner(e.titulo, e.tipo, "f-via", `<a href="#/educacion">Educación</a> / ${esc(e.titulo)}`)}
+    return `${bannerPublicacion(e.titulo, e.subtitulo || e.tipo, "f-via", '<a href="#/educacion">Educación</a>')}
       <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${galeriaHtml(e.galeria, e)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div></div></section>`;
   }
 

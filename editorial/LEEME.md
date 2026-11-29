@@ -115,3 +115,5 @@ Si no aparece el resultado en 3 minutos, revisa la ejecución en Actions; se pue
 
 ## Imágenes independientes
 En cualquier tipo, `imagen`/`imagen_id` es la imagen interior. Los campos opcionales `datos.miniatura_id` y `datos.portada_id` aceptan un ID de medio ya subido o `null` para regresar al respaldo automático. La miniatura se usa en tarjetas y la portada en Home y redes. Si solo se asigna una imagen, se reutiliza en las demás vistas. La selección explícita de `portada_fotos` de eventos mantiene su comportamiento.
+
+Los eventos, noticias y recursos de educación admiten `datos.subtitulo` opcional (máximo 300 caracteres); las exposiciones conservan `datos.sub`. Se recomienda un título de hasta 75 caracteres y reservar la frase editorial para el subtítulo.

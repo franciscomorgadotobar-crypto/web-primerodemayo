@@ -166,6 +166,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     <div class="panel">
       <label class="label" for="titulo">Título *</label>
       <input class="field" id="titulo" name="titulo" required maxlength="200" value="<?= h($c['titulo'] ?? '') ?>">
+      <p class="mini muted">Prefiere un título breve (idealmente hasta 75 caracteres). Las frases editoriales pueden ir en el subtítulo.</p>
       <div class="dos">
       <?php foreach ($mod['campos'] as $k => $def): [$label, $t, $req] = $def; $v = $datos[$k] ?? ''; $ancho = in_array($t, ['textarea', 'check'], true); ?>
         <div <?= $ancho ? 'style="grid-column:1/-1"' : '' ?>>

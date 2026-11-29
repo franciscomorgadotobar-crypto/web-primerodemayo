@@ -98,3 +98,6 @@ En los cuatro módulos, `imagen_id` sigue siendo la imagen interior; `datos.mini
 
 ## Traslado directo a Así fue
 El selector Cambiar sección separa Agenda y próximas actividades de Así fue, aunque ambos usan el tipo `evento`. El traslado exige una fecha explícita (pasada para Así fue, hoy o futura para Agenda) y conserva ID, slug, texto, imágenes, variantes e historial; vuelve a borrador hasta la republicación. No se infiere la fecha de realización de la fecha de una noticia. El motor también permite trasladar entre ambas vistas de eventos sin duplicarlos.
+
+## Jerarquía editorial de detalles
+Las cabeceras de publicaciones usan `bannerPublicacion`: ruta sin repetir el título, título breve, subtítulo editorial independiente (`datos.subtitulo` en eventos, noticias y educación; `datos.sub` en exposiciones) y fecha cuando existe. Para eventos realizados la ruta indica Así fue y se muestra mes/año en la cabecera; el detalle conserva la fecha exacta. El CSS de detalles es responsivo y no cambia los banners de secciones. No se altera el contenido de artículos existentes automáticamente.

@@ -8,6 +8,7 @@ const MODULOS = [
     'evento' => [
         'nombre' => 'Agenda y actividades', 'singular' => 'evento', 'nuevo' => 'Nuevo evento',
         'campos' => [
+            'subtitulo' => ['Subtítulo editorial (opcional)', 'text', false],
             'tipo'    => ['Etiqueta (ej.: Concierto, Taller, Conversatorio)', 'text', true],
             'cat'     => ['Categoría', 'select', true, ['actividades' => 'Actividades', 'musica' => 'Música', 'eventos' => 'Eventos']],
             'dia'     => ['Fecha', 'date', true],
@@ -39,6 +40,7 @@ const MODULOS = [
     'noticia' => [
         'nombre' => 'Noticias', 'singular' => 'noticia', 'nuevo' => 'Nueva noticia',
         'campos' => [
+            'subtitulo' => ['Subtítulo editorial (opcional)', 'text', false],
             'fecha'  => ['Fecha de la noticia', 'date', true],
             'bajada' => ['Bajada (resumen corto)', 'textarea', true],
         ],
@@ -48,6 +50,7 @@ const MODULOS = [
     'educacion' => [
         'nombre' => 'Educación', 'singular' => 'programa', 'nuevo' => 'Nuevo programa o recurso',
         'campos' => [
+            'subtitulo' => ['Subtítulo editorial (opcional)', 'text', false],
             'tipo' => ['Etiqueta (ej.: Visitas mediadas, Material educativo)', 'text', true],
             'desc' => ['Descripción', 'textarea', true],
             'ruta' => ['Enlace «Ver más» (opcional, ej.: #/contacto o https://…)', 'text', false],
@@ -250,6 +253,9 @@ function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array 
         }
     }
     $base = array_intersect_key($d, MODULOS[$nuevoTipo]['campos'] + ['miniatura_id' => true, 'portada_id' => true]);
+    // Conserva el subtítulo editorial al cambiar de sección.
+    if ($nuevoTipo === 'exposicion' && empty($base['sub'])) $base['sub'] = $d['subtitulo'] ?? '';
+    if ($nuevoTipo !== 'exposicion' && empty($base['subtitulo'])) $base['subtitulo'] = $d['sub'] ?? '';
     // La etiqueta de actividad/recurso y el resumen pueden tener distintos nombres.
     if (isset(MODULOS[$nuevoTipo]['campos']['desc']) && empty($base['desc'])) $base['desc'] = $d['bajada'] ?? $d['sub'] ?? '';
     if ($nuevoTipo === 'noticia') {
