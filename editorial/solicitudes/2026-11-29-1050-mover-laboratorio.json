@@ -1,0 +1,11 @@
+{
+  "accion": "mover",
+  "id": 42,
+  "nuevo_tipo": "evento",
+  "datos": {
+    "dia": "2026-03-01",
+    "tipo": "Laboratorio de Gestión Cultural Comunitaria",
+    "cat": "actividades",
+    "lugar": "Centro Cultural Primero de Mayo"
+  }
+}
