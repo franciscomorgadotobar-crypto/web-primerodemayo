@@ -470,3 +470,12 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 /* Galería pública: carga explícita por lotes, sin scroll infinito automático. */
 .galeria-mas{display:flex;justify-content:center;padding:24px 0 4px}.galeria-mas .btn{min-height:44px;display:inline-flex;align-items:center;gap:12px}.galeria-mas[hidden]{display:none}
+
+/* Así fue: el texto y el degradado permanecen fijos mientras cambia el fondo. */
+.hero-rota[data-rota="asi"]>.diapo{transition:none}
+.hero-rota[data-rota="asi"]>.diapo.activa{transition:none;opacity:1;visibility:visible}
+.hero-rota[data-rota="asi"] .asi-fondos{position:absolute;inset:0;z-index:-2;overflow:hidden;background:var(--negro)}
+.hero-rota[data-rota="asi"] .asi-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.hero-rota[data-rota="asi"] .asi-foto.visible{opacity:1}
+.hero-rota[data-rota="asi"] .asi-fondos .fondo{z-index:0}
+@media(prefers-reduced-motion:reduce){.hero-rota[data-rota="asi"] .asi-foto{transition:none}}
