@@ -95,3 +95,6 @@ Galería pública: la cuadrícula genera solo 30 fotos al entrar y añade lotes 
 
 ## Imágenes independientes de publicaciones
 En los cuatro módulos, `imagen_id` sigue siendo la imagen interior; `datos.miniatura_id` y `datos.portada_id` son IDs opcionales de medios. La API pública entrega `imgMiniatura` para tarjetas y `imgPortada` para destacados; `img` es el interior o la portada/miniatura de respaldo. La miniatura personalizada se muestra sin recortes en el marco de tarjeta existente. El detalle conserva proporción. Open Graph usa portada. La selección explícita de hasta tres imágenes de «Así fue» sigue prevaleciendo sobre la portada individual. Las variantes no se incorporan a la galería automáticamente y se protegen contra borrado en la biblioteca. No hay migración de esquema.
+
+## Traslado directo a Así fue
+El selector Cambiar sección separa Agenda y próximas actividades de Así fue, aunque ambos usan el tipo `evento`. El traslado exige una fecha explícita (pasada para Así fue, hoy o futura para Agenda) y conserva ID, slug, texto, imágenes, variantes e historial; vuelve a borrador hasta la republicación. No se infiere la fecha de realización de la fecha de una noticia. El motor también permite trasladar entre ambas vistas de eventos sin duplicarlos.

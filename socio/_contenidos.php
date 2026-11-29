@@ -237,10 +237,18 @@ function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, str
 /* Reasignación de módulo: conserva ID, slug, texto, imágenes, autoría e historial.
    Siempre queda como borrador para completar los campos propios de la nueva sección.
    El llamador debe validar permisos y abrir la transacción antes de invocar. */
-function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array $campos, array $actor): int {
+function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array $campos, array $actor, string $vistaDestino = ''): int {
     $id = (int)$c['id'];
-    if (!isset(MODULOS[$nuevoTipo]) || $nuevoTipo === $c['tipo']) throw new DomainException('Selecciona una sección diferente.');
     $d = json_decode($c['datos'], true) ?: [];
+    $vistaOrigen = $c['tipo'] === 'evento' ? (!empty($d['dia']) && $d['dia'] < date('Y-m-d') ? 'asi-fue' : 'agenda') : '';
+    if ($vistaDestino !== '' && ($nuevoTipo !== 'evento' || !in_array($vistaDestino, ['asi-fue', 'agenda'], true))) throw new DomainException('Destino inválido.');
+    if (!isset(MODULOS[$nuevoTipo]) || ($nuevoTipo === $c['tipo'] && ($vistaDestino === '' || $vistaDestino === $vistaOrigen))) throw new DomainException('Selecciona una sección diferente.');
+    if ($vistaDestino !== '') {
+        $dia = $campos['dia'] ?? '';
+        if (!is_string($dia) || !fecha_valida($dia) || ($vistaDestino === 'asi-fue' ? $dia >= date('Y-m-d') : $dia < date('Y-m-d'))) {
+            throw new DomainException($vistaDestino === 'asi-fue' ? 'Para «Así fue», indica una fecha de realización anterior a hoy.' : 'Para Agenda, indica una fecha de hoy o posterior.');
+        }
+    }
     $base = array_intersect_key($d, MODULOS[$nuevoTipo]['campos'] + ['miniatura_id' => true, 'portada_id' => true]);
     // La etiqueta de actividad/recurso y el resumen pueden tener distintos nombres.
     if (isset(MODULOS[$nuevoTipo]['campos']['desc']) && empty($base['desc'])) $base['desc'] = $d['bajada'] ?? $d['sub'] ?? '';
@@ -249,8 +257,13 @@ function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array 
         $base['fecha'] = $d['dia'] ?? $d['desde'] ?? date('Y-m-d');
     }
     if ($nuevoTipo === 'evento') {
-        $base['dia'] = $d['fecha'] ?? $d['desde'] ?? '';
-        $base['cat'] = 'actividades';
+        if ($c['tipo'] !== 'evento') {
+            $base['dia'] = $d['fecha'] ?? $d['desde'] ?? '';
+            $base['cat'] = 'actividades';
+            if (empty($base['tipo'])) $base['tipo'] = 'Actividad';
+        } else {
+            if (array_key_exists('portada_fotos', $d)) $base['portada_fotos'] = $d['portada_fotos'];
+        }
     }
     if ($nuevoTipo === 'exposicion') $base['desde'] = $d['dia'] ?? $d['fecha'] ?? '';
     if ($nuevoTipo === 'educacion' && empty($base['tipo'])) $base['tipo'] = 'Recurso educativo';
@@ -264,7 +277,9 @@ function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array 
     $st->execute([$nuevoTipo]); $orden = (int)$st->fetchColumn();
     $pdo->prepare("UPDATE contenidos SET tipo = ?, datos = ?, estado = 'borrador', orden = ?, actualizado = NOW(), actualizado_por = ?, publicado = NULL WHERE id = ?")
         ->execute([$nuevoTipo, json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $orden, $actor['id'], $id]);
-    hist_contenido($id, 'cambio de sección', MODULOS[$c['tipo']]['nombre'] . ' → ' . MODULOS[$nuevoTipo]['nombre'], $actor);
+    $origen = $vistaOrigen === 'asi-fue' ? 'Así fue' : ($vistaOrigen === 'agenda' ? 'Agenda y próximas actividades' : MODULOS[$c['tipo']]['nombre']);
+    $destino = $vistaDestino === 'asi-fue' ? 'Así fue' : ($vistaDestino === 'agenda' ? 'Agenda y próximas actividades' : MODULOS[$nuevoTipo]['nombre']);
+    hist_contenido($id, 'cambio de sección', $origen . ' → ' . $destino, $actor);
     return $id;
 }
 

@@ -49,11 +49,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirigir("contenidos.php?tipo={$tipo}{$vistaQuery}");
             }
             if ($actual['estado'] === 'archivado') throw new DomainException('Restaura el contenido antes de cambiarlo de sección.');
-            $nuevoTipo = (string)($_POST['nuevo_tipo'] ?? '');
-            mover_contenido_editorial($pdo, $actual, $nuevoTipo, [], $u);
+            $seleccion = (string)($_POST['nuevo_tipo'] ?? '');
+            $vistaDestino = in_array($seleccion, ['asi-fue', 'agenda'], true) ? $seleccion : '';
+            $nuevoTipo = $vistaDestino !== '' ? 'evento' : $seleccion;
+            // El formulario exige una fecha real de realización; no se infiere de una noticia.
+            $camposMover = $vistaDestino !== '' ? ['dia' => (string)($_POST['fecha_mover'] ?? '')] : [];
+            mover_contenido_editorial($pdo, $actual, $nuevoTipo, $camposMover, $u, $vistaDestino);
             $pdo->commit();
-            aviso('Contenido movido a ' . MODULOS[$nuevoTipo]['nombre'] . ' como borrador. Revisa los campos de la nueva sección.');
-            redirigir("editar.php?id={$id}");
+            $nombreDestino = $vistaDestino === 'asi-fue' ? 'Así fue' : ($vistaDestino === 'agenda' ? 'Agenda y próximas actividades' : MODULOS[$nuevoTipo]['nombre']);
+            aviso('Contenido movido a ' . $nombreDestino . ' como borrador. Revisa los campos y vuelve a publicarlo.');
+            redirigir("editar.php?id={$id}" . ($vistaDestino === 'asi-fue' ? '&vista=asi-fue' : ''));
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             if (!($e instanceof DomainException)) error_log('contenido-operacion: ' . get_class($e));
@@ -278,8 +283,19 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <?php if ($c['estado'] !== 'archivado'): ?>
           <div style="margin-top:14px;padding-top:14px;border-top:1px solid #eee">
             <label class="label" for="nuevo_tipo">Cambiar sección</label>
-            <select class="field" id="nuevo_tipo" name="nuevo_tipo"><option value="">Selecciona otra sección…</option><?php foreach (MODULOS as $k => $m): if ($k === $tipo) continue; ?><option value="<?= h($k) ?>"><?= h($m['nombre']) ?></option><?php endforeach; ?></select>
-            <button class="btn btnline" style="margin-top:8px" name="accion" value="mover" formnovalidate onclick="return document.getElementById('nuevo_tipo').value !== '' && confirm('¿Mover la versión guardada a otra sección? Quedará como borrador; guarda antes cualquier cambio pendiente.')">Mover a otra sección</button>
+            <?php $seccionActual = $tipo === 'evento' ? ($asiFue ? 'asi-fue' : 'agenda') : $tipo; ?>
+            <select class="field" id="nuevo_tipo" name="nuevo_tipo">
+              <option value="">Selecciona otra sección…</option>
+              <?php foreach (['agenda'=>'Agenda y próximas actividades','asi-fue'=>'Así fue','exposicion'=>'Exposiciones','noticia'=>'Noticias','educacion'=>'Educación'] as $k => $nombre): if ($k === $seccionActual) continue; ?>
+                <option value="<?= h($k) ?>"><?= h($nombre) ?></option>
+              <?php endforeach; ?>
+            </select>
+            <div id="fechaMoverGrupo" hidden style="margin-top:10px">
+              <label class="label" id="fechaMoverLabel" for="fecha_mover">Fecha de realización</label>
+              <input class="field" type="date" name="fecha_mover" id="fecha_mover" value="" disabled>
+              <p class="mini muted" id="fechaMoverAyuda"></p>
+            </div>
+            <button class="btn btnline" style="margin-top:8px" id="btnMover" name="accion" value="mover" formnovalidate disabled>Mover a otra sección</button>
             <p class="mini muted">Conserva texto, fotos e historial. Si está publicado, se retirará del sitio hasta volver a publicarlo.</p>
           </div>
         <?php endif; ?>
@@ -322,6 +338,28 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var modo = null;
+  // Destinos de traslado: Agenda y Así fue son vistas del mismo módulo.
+  var destinoMover = $('#nuevo_tipo'), fechaMover = $('#fecha_mover'), btnMover = $('#btnMover');
+  if (destinoMover && fechaMover && btnMover) {
+    var hoyMover = <?= json_encode(date('Y-m-d')) ?>, ayerMover = <?= json_encode(date('Y-m-d', strtotime('-1 day'))) ?>;
+    function actualizarDestinoMover() {
+      var v = destinoMover.value, historico = v === 'asi-fue', requiereFecha = historico || v === 'agenda';
+      $('#fechaMoverGrupo').hidden = !requiereFecha;
+      fechaMover.disabled = !requiereFecha;
+      fechaMover.required = requiereFecha;
+      fechaMover.min = v === 'agenda' ? hoyMover : '';
+      fechaMover.max = historico ? ayerMover : '';
+      $('#fechaMoverLabel').textContent = historico ? 'Fecha de realización' : 'Fecha de la actividad';
+      $('#fechaMoverAyuda').textContent = historico ? 'Debe ser anterior a hoy. Si fue un ciclo, puedes indicar su fecha de cierre.' : 'Debe ser hoy o una fecha futura.';
+      btnMover.disabled = !v;
+    }
+    destinoMover.addEventListener('change', function() { fechaMover.value = ''; actualizarDestinoMover(); });
+    btnMover.addEventListener('click', function(e) {
+      if (!destinoMover.value || (!fechaMover.disabled && !fechaMover.reportValidity())) { e.preventDefault(); return; }
+      if (!confirm('¿Mover la versión guardada a ' + destinoMover.options[destinoMover.selectedIndex].text + '? Quedará como borrador; guarda antes cualquier cambio pendiente.')) e.preventDefault();
+    });
+    actualizarDestinoMover();
+  }
   // Vista previa en vivo
   function previa() {
     $('#pvTitulo').textContent = $('#titulo').value || 'Título';
