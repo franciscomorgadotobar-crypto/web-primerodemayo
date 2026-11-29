@@ -276,9 +276,9 @@
           </div>
         </section>
         ${cats.length > 2 ? `<div class="filtros galeria-filtros" role="group" aria-label="Filtrar fotos">${cats.map(([k,t],i)=>`<button type="button" data-filtro-foto="${k}" aria-pressed="${i===0}">${t}</button>`).join("")}</div>` : ""}
-        <p class="galeria-total" id="galTotal">${fotos.length} fotos</p>
-        <div class="galeria-grande" id="galGrid">${fotos.map((f, i) => `<button type="button" class="gal-item" data-foto="${i}" data-cat="${f.cat}" aria-label="Ver foto: ${esc(f.titulo)}">
-            <img src="${esc(f.mini)}" alt="${esc(f.alt || f.titulo)}" loading="lazy"><span class="gal-pie"><b>${esc(f.titulo)}</b>${f.fecha ? `<small>${esc(fmtCorto(d(f.fecha)))}</small>` : ""}</span></button>`).join("")}</div>`
+        <p class="galeria-total" id="galTotal" role="status">Mostrando ${Math.min(GAL_LOTE,fotos.length)} de ${fotos.length} fotos</p>
+        <div class="galeria-grande" id="galGrid">${fotos.slice(0,GAL_LOTE).map(tarjetaGaleria).join("")}</div>
+        <div class="galeria-mas" id="galMas" ${fotos.length<=GAL_LOTE?"hidden":""}><button type="button" class="btn btn-borde" id="galVerMas">Ver más fotos <span aria-hidden="true">↓</span></button></div>`
         : `<p class="vacio">Pronto publicaremos fotos de nuestras actividades. Mientras tanto, revisa nuestro <a href="https://www.instagram.com/centroculturalprimerodemayo/" target="_blank" rel="noopener" style="color:var(--rojo);font-weight:700">Instagram</a>.</p>`}
       </div></section>`;
     },
@@ -625,8 +625,25 @@
     $("#gridActs").innerHTML = lista.map(tarjetaAct).join("") || `<p class="vacio">No hay actividades en esta categoría.</p>`;
   });
 
-  // Carrusel visible: la selección coincide con los filtros de la cuadrícula.
-  let galFotos=[], galI=0, galVistas=new Set();
+  // El carrusel recorre toda la selección. La cuadrícula solo crea nodos en lotes de 30.
+  const GAL_LOTE=30;
+  let galFotos=[], galI=0, galVistas=new Set(), galMostradas=0;
+  function tarjetaGaleria(f,i) {
+    return `<button type="button" class="gal-item" data-foto="${i}" data-cat="${esc(f.cat)}" aria-label="Ver foto: ${esc(f.titulo)}">
+      <img src="${esc(f.mini)}" alt="${esc(f.alt || f.titulo)}" loading="lazy" decoding="async"><span class="gal-pie"><b>${esc(f.titulo)}</b>${f.fecha ? `<small>${esc(fmtCorto(d(f.fecha)))}</small>` : ""}</span></button>`;
+  }
+  function actualizarCuentaGaleria() {
+    $("#galTotal").textContent=`Mostrando ${galMostradas} de ${galFotos.length} fotos`;
+    $("#galMas").hidden=galMostradas>=galFotos.length;
+  }
+  function cargarLoteGaleria(reiniciar=false) {
+    const grid=$("#galGrid");if(!grid)return;
+    if(reiniciar){grid.innerHTML="";galMostradas=0}
+    const desde=galMostradas, hasta=Math.min(desde+GAL_LOTE,galFotos.length);
+    if(hasta>desde)grid.insertAdjacentHTML("beforeend",galFotos.slice(desde,hasta).map((f,i)=>tarjetaGaleria(f,desde+i)).join(""));
+    galMostradas=hasta;actualizarCuentaGaleria();
+    if(!reiniciar&&hasta>desde)grid.querySelector(`[data-foto="${desde}"]`)?.focus({preventScroll:true});
+  }
   function pintarGaleriaVisible() {
     const f=galFotos[galI], foto=$("#galFoto");
     if(!f||!foto)return;
@@ -647,9 +664,9 @@
     galI=opciones[Math.floor(Math.random()*opciones.length)];pintarGaleriaVisible();
   }
   function iniciarGaleriaVisible() {
-    galFotos=[];galI=0;galVistas=new Set();
+    galFotos=[];galI=0;galVistas=new Set();galMostradas=0;
     const escena=$("#galEscena");if(!escena)return;
-    galFotos=fotosPublicas();pintarGaleriaVisible();
+    galFotos=fotosPublicas();galMostradas=Math.min(GAL_LOTE,galFotos.length);actualizarCuentaGaleria();pintarGaleriaVisible();
     let toque=null;
     escena.addEventListener("touchstart",e=>{toque=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
     escena.addEventListener("touchmove",e=>{if(e.touches.length!==1)toque=null},{passive:true});
@@ -663,22 +680,18 @@
     if (f) {
       const k = f.dataset.filtroFoto;
       $$("[data-filtro-foto]").forEach((x) => x.setAttribute("aria-pressed", x === f));
-      let n = 0;
-      $$("#galGrid .gal-item").forEach((it) => { const ver = k === "todas" || it.dataset.cat === k; it.hidden = !ver; n += ver; });
-      $("#galTotal").textContent = `${n} fotos`;
       galFotos=fotosPublicas().filter(foto=>k==="todas"||foto.cat===k);
-      galI=0;galVistas=new Set();pintarGaleriaVisible();
+      galI=0;galVistas=new Set();cargarLoteGaleria(true);pintarGaleriaVisible();
       return;
     }
+    if(ev.target.closest("#galVerMas")){cargarLoteGaleria();return}
     const pasoGal=ev.target.closest("[data-gal-paso]");
     if(pasoGal){moverGaleriaVisible(Number(pasoGal.dataset.galPaso));return}
     if(ev.target.closest("#galAleatorio")){azarGaleriaVisible();return}
     const inicio = ev.target.closest("#galAbrirCarrusel");
     const it = ev.target.closest("#galGrid [data-foto]");
     if (inicio || it) {
-      const visibles = $$("#galGrid .gal-item:not([hidden])").map((x) => +x.dataset.foto);
-      const todas = fotosPublicas();
-      abrirVisor(visibles.map((k) => todas[k]), it ? visibles.indexOf(+it.dataset.foto) : galI, inicio || it);
+      abrirVisor(galFotos, it ? Number(it.dataset.foto) : galI, inicio || it);
       return;
     }
     const foto = ev.target.closest("[data-foto-pub]");

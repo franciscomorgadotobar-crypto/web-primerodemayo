@@ -90,3 +90,5 @@ La página /enlaces/ tiene diseño editorial ferroviario (paleta institucional, 
 La prueba gráfica histórica se retiró de ambas páginas. Mantener el convoy SVG sencillo de seis vagones en Home y /enlaces/; el Home conserva su sincronización con las fotos de Así fue y /enlaces/ su ciclo continuo de 11 segundos.
 
 Menú móvil: `.cabecera` sticky crea un contexto de apilamiento. Al abrir el menú, `body.menu-abierto` eleva la cabecera a 95, por encima de `.velo` (90) y por debajo de paneles (100/110). Al cerrar, se restaura la capa original y el desplazamiento. Mantener cierre interno, por fondo, Escape y cambio de ancho.
+
+Galería pública: la cuadrícula genera solo 30 fotos al entrar y añade lotes de 30 al pulsar Ver más fotos, con contador de mostradas/total. Al filtrar reinicia el lote. El carrusel y el visor Presentar usan toda la selección filtrada, no los nodos de la cuadrícula. No añadir scroll infinito automático.

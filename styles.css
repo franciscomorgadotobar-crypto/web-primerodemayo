@@ -467,3 +467,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .galeria-acciones{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.galeria-acciones button{min-height:44px;display:inline-flex;align-items:center;gap:7px;justify-content:center}.gal-azar{border:1px solid #777;border-radius:var(--radio);padding:8px 12px;color:#fff;font-weight:600;font-size:.8rem}.galeria-acciones .btn{padding:8px 14px}
 .galeria-filtros{margin-bottom:12px}
 @media(max-width:600px){.galeria-carrusel-pie{padding:12px;gap:10px;display:grid}.galeria-acciones{display:grid;grid-template-columns:1fr 1fr}.galeria-acciones .btn{width:100%}.galeria-escena{height:clamp(200px,64vw,340px)}}
+
+/* Galería pública: carga explícita por lotes, sin scroll infinito automático. */
+.galeria-mas{display:flex;justify-content:center;padding:24px 0 4px}.galeria-mas .btn{min-height:44px;display:inline-flex;align-items:center;gap:12px}.galeria-mas[hidden]{display:none}
