@@ -1,0 +1,10 @@
+{
+  "accion": "guardar",
+  "id": 42,
+  "tipo": "evento",
+  "estado": "publicado",
+  "titulo": "Primer Laboratorio de Gestión Cultural Comunitaria",
+  "datos": {
+    "subtitulo": "Ocho martes, siete prototipos y una red."
+  }
+}
