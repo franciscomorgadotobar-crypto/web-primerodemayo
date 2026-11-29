@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-11-29-1307-titulo-laboratorio.json",
+  "procesada": "2026-11-29T16:09:13+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 42,
+    "tipo": "evento",
+    "slug": "laboratorio-gestion-cultural-comunitaria-primera-edicion",
+    "titulo": "Primer Laboratorio de Gestión Cultural Comunitaria",
+    "estado": "publicado",
+    "fecha": "2026-03-01",
+    "actualizado": "2026-11-29 16:09:14",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=42",
+    "url_publica": "https://culturasanbernardo.cl/actividad/laboratorio-gestion-cultural-comunitaria-primera-edicion",
+    "http": 200
+  },
+  "ok": true
+}
