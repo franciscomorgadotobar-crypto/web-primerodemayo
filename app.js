@@ -474,12 +474,15 @@
     const rutaServidor = /^\/(actividad|noticia|exposicion|educacion)\/[a-z0-9-]+\/?$/.test(location.pathname) ? location.pathname.replace(/^\/|\/$/g, "") : "";
     const partes = (location.hash ? rutaHash : rutaServidor).split("/");
     const [ruta, id] = partes;
+    // Evitar remontar el reproductor si hashchange y popstate notifican la misma ruta.
+    if (ruta === "el-anden" && $("#andenMedia", app)) return;
     let html = null;
     if (!ruta) html = PAGINAS.inicio();
     else if (ruta === "exposicion") html = detalleExpo(id);
     else if (ruta === "actividad") html = detalleAct(id);
     else if (ruta === "noticia") html = detalleNoticia(id);
     else if (ruta === "educacion" && id) html = detalleEducacion(id);
+    else if (ruta === "el-anden") html = window.CCPMAnden?.pagina() || null;
     else if (ruta === "tiendas" && !TIENDA_HABILITADA) html = null;
     else if (PAGINAS[ruta]) html = PAGINAS[ruta]();
     // Compatibilidad con enlaces históricos: sustituir la URL sin añadir pasos al historial.
@@ -489,7 +492,9 @@
     if (!html) html = paginaTexto("Página no encontrada", "", ["La página que buscas no existe o cambió de vía."], false);
     detenerRota();
     if (typeof cerrarVisor === "function") cerrarVisor();
+    window.CCPMAnden?.desmontar();
     app.innerHTML = html;
+    if (ruta === "el-anden") window.CCPMAnden?.montar();
     iniciarCarruseles();
     iniciarGaleriaVisible();
     iniciarRota();
