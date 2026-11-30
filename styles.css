@@ -574,3 +574,20 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 @media(max-width:640px){.barra-util .contenedor{padding:0 8px;gap:0}.util-acciones{gap:3px;max-width:100%}.util-acciones .btn-agenda,.util-acciones .btn-socio{padding:6px 8px;font-size:.68rem}.anden-barra{gap:0;padding-right:4px;margin-right:1px}.anden-texto small{display:none}.anden-texto strong{font-size:.94rem}.util-acciones .anden-acceso{padding:4px 3px;gap:3px}.anden-identidad img{width:64px;height:64px}.anden-identidad{gap:12px}.anden-identidad p{font-size:.65rem;letter-spacing:.07em}.anden-controles .btn{font-size:.85rem;padding:8px 12px}}
 @media(max-width:350px){.anden-mas{display:none}.util-acciones .btn-agenda,.util-acciones .btn-socio{padding:6px 5px}.anden-silbato img{width:27px;height:27px}}
 @media(prefers-reduced-motion:reduce){.anden-silbato.sonando::after{animation:none}}
+
+/* El Andén a la izquierda; agenda y acceso privado a la derecha. */
+.barra-util .contenedor{justify-content:space-between}
+.barra-util .util-acciones:last-child{margin-left:auto;flex:none}
+.anden-util{flex:0 1 auto;min-width:0}
+.anden-barra{border:0;margin:0;padding:0;min-width:0}
+.util-acciones .anden-siguiente{padding:4px 6px;font-size:1.2rem;line-height:1;color:#ddd}
+.util-acciones .anden-siguiente:hover{color:white}
+.anden-dock{position:fixed;left:max(12px,calc((100vw - 1280px)/2));top:48px;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 60px);overflow:auto;background:#111;color:white;border:1px solid #555;border-radius:5px;z-index:90;box-shadow:0 8px 26px #0005}
+.anden-dock-cab{display:flex;align-items:center;gap:12px;padding:8px 12px}
+.anden-dock-cab strong{font-family:var(--display);text-transform:uppercase;font-size:1.15rem;flex:1}
+.anden-dock-cab a{font-size:.75rem;color:#ddd}
+.anden-dock-cab button{font-size:1.6rem;line-height:1;padding:3px 6px}
+.anden-dock .anden-media{min-height:200px;aspect-ratio:16/9}
+.anden-dock-estado{padding:8px 12px;font-size:.8rem;overflow-wrap:anywhere}
+.anden-dock .anden-youtube{padding-bottom:10px}
+@media(max-width:640px){.barra-util .contenedor{justify-content:space-between}.anden-util{min-width:0}.anden-barra{padding:0}.anden-siguiente{display:none!important}.anden-dock{left:8px;top:46px;width:min(340px,calc(100vw - 16px))}}
