@@ -2,14 +2,16 @@
    son referencias de artistas; nunca se incrustan ni se convierten a audio. */
 (() => {
   "use strict";
-  const catalogo = [
+  const referencias = [
     {id:"iaW8hyvSEOk",titulo:"KILA (Prod. Keyjay)",artista:"Xina Le Fleur",audio:null},
     {id:"me064JElUW8",titulo:"Selección local 02",artista:"Artistas de San Bernardo",audio:null},
     {id:"M_YxgOf60j8",titulo:"Selección local 03",artista:"Artistas de San Bernardo",audio:null},
     {id:"tWJjlt5uh-Y",titulo:"Selección local 04",artista:"Artistas de San Bernardo",audio:null}
   ];
   // audio: URL directa del archivo autorizado, por ejemplo /media/anden/pista.mp3.
-  const pistas = catalogo.filter(p => typeof p.audio === "string" && p.audio.length > 0);
+  const publicados = Array.isArray(window.CCPM_DATOS?.anden) ? window.CCPM_DATOS.anden : [];
+  const pistas = publicados.filter(p => typeof p.audio === "string" && /^\/api\/anden-audio\.php\?id=[1-9][0-9]*$/.test(p.audio));
+  const catalogo = pistas.concat(referencias.filter(r => !pistas.some(p => p.youtube === r.id)));
   const $ = s => document.querySelector(s);
   const enabled = window.CCPM_DATOS?.secciones_home?.el_anden !== false;
   const audio = new Audio(); audio.preload="none";
@@ -26,6 +28,7 @@
     const actual=$("#andenTitulo");if(actual)actual.textContent=p?.titulo||"Música · Cultura · Patrimonio";
     const autor=$("#andenArtista");if(autor)autor.textContent=p?.artista||"La música tiene su lugar de encuentro.";
     const acc=$("#andenAccion");if(acc)acc.textContent=playing?"Pausar":"Escuchar";
+    document.querySelectorAll("[data-anden-audio]").forEach(b=>{const active=Number(b.dataset.andenAudio)===indice&&iniciada;b.setAttribute("aria-pressed",String(active));b.classList.toggle("actual",active);b.textContent=active&&playing?"Pausar":"Escuchar";});
     for(const id of ["andenSonar","andenBarraAnterior","andenBarraSiguiente","andenAccion","andenAnterior","andenSiguiente"]){const el=$("#"+id);if(el)el.disabled=!pistas.length;}
   }
   function iniciar(i){
@@ -47,12 +50,13 @@
   function pagina(){
     if(!enabled)return null;
     return `<section class="anden-portada"><div class="contenedor"><p class="migas"><a href="/#/">Inicio</a> / El Andén</p><div class="anden-identidad"><img src="/img/el-anden.svg" alt="" width="88" height="88"><div><h1>El Andén</h1><p>Música · Cultura · Patrimonio</p></div></div><p class="anden-intro">La música tiene su lugar de encuentro. Descubre las voces y los sonidos de San Bernardo.</p></div></section>
-    <section class="seccion anden-contenido"><div class="contenedor anden-layout"><div class="anden-reproductor"><div class="anden-ahora"><span id="andenEstado" role="status"></span><h2 id="andenTitulo"></h2><p id="andenArtista"></p></div><div class="anden-audio-arte"><img src="/img/el-anden.svg" alt="" width="84" height="84"></div><div class="anden-controles"><button type="button" class="btn btn-borde" id="andenAnterior">‹ Anterior</button><button type="button" class="btn btn-rojo" id="andenAccion">Escuchar</button><button type="button" class="btn btn-borde" id="andenSiguiente">Siguiente ›</button></div>${pistas.length?"":'<p class="anden-pendiente">Estamos incorporando los archivos de audio de los artistas. Los enlaces de YouTube se conservan como referencias externas.</p>'}</div><div class="anden-seleccion"><h2 class="titulo">Llegan al Andén</h2><p>Artistas de San Bernardo</p><div class="anden-lista">${catalogo.map(p=>`<div class="anden-referencia"><span><strong>${esc(p.titulo)}</strong><small>${esc(p.artista)}</small></span><small>${p.audio?"Audio disponible":"Audio pendiente"}</small><a href="https://www.youtube.com/watch?v=${encodeURIComponent(p.id)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>`).join("")}</div></div></div></section>`;
+    <section class="seccion anden-contenido"><div class="contenedor anden-layout"><div class="anden-reproductor"><div class="anden-ahora"><span id="andenEstado" role="status"></span><h2 id="andenTitulo"></h2><p id="andenArtista"></p></div><div class="anden-audio-arte"><img src="/img/el-anden.svg" alt="" width="84" height="84"></div><div class="anden-controles"><button type="button" class="btn btn-borde" id="andenAnterior">‹ Anterior</button><button type="button" class="btn btn-rojo" id="andenAccion">Escuchar</button><button type="button" class="btn btn-borde" id="andenSiguiente">Siguiente ›</button></div>${pistas.length?"":'<p class="anden-pendiente">Estamos incorporando los archivos de audio de los artistas. Los enlaces de YouTube se conservan como referencias externas.</p>'}</div><div class="anden-seleccion"><h2 class="titulo">Llegan al Andén</h2><p>Artistas de San Bernardo</p><div class="anden-lista">${catalogo.map(p=>`<div class="anden-referencia"><span><strong>${esc(p.titulo)}</strong><small>${esc(p.artista)}</small></span>${p.audio?`<button type="button" class="btn btn-borde" data-anden-audio="${pistas.indexOf(p)}" aria-pressed="false">Escuchar</button>`:'<small>Audio pendiente</small>'}${p.youtube||!p.audio?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(p.youtube||p.id)}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>`:""}</div>`).join("")}</div></div></div></section>`;
   }
   function montar(){
     $("#andenAccion")?.addEventListener("click",alternar);
     $("#andenAnterior")?.addEventListener("click",()=>iniciar(indice-1));
     $("#andenSiguiente")?.addEventListener("click",()=>iniciar(indice+1));
+    document.querySelectorAll("[data-anden-audio]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.andenAudio);if(iniciada&&i===indice)alternar();else iniciar(i);}));
     actualizar();
   }
   const barra=$("#andenBarra");
