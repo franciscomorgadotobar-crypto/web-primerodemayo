@@ -29,6 +29,8 @@ jobs:
           node --check sw.js
           node --check socio/sw.js
           node --check pwa.js
+          node --check socio/ingreso.js
+          node --test tests/ingreso.test.cjs
           node --test tests/pwa.test.cjs
           php -l socio/_base.php
           php -l socio/index.php
