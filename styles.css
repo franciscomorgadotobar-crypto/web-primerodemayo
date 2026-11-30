@@ -591,3 +591,22 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .anden-dock-estado{padding:8px 12px;font-size:.8rem;overflow-wrap:anywhere}
 .anden-dock .anden-youtube{padding-bottom:10px}
 @media(max-width:640px){.barra-util .contenedor{justify-content:space-between}.anden-util{min-width:0}.anden-barra{padding:0}.anden-siguiente{display:none!important}.anden-dock{left:8px;top:46px;width:min(340px,calc(100vw - 16px))}}
+
+/* Reproductor exclusivamente de audio: una línea incluso en móvil. */
+.barra-util .contenedor{justify-content:space-between}
+.anden-util{flex:1 1 auto;min-width:0;justify-content:flex-start}
+.anden-barra{display:flex;align-items:center;gap:6px;min-width:0}
+.anden-emblema{display:block;flex:none;width:30px;height:30px}
+.util-acciones .anden-acceso{gap:5px;padding:2px;min-width:0}
+.anden-transporte{display:flex;gap:1px;align-items:center;flex:none}
+.anden-transporte button{padding:4px!important;width:28px;height:30px;display:grid;place-items:center;color:#fff}
+.anden-transporte button:disabled{opacity:.48;cursor:default}
+.anden-transporte #andenSonar{background:#e3000f;border-radius:50%;width:29px;height:29px}
+.anden-audio-arte{background:#191919;padding:22px;display:grid;place-items:center}
+.anden-pendiente{padding:0 20px 20px;font-size:.85rem;color:#ddd}
+.anden-referencia{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--gris-2);padding:12px;border-radius:var(--radio)}
+.anden-referencia>span{flex:1;min-width:120px;display:grid;gap:4px}
+.anden-referencia small{font-size:.75rem;color:#666}
+.anden-referencia a{font-size:.75rem;color:#b0000c;text-decoration:underline}
+@media(max-width:640px){.barra-util .contenedor{padding:0 6px;gap:3px}.anden-barra{gap:3px}.anden-emblema{width:26px;height:26px}.util-acciones .anden-acceso{padding:2px;gap:3px}.anden-texto strong{font-size:.86rem;white-space:nowrap}.anden-transporte button{width:23px;height:27px;padding:2px!important}.anden-transporte #andenSonar{width:25px;height:25px}.util-acciones .btn-agenda,.util-acciones .btn-socio{padding:6px 5px;font-size:.65rem;gap:3px}}
+@media(max-width:365px){.anden-texto{display:none}.anden-emblema{width:27px;height:27px}}
