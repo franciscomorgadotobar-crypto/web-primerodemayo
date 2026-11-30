@@ -44,6 +44,7 @@ jobs:
           php -l api/galeria-exportar.php
           php -l socio/medios-exportar.php
           php -l socio/medios.php
+          php -l socio/newsletter.php
           node --check socio/medios-carpetas.js
           node --check agendar/agendar.js
           node --check enlaces/enlaces.js

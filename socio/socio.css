@@ -197,3 +197,20 @@ details.asignarTour form{margin-top:6px;min-width:200px}
 
 /* No mostrar el control de instalación en una PWA ya instalada. */
 [data-pwa-install][hidden]{display:none!important}
+
+/* Evitar que tablas, correos y otros elementos anchos expandan el portal móvil. */
+.detalle>.acciones,.detalle>.panel,.acciones>.panel{min-width:0;max-width:100%}
+.acciones{grid-template-columns:minmax(0,1fr)}
+.tablewrap{min-width:0;max-width:100%;overflow-x:auto}
+.newsletter-layout .panel{overflow-wrap:anywhere}
+.newsletter-preview{display:block;width:100%;min-width:0;max-width:100%;height:640px;border:1px solid #ddd;border-radius:7px;background:#ececec}
+.newsletter-layout pre{overflow-wrap:anywhere}
+@media(max-width:1020px){.detalle{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .main,.sidebar,.mainContent,.top{max-width:100%;min-width:0}
+  .newsletter-layout{gap:12px}
+  .newsletter-layout .panel{padding:14px}
+  .newsletter-preview{height: min(540px,70vh)}
+  .newsletter-layout .tablewrap{overscroll-behavior-x:contain}
+  .newsletter-layout [data-tour="news-envio"] form,.newsletter-layout [data-tour="news-envio"] .btn{max-width:100%;white-space:normal}
+}

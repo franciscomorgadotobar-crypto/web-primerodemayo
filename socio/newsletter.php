@@ -40,7 +40,7 @@ $pendientes = (int)$pdo->query("SELECT COUNT(*) FROM newsletter_cola WHERE envia
 cabecera('Newsletter', 'newsletter');
 ?>
 <div class="pageHeading"><div><div class="eyebrow">Comunicación</div><h1>Newsletter</h1>
-<p class="muted">Sale sola los días 1 y 15 a las 10:00 con la cartelera (solo texto). Al suscribirse, cada persona recibe de inmediato la cartelera actual.</p></div></div>
+<p class="muted">Se envía automáticamente los días 1 y 15 a las 10:00 con la cartelera. Al suscribirse, cada persona recibe de inmediato la cartelera actual.</p></div></div>
 
 <div class="stats">
   <div class="stat"><b><?= $activos ?></b><small>Suscriptores activos</small></div>
@@ -62,13 +62,13 @@ cabecera('Newsletter', 'newsletter');
 </script>
 <?php endif; ?>
 
-<div class="detalle">
+<div class="detalle newsletter-layout">
   <div class="acciones">
     <div class="panel">
       <h2>Próxima cartelera (vista previa)</h2>
       <p class="mini muted">Se arma sola con los eventos y exposiciones <strong>publicados</strong> en el panel. Asunto: «<?= h(news_asunto_cartelera()) ?>»</p>
       <?php $vista = str_replace(['{{SALUDO}}', '{{BAJA}}'], ['Hola ' . h($u['nombre']) . ':', '#'], news_html_cartelera()); ?>
-      <iframe title="Vista previa del correo" srcdoc="<?= h($vista) ?>" style="width:100%;height:640px;border:1px solid #ddd;border-radius:7px;background:#ececec" sandbox></iframe>
+      <iframe title="Vista previa del correo" srcdoc="<?= h($vista) ?>" class="newsletter-preview" sandbox></iframe>
       <details style="margin:10px 0"><summary class="mini" style="cursor:pointer">Ver versión solo texto</summary>
       <pre style="white-space:pre-wrap;background:#f7f7f7;border-radius:7px;padding:14px;font-size:13px;max-height:360px;overflow:auto"><?= h(cartelera_texto()) ?></pre></details>
       <div style="display:flex;gap:8px;flex-wrap:wrap" data-tour="news-envio">
