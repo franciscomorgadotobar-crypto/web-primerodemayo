@@ -502,7 +502,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .hero-rota[data-rota="asi"] .rota-via{container-type:inline-size}
 .hero-rota[data-rota="asi"] .loco{
   left:0;
-  animation:viaContinua 7s linear infinite;
+  animation:viaContinua 4.5s linear infinite;
   will-change:transform;
 }
 @keyframes viaContinua{
@@ -510,7 +510,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   to{transform:translate3d(100cqw,0,0)}
 }
 @media(max-width:900px){
-  .hero-rota[data-rota="asi"] .loco{animation-duration:5.5s}
+  .hero-rota[data-rota="asi"] .loco{animation-duration:3.2s}
 }
 @supports not (width:1cqw){
   .hero-rota[data-rota="asi"] .loco{animation-name:rotaAvance}
