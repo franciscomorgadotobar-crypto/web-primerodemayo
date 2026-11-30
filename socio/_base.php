@@ -81,7 +81,7 @@ function puede(string $accion): bool {
 
 function puede_ver_visitas(): bool {
     $u = usuario();
-    return $u !== null && hash_equals('328c47b2b6fe3db99d4d49aec2b79bd8a5df2584bf8d12f48a10fb63173997c9', hash('sha256', mb_strtolower(trim((string)$u['email']))));
+    return $u !== null && hash_equals('b6a687124073a27b3c34a4faaed986f90ee5872bad5193e030462e10cb9f66fa', hash('sha256', mb_strtolower(trim((string)$u['email']))));
 }
 
 /* Tutorial guiado: partes disponibles y qué roles las ven (el recorrido está en tour.js). */
