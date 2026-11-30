@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 12;
+const ESQUEMA_VERSION = 13;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -323,6 +323,20 @@ function migrar(PDO $pdo): void {
             carpeta_id INT UNSIGNED NOT NULL PRIMARY KEY,
             contenido_id INT UNSIGNED NOT NULL,
             KEY ix_evento (contenido_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    if ($v < 13) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS anden_canciones (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            titulo VARCHAR(180) NOT NULL,
+            artista VARCHAR(180) NOT NULL,
+            youtube_id CHAR(11) NULL,
+            archivo VARCHAR(36) NOT NULL UNIQUE,
+            bytes INT UNSIGNED NOT NULL,
+            orden INT UNSIGNED NOT NULL DEFAULT 0,
+            publicada TINYINT(1) NOT NULL DEFAULT 0,
+            creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            KEY ix_publicada_orden (publicada,orden,id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
