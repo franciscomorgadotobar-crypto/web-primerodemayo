@@ -50,8 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Soy socio">
-<link rel="stylesheet" href="/socio/ingreso.css?v=<?= (int)@filemtime(__DIR__ . '/ingreso.css') ?>">
-<script src="/socio/ingreso.js?v=<?= (int)@filemtime(__DIR__ . '/ingreso.js') ?>"></script>
 <script src="/pwa.js" defer></script>
 </head><body>
 <section class="login">
