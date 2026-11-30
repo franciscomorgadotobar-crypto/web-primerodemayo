@@ -475,7 +475,7 @@
     const partes = (location.hash ? rutaHash : rutaServidor).split("/");
     const [ruta, id] = partes;
     // Evitar remontar el reproductor si hashchange y popstate notifican la misma ruta.
-    if (ruta === "el-anden" && $("#andenMedia", app)) return;
+    if (ruta === "el-anden" && $("#andenIniciar", app)) return;
     let html = null;
     if (!ruta) html = PAGINAS.inicio();
     else if (ruta === "exposicion") html = detalleExpo(id);
@@ -505,6 +505,17 @@
     const det = $("#detalle");
     if (det && window.innerWidth < 900) det.style.gridTemplateColumns = "1fr";
   }
+  // Con El Andén activo, las publicaciones internas navegan sin recargar el documento.
+  document.addEventListener("click", e => {
+    if (!window.CCPMAnden?.activo() || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest("a[href]");
+    if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !/^\/(actividad|noticia|exposicion|educacion)\/[a-z0-9-]+\/?$/.test(u.pathname) || u.hash) return;
+    e.preventDefault();
+    history.pushState(null, "", u.pathname + u.search);
+    render();
+  });
   window.addEventListener("hashchange", render);
   window.addEventListener("popstate", render);
 
