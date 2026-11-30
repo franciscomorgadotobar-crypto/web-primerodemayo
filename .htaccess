@@ -1,5 +1,6 @@
 # Servir la web estática del Centro Cultural Primero de Mayo
 DirectoryIndex index.html
+AddType application/manifest+json .webmanifest
 
 # Rutas públicas de publicaciones (sin fragmentos). No afecta /socio ni /agendar.
 RewriteEngine On
@@ -13,5 +14,8 @@ RewriteRule ^(actividad|noticia|exposicion|educacion)/[a-z0-9-]+/imagen-[0-9]+\.
   </FilesMatch>
   <FilesMatch "\.(css|js)$">
     Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+  <FilesMatch "^(sw\.js|pwa\.js|manifest\.webmanifest|offline\.html)$">
+    Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>

@@ -1,0 +1,57 @@
+{
+  "id": "/",
+  "name": "Centro Cultural Primero de Mayo",
+  "short_name": "Primero de Mayo",
+  "description": "Arte, memoria e identidad local desde el Barrio Obrero Ferroviario de San Bernardo.",
+  "lang": "es-CL",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b0b0b",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/img/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/pwa-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Soy socio",
+      "short_name": "Soy socio",
+      "url": "/socio/",
+      "icons": [
+        {
+          "src": "/img/pwa-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Agenda y actividades",
+      "short_name": "Agenda",
+      "url": "/#/actividades"
+    },
+    {
+      "name": "Solicitar un espacio",
+      "short_name": "Solicitudes",
+      "url": "/agendar/"
+    }
+  ]
+}

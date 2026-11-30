@@ -159,7 +159,14 @@ function cabecera(string $titulo, string $activo = ''): void {
 <meta name="robots" content="noindex,nofollow"><title><?= h($titulo) ?> · Soy socio</title>
 <link rel="icon" href="../img/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="socio.css?v=<?= (int)@filemtime(__DIR__ . '/socio.css') ?>"></head>
+<link rel="stylesheet" href="socio.css?v=<?= (int)@filemtime(__DIR__ . '/socio.css') ?>"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Primero de Mayo">
+<script src="/pwa.js" defer></script>
+</head>
 <?php if ($u): ?>
 <body data-rol="<?= h($u['rol']) ?>" data-tour="<?= h(implode(',', tour_pendiente($u))) ?>" data-csrf="<?= h(csrf()) ?>">
 <script>window.CCPM_TOUR_PARTES = <?= json_encode(array_map(fn($k) => ['id' => $k, 'nombre' => TOUR_PARTES[$k][0]], tour_partes_rol($u['rol'])), JSON_UNESCAPED_UNICODE) ?>;</script>
@@ -182,6 +189,7 @@ function cabecera(string $titulo, string $activo = ''): void {
   <div class="sideLabel">Próximamente</div>
   <span class="navitem off">Páginas del sitio</span><span class="navitem off">Configuración</span>
   <div class="sideLabel">Ayuda</div>
+  <button class="navitem" type="button" data-pwa-install hidden>Instalar app</button>
   <div data-tour="ayuda"><button class="navitem" type="button" id="abrirTour">Tutorial guiado</button><a class="navitem" href="manual.php" target="_blank" rel="noopener">Manual en PDF</a></div>
   <div class="sideLabel">Cuenta</div>
   <?php if (puede('usuarios')) echo $nav('usuarios.php', 'Usuarios y permisos', 'usuarios'); ?>

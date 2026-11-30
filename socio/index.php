@@ -44,7 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="robots" content="noindex,nofollow"><title>Soy socio · Centro Cultural Primero de Mayo</title>
 <link rel="icon" href="../img/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="socio.css"></head><body>
+<link rel="stylesheet" href="socio.css"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Primero de Mayo">
+<script src="/pwa.js" defer></script>
+</head><body>
 <section class="login">
   <div class="loginArt"><div>
     <div class="logo">Centro Cultural<small>Primero de Mayo</small></div>
@@ -66,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <button class="btn btnblack btnblock" type="submit">Iniciar sesión</button>
     </form>
     <p class="mini" style="margin-top:20px"><a href="recuperar.php">¿Olvidaste tu contraseña?</a></p>
+    <button class="btn btnline btnblock" type="button" data-pwa-install hidden>Instalar app</button>
     <p class="mini"><a href="../">← Volver al sitio</a></p>
   </div>
 </section>

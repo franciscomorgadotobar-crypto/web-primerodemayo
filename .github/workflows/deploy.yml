@@ -15,8 +15,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generar iconos de la PWA
+        run: |
+          python -m pip install Pillow
+          python scripts/generar-iconos-pwa.py
+
       - name: Comprobar sintaxis del editor y sitio
         run: |
+          node --check sw.js
+          node --check pwa.js
+          python -m json.tool manifest.webmanifest > /dev/null
           node --check formato-editorial.js
           node --check socio/editor-formato.js
           node --check app.js
@@ -33,7 +45,7 @@ jobs:
 
       - name: Versión de archivos (evita que el navegador use CSS/JS viejos)
         run: |
-          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html difusion/index.html enlaces/index.html
+          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html difusion/index.html enlaces/index.html sw.js
           python3 scripts/generar-agenda-instagram.py
 
       - name: Subir por FTP
