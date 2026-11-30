@@ -187,8 +187,6 @@ function cabecera(string $titulo, string $activo = ''): void {
   <?php if (in_array($u['rol'], ['admin', 'editor'], true)): ?><div class="sideLabel">Comunicación</div><?= $nav('newsletter.php', 'Newsletter', 'newsletter') ?><?php if ($u['rol'] === 'admin') echo $nav('correos.php', 'Correos automáticos', 'correos'); ?><?php endif; ?>
   <?php if (puede_ver_visitas()): ?><div class="sideLabel">Analítica</div><?= $nav('visitas.php', 'Estadísticas web', 'visitas') ?><?php endif; ?>
   <?php if (puede_ver_visitas()): ?><div class="sideLabel">Configuración</div><?= $nav('secciones.php', 'Secciones del Home', 'secciones') ?><?php endif; ?>
-  <div class="sideLabel">Próximamente</div>
-  <span class="navitem off">Páginas del sitio</span>
   <div class="sideLabel">Ayuda</div>
   <button class="navitem" type="button" data-pwa-install hidden>Instalar app</button>
   <div data-tour="ayuda"><button class="navitem" type="button" id="abrirTour">Tutorial guiado</button><a class="navitem" href="manual.php" target="_blank" rel="noopener">Manual en PDF</a></div>
