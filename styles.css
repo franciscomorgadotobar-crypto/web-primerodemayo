@@ -497,20 +497,17 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .banner-publicacion .fecha-publicacion{font-size:.95rem;opacity:.75;margin-top:10px}
 @media(max-width:640px){.banner-publicacion .contenedor{padding-top:24px;padding-bottom:28px}.banner-publicacion h1{font-size:clamp(1.85rem,7.3vw,2.7rem);line-height:1.03}.banner-publicacion .migas{font-size:.72rem}.banner-publicacion+.seccion{padding-top:28px}}
 
-/* Vía de borde a borde. El convoy entra y sale completamente, a ritmo
-   lineal e independiente del reloj de las fotografías. No se reinicia al cambiar de actividad. */
+/* Vía de borde a borde. Una vuelta completa del convoy dura 7 s y
+   gobierna la publicación y sus fondos, sin saltos visibles al reiniciar. */
 .hero-rota[data-rota="asi"] .rota-via{container-type:inline-size}
 .hero-rota[data-rota="asi"] .loco{
   left:0;
-  animation:viaContinua 4.5s linear infinite;
+  animation:viaContinua var(--duracion-via,7000ms) linear infinite;
   will-change:transform;
 }
 @keyframes viaContinua{
   from{transform:translate3d(-100%,0,0)}
   to{transform:translate3d(100cqw,0,0)}
-}
-@media(max-width:900px){
-  .hero-rota[data-rota="asi"] .loco{animation-duration:3.2s}
 }
 @supports not (width:1cqw){
   .hero-rota[data-rota="asi"] .loco{animation-name:rotaAvance}

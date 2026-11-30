@@ -217,7 +217,7 @@
           <h2>${esc(a.titulo)}</h2><p>${esc([a.tipo,a.lugar].filter(Boolean).join(" · "))}</p></a>`;
       });
       const principal = asiFue
-        ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="12000" aria-label="Así fue: actividades realizadas">${diaposAsi.join("")}${VIA_LOCO}</div>`
+        ? `<div class="hero-rota hero-principal" data-rota="asi" data-intervalo="7000" aria-label="Así fue: actividades realizadas">${diaposAsi.join("")}${VIA_LOCO}</div>`
         : dest ? `<a class="tile f-sombra" href="/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
             <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2><p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`
@@ -595,14 +595,23 @@
     cajas.forEach((caja, k) => {
       const diapos = $$(".diapo", caja);
       if (caja.dataset.rota === "asi" && diapos.length) {
-        // Las fotos y el convoy tienen relojes independientes: cambiar de
-        // foto o actividad no modifica la velocidad ni reinicia el tren.
-        const DURACION = +caja.dataset.intervalo || 12000;
+        // Un ciclo del tren equivale a una publicación: 7 s, repartidos
+        // equitativamente entre sus hasta tres fotos, sin reiniciar el convoy.
+        const DURACION = +caja.dataset.intervalo || 7000;
+        const loco = $(".loco", caja);
+        if (loco) loco.style.setProperty("--duracion-via", DURACION + "ms");
         const inicio = performance.now();
-        let actual = 0, ultimoFondo = -1;
-        const fondos = diapos.map(d => $$(".asi-foto", d));
+        let actual = 0, ultimoFondo = -1, anim = null;
+        const fondos = diapos.map(d => $$(".asi-foto", d).slice(0, 3));
         const pintar = () => {
-          const transcurrido = Math.max(0, performance.now() - inicio);
+          // El tiempo de la animación CSS es el reloj maestro. El reloj
+          // monotónico es respaldo para navegadores sin Web Animations o
+          // con la preferencia de movimiento reducido.
+          if (loco && typeof loco.getAnimations === "function" && (!anim || anim.playState === "idle")) {
+            anim = loco.getAnimations().find(a => a.animationName === "viaContinua" || a.animationName === "rotaAvance") || null;
+          }
+          const tiempo = anim && typeof anim.currentTime === "number" ? anim.currentTime : performance.now() - inicio;
+          const transcurrido = Math.max(0, tiempo);
           const siguiente = Math.floor(transcurrido / DURACION) % diapos.length;
           if (siguiente !== actual) {
             const anteriorClave = clave(diapos[actual]);
@@ -619,8 +628,11 @@
             ultimoFondo = indice;
           }
         };
+        // El límite de cada vuelta actualiza la publicación al salir el
+        // último vagón; el muestreo reparte las fotos dentro de esa vuelta.
+        if (loco) loco.addEventListener("animationiteration", pintar);
         pintar();
-        rotaTimers.push(setInterval(pintar, 100));
+        rotaTimers.push(setInterval(pintar, 25));
         return;
       }
       if (diapos.length < 2) return;
