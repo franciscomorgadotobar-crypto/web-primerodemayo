@@ -7,6 +7,7 @@ const SECCIONES_HOME = [
     'asi_fue' => 'Así fue',
     'educacion' => 'Educación',
     'noticias' => 'Noticias',
+    'el_anden' => 'El Andén (reproductor de la barra superior)',
 ];
 
 function secciones_home(PDO $pdo): array {
