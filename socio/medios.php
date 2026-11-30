@@ -62,6 +62,43 @@ foreach ($pdo->query("SELECT id,tipo,titulo,datos,imagen_id,galeria FROM conteni
 }
 $sinAsignar = array_keys(array_diff_key($idsExistentes,$usados));
 if ($sinAsignar) $carpetas['sin-asignar']=['nombre'=>'Fotos sin asignar','categoria'=>'Sin publicación','fecha'=>'','ids'=>$sinAsignar];
+// Selector del editor: carpetas sin imágenes y páginas acotadas de miniaturas.
+if (isset($_GET['selector'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: private, no-store');
+    $modo = (string)$_GET['selector'];
+    $flags = JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
+    if ($modo === 'carpetas') {
+        $lista = [];
+        foreach ($carpetas as $id => $c) $lista[] = ['id'=>(string)$id,'nombre'=>$c['nombre'],'categoria'=>$c['categoria'],'fecha'=>$c['fecha'],'total'=>count($c['ids'])];
+        echo json_encode(['carpetas'=>$lista,'total'=>$totalFotos], $flags);
+        exit;
+    }
+    if ($modo !== 'fotos') { http_response_code(400); echo json_encode(['error'=>'Consulta inválida']); exit; }
+    $carpeta = (string)($_GET['carpeta'] ?? 'todas');
+    $pagina = max(1, min(100000, (int)($_GET['pagina'] ?? 1)));
+    $q = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 150));
+    $lote = 24;
+    $ids = $carpeta === 'todas' ? null : ($carpetas[$carpeta]['ids'] ?? null);
+    if ($carpeta !== 'todas' && $ids === null) { http_response_code(404); echo json_encode(['error'=>'Carpeta no encontrada']); exit; }
+    $where = []; $params = [];
+    if ($ids !== null) {
+        if (!$ids) { echo json_encode(['fotos'=>[],'total'=>0,'pagina'=>1,'paginas'=>1],$flags); exit; }
+        $where[] = 'id IN (' . implode(',', array_fill(0,count($ids),'?')) . ')';
+        $params = $ids;
+    }
+    if ($q !== '') { $where[] = '(original LIKE ? OR alt LIKE ?)'; $params[] = '%'.$q.'%'; $params[] = '%'.$q.'%'; }
+    $cond = $where ? ' WHERE '.implode(' AND ',$where) : '';
+    $st = $pdo->prepare('SELECT COUNT(*) FROM medios'.$cond); $st->execute($params);
+    $total = (int)$st->fetchColumn(); $paginas = max(1,(int)ceil($total/$lote)); $pagina = min($pagina,$paginas);
+    $offset = ($pagina-1)*$lote;
+    $st = $pdo->prepare('SELECT id,miniatura,original,alt,ancho,alto FROM medios'.$cond.' ORDER BY id DESC LIMIT '.$lote.' OFFSET '.$offset);
+    $st->execute($params);
+    $fotos = array_map(fn($m)=>['id'=>(int)$m['id'],'mini'=>media_url($m['miniatura']),'nombre'=>$m['original'],'alt'=>$m['alt'],'ancho'=>(int)$m['ancho'],'alto'=>(int)$m['alto']],$st->fetchAll());
+    echo json_encode(['fotos'=>$fotos,'total'=>$total,'pagina'=>$pagina,'paginas'=>$paginas],$flags);
+    exit;
+}
+
 const MEDIOS_LOTE = 12;
 function medios_lote(PDO $pdo, array $ids, array $usos, string $carpeta, int $pagina): string {
     $lote=array_slice($ids,($pagina-1)*MEDIOS_LOTE,MEDIOS_LOTE);
