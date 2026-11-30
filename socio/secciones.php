@@ -17,9 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $estado = secciones_home($pdo);
 cabecera('Secciones del Home', 'secciones');
 ?>
-<div class="pageHeading"><div><div class="eyebrow">Configuración · acceso privado</div><h1>Secciones del Home</h1><p class="muted">Elige qué bloques aparecen en la portada pública.</p></div></div>
+<div class="pageHeading"><div><div class="eyebrow">Configuración · acceso privado</div><h1>Secciones del Home</h1><p class="muted">Elige qué bloques aparecen en la portada pública y si se muestra El Andén.</p></div></div>
 <div class="panel">
-  <p class="muted">Ocultar un bloque no elimina ni archiva sus publicaciones. El menú, las páginas de detalle y los accesos directos siguen disponibles. Los bloques sin publicaciones no se muestran aunque estén habilitados.</p>
+  <p class="muted">Ocultar un bloque no elimina ni archiva sus publicaciones. El menú, las páginas de detalle y los accesos directos siguen disponibles. Los bloques sin publicaciones no se muestran aunque estén habilitados. Al ocultar El Andén también se desactiva su apartado musical.</p>
   <form method="post" style="margin-top:20px">
     <?= campo_csrf() ?>
     <input type="hidden" name="accion" value="guardar">
