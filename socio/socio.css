@@ -194,3 +194,6 @@ details.asignarTour form{margin-top:6px;min-width:200px}
 .editor-cuerpo .ccpm-negro{color:#171717!important}
 .editor-cuerpo a{color:#b3000c;text-decoration:underline}
 @media(max-width:600px){.editor-barra button{min-height:42px}.editor-cuerpo{padding:12px;min-height:230px}}
+
+/* No mostrar el control de instalación en una PWA ya instalada. */
+[data-pwa-install][hidden]{display:none!important}

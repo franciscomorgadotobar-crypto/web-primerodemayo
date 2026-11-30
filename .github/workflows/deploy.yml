@@ -28,6 +28,9 @@ jobs:
         run: |
           node --check sw.js
           node --check pwa.js
+          node --test tests/pwa.test.cjs
+          php -l socio/_base.php
+          php -l socio/index.php
           python -m json.tool manifest.webmanifest > /dev/null
           node --check formato-editorial.js
           node --check socio/editor-formato.js
