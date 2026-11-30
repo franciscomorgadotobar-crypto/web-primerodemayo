@@ -661,3 +661,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
  .barra-util .util-acciones:last-child .btn-agenda,.barra-util .util-acciones:last-child .btn-socio{padding:5px 4px;font-size:.62rem}
 }
 @media(prefers-reduced-motion:reduce){.anden-barra.sonando .anden-eq i,.anden-ticker.desplaza .anden-ticker-pista{animation:none!important}.anden-barra.sonando .anden-eq i{transform:scaleY(.75)}}
+
+/* Video oficial de YouTube solo en la sección musical; MP3 no reserva espacio de video. */
+.anden-video{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#191919}
+.anden-video[hidden],#andenVideoExterno[hidden]{display:none!important}
+.anden-video iframe,.anden-video>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.anden-referencia>small{white-space:nowrap}
