@@ -522,3 +522,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .tile-fila .hero-rota{aspect-ratio:6/1;min-height:180px}
   .tile-fila .fondo-franja img{object-position:var(--franja-x,50%) var(--franja-y,50%)}
 }
+
+/* Home móvil: conservar Así fue y solo dos recuadros secundarios. */
+@media (max-width:900px){.hero .tile-fila{display:none}}

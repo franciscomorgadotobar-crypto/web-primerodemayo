@@ -546,6 +546,9 @@
   function iniciarRota() {
     const cajas = $$("[data-rota]", app);
     const secundarios = cajas.filter(c => c.hasAttribute("data-rota-sec"));
+    // La tercera tarjeta secundaria existe solo en escritorio. En móvil no
+    // debe consumir publicaciones ni bloquear las dos tarjetas visibles.
+    const visibleRota = caja => !caja.closest(".tile-fila") || !window.matchMedia("(max-width: 900px)").matches;
     const controles = [];
     const clave = (el) => {
       const h = el && $("h2,h3", el);
@@ -567,7 +570,7 @@
     function bloqueados(caja, extra = "") {
       const claves = new Set([clavePrincipal(), extra].filter(Boolean));
       secundarios.forEach(otra => {
-        if (otra !== caja) {
+        if (otra !== caja && visibleRota(otra)) {
           const activa = $(".diapo.activa:not([data-rota-reserva])", otra);
           const k = clave(activa);
           if (k) claves.add(k);
@@ -577,6 +580,7 @@
     }
     function elegir(control, avanzar, extra = "", inmediato = false) {
       const {caja, diapos} = control;
+      if (!visibleRota(caja)) return;
       const bloque = bloqueados(caja, extra);
       const actual = diapos[control.i];
       if (!avanzar && !actual.hasAttribute("data-rota-reserva") && !bloque.has(clave(actual))) return;

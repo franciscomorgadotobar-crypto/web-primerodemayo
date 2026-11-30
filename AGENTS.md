@@ -119,3 +119,5 @@ La única PWA institucional corresponde al portal privado `/socio/`. El manifies
 
 ## Franja horizontal del Home
 El tercer carrusel secundario (`.tile-fila`) admite una imagen opcional `datos.franja_id` y posición de recorte `datos.franja_x`, `datos.franja_y` (0–100, centro 50). Se usa solo en escritorio, con respaldo en la portada y proporción orientativa 6:1 (1600 × 267 px). En móvil conserva la portada normal. El editor ofrece vista previa y controles de posición. Se mantiene la rotación, el contenido, las imágenes de las tarjetas y el carrusel Así fue. La biblioteca protege y agrupa también la imagen de franja.
+
+Home móvil (hasta 900 px): mantener el carrusel principal Así fue y solo dos recuadros secundarios; la tercera franja panorámica queda visible exclusivamente en escritorio y no bloquea publicaciones en la rotación móvil.
