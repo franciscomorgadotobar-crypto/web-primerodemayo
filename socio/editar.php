@@ -41,9 +41,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!archivo_carpeta($cid)) { aviso('No se encontró la carpeta.', 'error'); }
             else {
                 try {
+                    $pdo->beginTransaction();
+                    $pdo->prepare("DELETE em FROM evento_material em LEFT JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE em.carpeta_id=? AND co.id IS NULL")->execute([$cid]);
                     $pdo->prepare("INSERT INTO evento_material (carpeta_id, contenido_id) VALUES (?, ?)")->execute([$cid,$id]);
+                    $pdo->commit();
                     aviso('Material vinculado a esta actividad.');
                 } catch (PDOException $e) {
+                    if ($pdo->inTransaction()) $pdo->rollBack();
                     if ((string)$e->getCode() !== '23000') throw $e;
                     aviso('Esta carpeta ya está vinculada a una actividad. No se ha movido ni duplicado material.', 'error');
                 }
