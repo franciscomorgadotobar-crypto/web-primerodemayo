@@ -497,17 +497,16 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .banner-publicacion .fecha-publicacion{font-size:.95rem;opacity:.75;margin-top:10px}
 @media(max-width:640px){.banner-publicacion .contenedor{padding-top:24px;padding-bottom:28px}.banner-publicacion h1{font-size:clamp(1.85rem,7.3vw,2.7rem);line-height:1.03}.banner-publicacion .migas{font-size:.72rem}.banner-publicacion+.seccion{padding-top:28px}}
 
-/* Reloj visual del carrusel principal: no se pausa por hover ni foco.
-   Se recorre la vía completa conservando la locomotora y sus vagones dentro del riel. */
+/* El tren se desplaza suavemente en el compositor, sin recalcular left en cada cuadro.
+   La vía es un contenedor de tamaño para calcular la distancia exacta disponible. */
+.hero-rota[data-rota="asi"] .rota-via{container-type:inline-size}
 .hero-rota[data-rota="asi"] .loco{
+  left:0;
   animation:viaContinua var(--duracion-via,12000ms) linear infinite!important;
   animation-play-state:running!important;
-  will-change:left,transform;
+  will-change:transform;
 }
 @keyframes viaContinua{
-  from{left:0;transform:translateX(0)}
-  to{left:100%;transform:translateX(-100%)}
-}
-@media(prefers-reduced-motion:reduce){
-  .hero-rota[data-rota="asi"] .loco{animation-timing-function:steps(6,end)!important}
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(calc(100cqw - 100%),0,0)}
 }
