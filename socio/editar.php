@@ -387,8 +387,15 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 <!-- Selector de la biblioteca -->
 <div class="selector" id="selector" hidden>
   <div class="selector-caja" role="dialog" aria-modal="true" aria-labelledby="selTitulo">
-    <div class="selector-cab"><h2 id="selTitulo">Biblioteca de fotos</h2><button type="button" class="btn btnline" id="selCerrar">Cerrar</button></div>
-    <div class="selector-grid" id="selGrid"><p class="muted">Cargando…</p></div>
+    <div class="selector-cab"><div><h2 id="selTitulo">Biblioteca de fotos</h2><p class="mini muted" id="selModo"></p></div><button type="button" class="btn btnline" id="selCerrar">Cerrar</button></div>
+    <div class="selector-tools">
+      <button type="button" class="btn btnline" id="selVolver" hidden>← Carpetas</button>
+      <input class="field" id="selBuscar" type="search" placeholder="Buscar carpeta…" aria-label="Buscar en la biblioteca" autocomplete="off">
+      <button type="button" class="btn btnline" id="selTodas">Todas las fotos</button>
+    </div>
+    <div class="selector-info"><strong id="selUbicacion">Carpetas</strong><span class="mini muted" id="selEstado" role="status" aria-live="polite"></span></div>
+    <div class="selector-grid selector-carpetas" id="selGrid"><p class="muted">Cargando…</p></div>
+    <div class="selector-pie" id="selPie" hidden><button type="button" class="btn btnline" id="selAnterior">← Anterior</button><span class="mini" id="selPagina"></span><button type="button" class="btn btnline" id="selSiguiente">Siguiente →</button></div>
   </div>
 </div>
 <script>
@@ -483,34 +490,108 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     });
   });
 
-  // Selector de biblioteca
-  function abrir(m) {
-    modo = m; $('#selector').hidden = false;
-    fetch('medios.php?json=1', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (lista) {
-      $('#selGrid').innerHTML = lista.length ? lista.map(function (x) {
-        return '<button type="button" data-id="' + x.id + '" data-mini="' + x.mini + '"><img src="' + x.mini + '" alt="' + (x.alt || '').replace(/"/g, '&quot;') + '" loading="lazy"></button>';
-      }).join('') : '<p class="muted">Aún no hay fotos. Súbelas desde «Subir nueva» o en Biblioteca.</p>';
-    });
+  // Selector de biblioteca: navegación por carpetas y miniaturas paginadas.
+  var sel = {carpetas:[], total:0, carpeta:null, nombre:'', pagina:1, paginas:1, solicitud:0, timer:null, origen:null};
+  var normalizar = function(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); };
+  function selMensaje(t) { var p=document.createElement('p'); p.className='muted selector-msg'; p.textContent=t; $('#selGrid').replaceChildren(p); }
+  function selFetch(params) {
+    return fetch('medios.php?' + new URLSearchParams(params),{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok) throw Error('HTTP '+r.status);return r.json();});
   }
-  document.querySelectorAll('[data-elegir]').forEach(function (b) { b.addEventListener('click', function () { abrir(b.dataset.elegir); }); });
-  $('#selCerrar').addEventListener('click', function () { $('#selector').hidden = true; });
-  $('#selGrid').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (variantes[modo]) {
-      document.querySelector('[name="' + modo + '_nueva"]').value = '';
-      asignarVariante(modo,b.dataset.id,b.dataset.mini);
-      $('#selector').hidden = true;
-    } else if (modo === 'principal') {
-      $('input[name="imagen_nueva"]').value = '';
-      $('#imagen_id').value = b.dataset.id;
-      $('#fotoPrincipal').innerHTML = '<img src="' + b.dataset.mini + '" alt="">'; $('#pvImg').innerHTML = '<img src="' + b.dataset.mini + '" alt="">';
-      $('#selector').hidden = true; refrescarPreviaFoto(); pintarPortadas();
-    } else {
-      if (!document.querySelector('#galeriaEdit figure[data-id="' + b.dataset.id + '"]')) {
-        $('#galeriaEdit').insertAdjacentHTML('beforeend', '<figure data-id="' + b.dataset.id + '"><img src="' + b.dataset.mini + '" alt=""><button type="button" aria-label="Quitar foto">×</button></figure>');
-        syncGal();
+  function seleccionadas() { return new Set(Array.from(document.querySelectorAll('#galeriaEdit figure'),function(f){return f.dataset.id;})); }
+  function selCarpetas() {
+    sel.solicitud++; sel.carpeta=null; sel.pagina=1;
+    $('#selVolver').hidden=true; $('#selTodas').hidden=false; $('#selPie').hidden=true;
+    $('#selBuscar').placeholder='Buscar carpeta o categoría…'; $('#selUbicacion').textContent='Carpetas por publicación';
+    var grid=$('#selGrid'); grid.classList.add('selector-carpetas'); grid.replaceChildren();
+    var q=normalizar($('#selBuscar').value.trim());
+    var lista=sel.carpetas.filter(function(c){return normalizar(c.nombre+' '+c.categoria+' '+c.fecha).includes(q);});
+    // Prioriza las fotos ya asignadas a la publicación que se está editando.
+    var propia=String(<?= (int)$id ?>);
+    lista.sort(function(a,b){return Number(b.id===propia)-Number(a.id===propia);});
+    $('#selEstado').textContent=lista.length+' carpetas · '+sel.total+' fotos en biblioteca';
+    if(!lista.length){selMensaje('No se encontraron carpetas. Puedes revisar todas las fotos.');return;}
+    lista.forEach(function(c){
+      var b=document.createElement('button'); b.type='button'; b.className='selector-carpeta'; b.dataset.carpeta=c.id;
+      var icono=document.createElement('span'); icono.className='selector-icono'; icono.textContent='▰'; icono.setAttribute('aria-hidden','true');
+      var info=document.createElement('span'); var nombre=document.createElement('strong'); nombre.textContent=c.nombre;
+      var detalle=document.createElement('small'); detalle.textContent=[c.categoria,c.fecha,c.id===propia?'Publicación actual':''].filter(Boolean).join(' · ');
+      info.append(nombre,detalle); var cuenta=document.createElement('span'); cuenta.className='selector-cuenta'; cuenta.textContent=c.total+' fotos  ›';
+      b.append(icono,info,cuenta); grid.append(b);
+    });
+    grid.scrollTop=0;
+  }
+  function selFotos(id,nombre,pagina,limpiar) {
+    if(limpiar) $('#selBuscar').value='';
+    sel.carpeta=id; sel.nombre=nombre; var turno=++sel.solicitud;
+    $('#selVolver').hidden=false; $('#selTodas').hidden=id==='todas'; $('#selPie').hidden=true;
+    $('#selBuscar').placeholder='Buscar por nombre de archivo o descripción…'; $('#selUbicacion').textContent=nombre;
+    $('#selEstado').textContent='Cargando…';
+    var grid=$('#selGrid'); grid.classList.remove('selector-carpetas'); selMensaje('Cargando fotografías…');
+    selFetch({selector:'fotos',carpeta:id,pagina:String(pagina),q:$('#selBuscar').value.trim()}).then(function(data){
+      if(turno!==sel.solicitud || $('#selector').hidden) return;
+      sel.pagina=data.pagina; sel.paginas=data.paginas; grid.replaceChildren();
+      $('#selEstado').textContent=data.total+' fotos'+(modo==='galeria'?' · '+seleccionadas().size+' en la galería':'');
+      if(!data.fotos.length) selMensaje('No hay fotografías que coincidan con la búsqueda.');
+      var elegidas=seleccionadas();
+      data.fotos.forEach(function(x){
+        var b=document.createElement('button'); b.type='button'; b.className='selector-foto'; b.dataset.id=String(x.id); b.dataset.mini=x.mini;
+        var img=document.createElement('img'); img.src=x.mini; img.alt=x.alt||x.nombre||''; img.loading='lazy'; img.decoding='async';
+        var t=document.createElement('span'); t.className='selector-nombre'; t.textContent=x.alt||x.nombre||('Foto '+x.id); t.title=t.textContent;
+        var dim=document.createElement('small'); dim.textContent=x.ancho+' × '+x.alto;
+        b.append(img,t,dim);
+        if(modo==='galeria'&&elegidas.has(String(x.id))){b.classList.add('elegida');b.setAttribute('aria-pressed','true');}
+        else if(modo==='galeria') b.setAttribute('aria-pressed','false');
+        grid.append(b);
+      });
+      $('#selPie').hidden=data.paginas<=1; $('#selPagina').textContent='Página '+sel.pagina+' de '+sel.paginas;
+      $('#selAnterior').disabled=sel.pagina<=1; $('#selSiguiente').disabled=sel.pagina>=sel.paginas;
+      grid.scrollTop=0;
+    }).catch(function(){if(turno===sel.solicitud){$('#selEstado').textContent='';selMensaje('No se pudieron cargar las fotos. Vuelve a la carpeta o repite la búsqueda.');}});
+  }
+  function cerrarSelector() {
+    sel.solicitud++; clearTimeout(sel.timer); $('#selector').hidden=true;
+    if(sel.origen)sel.origen.focus({preventScroll:true});
+  }
+  function abrir(m,origen) {
+    modo=m; sel.origen=origen; sel.carpeta=null; sel.carpetas=[]; sel.total=0; clearTimeout(sel.timer);
+    $('#selector').hidden=false; $('#selBuscar').value=''; $('#selPie').hidden=true; $('#selVolver').hidden=true; $('#selTodas').hidden=false;
+    $('#selBuscar').placeholder='Buscar carpeta o categoría…'; $('#selUbicacion').textContent='Carpetas por publicación';
+    $('#selModo').textContent=m==='galeria'?'Agrega varias imágenes a la galería.':m==='miniatura_id'?'Selecciona la miniatura.':m==='portada_id'?'Selecciona la portada.':'Selecciona la imagen principal.';
+    $('#selCerrar').textContent=m==='galeria'?'Listo':'Cerrar'; $('#selEstado').textContent='Cargando…'; selMensaje('Cargando carpetas…');
+    var turno=++sel.solicitud; $('#selBuscar').focus();
+    selFetch({selector:'carpetas'}).then(function(data){
+      if(turno!==sel.solicitud||$('#selector').hidden)return; sel.carpetas=data.carpetas;sel.total=data.total;selCarpetas();
+    }).catch(function(){if(turno===sel.solicitud){$('#selEstado').textContent='';selMensaje('No se pudo cargar la biblioteca. Ciérrala y vuelve a abrirla.');}});
+  }
+  document.querySelectorAll('[data-elegir]').forEach(function(b){b.addEventListener('click',function(){abrir(b.dataset.elegir,b);});});
+  $('#selCerrar').addEventListener('click',cerrarSelector);
+  $('#selector').addEventListener('click',function(e){if(e.target===$('#selector'))cerrarSelector();});
+  $('#selector').addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();cerrarSelector();}});
+  $('#selVolver').addEventListener('click',function(){clearTimeout(sel.timer);$('#selBuscar').value='';selCarpetas();});
+  $('#selTodas').addEventListener('click',function(){clearTimeout(sel.timer);selFotos('todas','Todas las fotos',1,true);});
+  $('#selBuscar').addEventListener('input',function(){clearTimeout(sel.timer);if(sel.carpeta===null){selCarpetas();return;}sel.timer=setTimeout(function(){selFotos(sel.carpeta,sel.nombre,1,false);},250);});
+  $('#selAnterior').addEventListener('click',function(){if(sel.pagina>1)selFotos(sel.carpeta,sel.nombre,sel.pagina-1,false);});
+  $('#selSiguiente').addEventListener('click',function(){if(sel.pagina<sel.paginas)selFotos(sel.carpeta,sel.nombre,sel.pagina+1,false);});
+  $('#selGrid').addEventListener('click',function(e){
+    var folder=e.target.closest('[data-carpeta]');
+    if(folder){var c=sel.carpetas.find(function(x){return x.id===folder.dataset.carpeta;});if(c)selFotos(c.id,c.nombre,1,true);return;}
+    var b=e.target.closest('button[data-id]'); if(!b)return;
+    if(variantes[modo]){
+      document.querySelector('[name="' + modo + '_nueva"]').value='';
+      asignarVariante(modo,b.dataset.id,b.dataset.mini);cerrarSelector();
+    }else if(modo==='principal'){
+      $('input[name="imagen_nueva"]').value='';$('#imagen_id').value=b.dataset.id;
+      var im=document.createElement('img');im.src=b.dataset.mini;im.alt='';$('#fotoPrincipal').replaceChildren(im);
+      refrescarPreviaFoto();pintarPortadas();cerrarSelector();
+    }else if(modo==='galeria'){
+      if(!seleccionadas().has(b.dataset.id)){
+        var fig=document.createElement('figure');fig.dataset.id=b.dataset.id;
+        var foto=document.createElement('img');foto.src=b.dataset.mini;foto.alt='';
+        var quitar=document.createElement('button');quitar.type='button';quitar.setAttribute('aria-label','Quitar foto');quitar.textContent='×';
+        fig.append(foto,quitar);$('#galeriaEdit').append(fig);syncGal();
       }
-      b.style.outline = '3px solid #e3000f';
+      b.classList.add('elegida');b.setAttribute('aria-pressed','true');
+      $('#selEstado').textContent=$('#selEstado').textContent.split(' · ')[0]+' · '+seleccionadas().size+' en la galería';
     }
   });
   pintarPortadas();
