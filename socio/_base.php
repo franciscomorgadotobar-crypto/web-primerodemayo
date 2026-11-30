@@ -88,6 +88,7 @@ function puede_ver_visitas(): bool {
 const TOUR_PARTES = [
     'inicio'      => ['Bienvenida y menú',        ['admin', 'editor', 'socio']],
     'solicitudes' => ['Solicitudes de espacios',  ['admin', 'editor', 'socio']],
+    'archivo'     => ['Archivo de actividades', ['admin', 'editor', 'socio']],
     'contenidos'  => ['Publicar contenido',       ['admin', 'editor', 'socio']],
     'fotos'       => ['Biblioteca de fotos',      ['admin', 'editor', 'socio']],
     'newsletter'  => ['Newsletter',               ['admin', 'editor']],

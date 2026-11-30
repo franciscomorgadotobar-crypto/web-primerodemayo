@@ -54,6 +54,12 @@
       { t: 'Cómo responde la persona',
         x: 'Cuando propones otra fecha o pides información, la persona recibe un correo con un <b>enlace personal</b> para responder. Su respuesta aparece en el historial y, si acepta una fecha libre, la solicitud queda aprobada sola.' }
     ],
+    archivo: [
+      { p: 'archivo.php?f=todas', s: '[data-tour="arch-explicacion"]', t: 'Archivo de actividades', x: 'Recibe afiches antes de la actividad y fotos y videos después. Es privado: nada se publica automáticamente.' },
+      { p: 'archivo.php?f=todas', s: '.filtros', t: 'Encuentra el material', x: 'Todas es la vista inicial. Filtra próximas, realizadas sin material o con material, y busca por actividad u organización.' },
+      { p: 'archivo.php?f=todas', s: '.tablewrap, .mainContent .note', t: 'Ver material y compartir el enlace', x: { g: 'Desde cada actividad puedes abrir su carpeta, copiar el enlace para compartirlo o enviar y reenviar el correo con el kit de difusión. Si está cerrada, primero debes abrirla.', s: 'Abre Ver material para revisar y descargar archivos. Un administrador o editor gestiona el enlace de carga.' } },
+      { p: 'archivo.php?f=todas', s: '[data-tour="arch-crear"]', t: 'Carpetas nuevas', x: { g: 'Usa Nueva carpeta para actividades que no llegaron por una solicitud de espacio. Las solicitudes aprobadas crean su carpeta automáticamente.', s: 'Las carpetas se crean al aprobar solicitudes de espacio o por un administrador o editor.' } }
+    ],
     contenidos: [
       { p: 'contenidos.php?tipo=evento', s: '.pageHeading', t: 'Contenido del sitio',
         x: 'Lo que publiques en <b>Agenda y actividades</b> aparece en la agenda del sitio y en la cartelera del newsletter. <b>Exposiciones</b>, <b>Noticias</b> y <b>Educación</b> funcionan igual.' },

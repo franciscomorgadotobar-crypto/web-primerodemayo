@@ -15,7 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = (string)($_POST['accion'] ?? '');
     if (!$gestor) { aviso('Tu rol permite ver y descargar el material, no modificarlo.', 'error'); redirigir("carpeta.php?id={$id}"); }
     if ($accion === 'reenviar') {
-        aviso(archivo_enviar_enlace($c) ? "Enlace reenviado a {$c['email']}." : 'No se pudo enviar el correo.', 'ok');
+        if ($c['estado'] !== 'abierta') { aviso('Abre la carpeta antes de enviar el enlace.', 'error'); redirigir("carpeta.php?id={$id}"); }
+        $enviado = archivo_enviar_enlace($c);
+        aviso($enviado ? "Correo enviado a {$c['email']} con el enlace de carga y el kit de difusión." : 'No se pudo enviar el correo. Copia el enlace para compartirlo manualmente.', $enviado ? 'ok' : 'error');
     } elseif ($accion === 'estado') {
         $nuevo = $c['estado'] === 'abierta' ? 'cerrada' : 'abierta';
         $pdo->prepare("UPDATE archivo_carpetas SET estado = ? WHERE id = ?")->execute([$nuevo, $id]);
@@ -78,6 +80,24 @@ cabecera($c['nombre'], 'archivo');
   <?php if ($archivos): ?><a class="btn btnblack" href="archivo-ver.php?carpeta=<?= $id ?>&zip=1">Descargar todo (ZIP)</a><?php endif; ?>
 </div>
 
+<div style="margin-bottom:18px" data-tour="arch-enlace"><div class="panel">
+      <h2>Solicitar material a la organización</h2>
+      <p class="mini muted">Comparte este enlace personal para que la organización suba su afiche, fotos o videos sin iniciar sesión. Puedes enviarlo tantas veces como sea necesario: siempre es el mismo enlace.</p>
+      <?php if ($gestor): ?>
+        <p class="mini"><b>Destinatario:</b> <?= h($c['contacto']) ?> · <?= h($c['email']) ?></p>
+        <?php if ($c['estado'] === 'abierta'): ?>
+        <input class="field" readonly value="<?= h($enlace) ?>" onclick="this.select()" aria-label="Enlace para subir material">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn btnline" type="button" data-copiar-enlace="<?= h($enlace) ?>">Copiar enlace</button>
+          <form method="post" onsubmit="return confirm('¿Enviar el enlace y el kit de difusión al contacto indicado?')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btnred" name="accion" value="reenviar">Enviar / reenviar enlace</button></form>
+        </div>
+        <?php else: ?><p class="note">La carpeta está cerrada. Ábrela para que la organización pueda subir archivos y para volver a enviar el enlace.</p><?php endif; ?>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btnline" name="accion" value="estado"><?= $c['estado'] === 'abierta' ? 'Cerrar carpeta' : 'Abrir carpeta' ?></button></form>
+        </div>
+      <?php endif; ?>
+      <p class="mini muted" style="margin-top:10px">Recordatorios automáticos: <?= $c['rec_previo'] ? 'previo ' . h(date('d-m', strtotime($c['rec_previo']))) : 'previo pendiente' ?> · <?= $c['rec_post'] ? 'registro ' . h(date('d-m', strtotime($c['rec_post']))) : 'registro pendiente' ?><?= $c['rec_post2'] ? ' · último ' . h(date('d-m', strtotime($c['rec_post2']))) : '' ?></p>
+    </div></div>
 <div class="detalle">
   <div class="acciones">
     <div class="panel" data-tour="arch-archivos">
@@ -122,18 +142,6 @@ cabecera($c['nombre'], 'archivo');
         <p class="mini">Uso en difusión, archivo histórico y promoción cultural.<?= $c['creditos'] ? '<br><b>Créditos:</b> ' . h($c['creditos']) : '' ?></p>
       <?php else: ?><p class="mini muted">La organización aún no autoriza el uso (se pide antes de subir).</p><?php endif; ?>
     </div>
-    <div class="panel">
-      <h2>Enlace de la organización</h2>
-      <p class="mini muted">Es personal: con él se sube material sin cuenta. Va en los correos automáticos.</p>
-      <?php if ($gestor): ?>
-        <input class="field" readonly value="<?= h($enlace) ?>" onclick="this.select()" aria-label="Enlace para subir material">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-          <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btnblack" name="accion" value="reenviar">Reenviar correo a <?= h($c['email']) ?></button></form>
-          <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btnline" name="accion" value="estado"><?= $c['estado'] === 'abierta' ? 'Cerrar carpeta' : 'Abrir carpeta' ?></button></form>
-        </div>
-      <?php endif; ?>
-      <p class="mini muted" style="margin-top:10px">Recordatorios automáticos: <?= $c['rec_previo'] ? 'previo ' . h(date('d-m', strtotime($c['rec_previo']))) : 'previo pendiente' ?> · <?= $c['rec_post'] ? 'registro ' . h(date('d-m', strtotime($c['rec_post']))) : 'registro pendiente' ?><?= $c['rec_post2'] ? ' · último ' . h(date('d-m', strtotime($c['rec_post2']))) : '' ?></p>
-    </div>
     <?php if ($gestor): ?>
     <details class="accion">
       <summary>Editar datos</summary>
@@ -160,4 +168,5 @@ cabecera($c['nombre'], 'archivo');
     <?php endif; ?>
   </div>
 </div>
+<script src="archivo-enlace.js" defer></script>
 <?php pie();

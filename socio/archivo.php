@@ -9,6 +9,14 @@ $pdo = db();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
     if (!puede('gestionar')) { aviso('Tu rol no permite crear carpetas.', 'error'); redirigir('archivo.php'); }
+    if (($_POST['accion'] ?? '') === 'enviar_enlace') {
+        $c = archivo_carpeta((int)($_POST['id'] ?? 0));
+        $volver = 'archivo.php?' . http_build_query(['f' => (string)($_GET['f'] ?? 'todas'), 'q' => (string)($_GET['q'] ?? '')]);
+        if (!$c || $c['estado'] !== 'abierta') { aviso('La carpeta no existe o está cerrada. Ábrela antes de enviar el enlace.', 'error'); redirigir($volver); }
+        $enviado = archivo_enviar_enlace($c);
+        aviso($enviado ? 'Correo enviado a ' . $c['email'] . ' con el enlace y el kit de difusión.' : 'No se pudo enviar el correo. Puedes copiar el enlace y compartirlo manualmente.', $enviado ? 'ok' : 'error');
+        redirigir($volver);
+    }
     $nombre = limpiar((string)($_POST['nombre'] ?? ''), 200);
     $fecha = (string)($_POST['fecha'] ?? '');
     $contacto = limpiar((string)($_POST['contacto'] ?? ''), 120);
@@ -23,9 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirigir("carpeta.php?id={$c['id']}");
 }
 
-$filtro = (string)($_GET['f'] ?? 'proximas');
-$filtros = ['proximas' => 'Próximas', 'sin' => 'Pasadas sin material', 'con' => 'Con material', 'todas' => 'Todas'];
-if (!isset($filtros[$filtro])) $filtro = 'proximas';
+$filtro = (string)($_GET['f'] ?? 'todas');
+$filtros = ['todas' => 'Todas', 'proximas' => 'Próximas', 'sin' => 'Realizadas sin material', 'con' => 'Con material'];
+if (!isset($filtros[$filtro])) $filtro = 'todas';
 $q = trim((string)($_GET['q'] ?? ''));
 $where = match ($filtro) {
     'proximas' => "c.fecha >= CURDATE()",
@@ -46,39 +54,57 @@ $tot = $pdo->query("SELECT COUNT(*) carpetas, (SELECT COUNT(*) FROM archivo_arch
 cabecera('Archivo de actividades', 'archivo');
 ?>
 <div class="pageHeading"><div><div class="eyebrow">Gestión</div><h1>Archivo de actividades</h1>
-<p class="muted">Cada actividad tiene una carpeta privada. La organización sube su afiche, fotos y videos con su enlace personal; aquí se conservan como archivo del centro.</p></div></div>
+<p class="muted">Recibe, organiza y conserva el material de las actividades culturales del Centro.</p></div>
+<?php if (puede('gestionar')): ?><a class="btn btnred" href="#nueva-carpeta" onclick="document.getElementById('nueva-carpeta').open=true">+ Nueva carpeta</a><?php endif; ?></div>
+<section class="panel" style="margin-bottom:20px" data-tour="arch-explicacion">
+  <h2>¿Para qué sirve esta sección?</h2>
+  <p>Este es el espacio privado para recibir los afiches antes de una actividad y las fotografías y videos después de ella. Cada actividad tiene una carpeta con un enlace personal de carga: la organización puede subir su material desde el celular o computador, sin crear una cuenta.</p>
+  <ol style="padding-left:22px;margin:12px 0">
+    <li><b>Prepara la carpeta:</b> se crea automáticamente al aprobar una solicitud de espacio, o puedes crearla manualmente para otras actividades.</li>
+    <li><b>Comparte el enlace:</b> usa «Enviar / reenviar enlace» para mandarlo al correo del contacto o «Copiar enlace» para compartirlo por WhatsApp u otro medio.</li>
+    <li><b>Revisa el material:</b> abre la carpeta, descarga los archivos o pasa las fotos autorizadas a la Biblioteca para utilizarlas en una publicación.</li>
+  </ol>
+  <p class="mini muted">Este archivo es privado: recibir material no lo publica automáticamente en Agenda ni en Así fue. Comparte el enlace solo con las personas responsables de la actividad.</p>
+</section>
 
 <div class="stats">
-  <div class="stat"><b><?= (int)$tot['carpetas'] ?></b><small>Carpetas</small></div>
+  <div class="stat"><b><?= (int)$tot['carpetas'] ?></b><small>Actividades con carpeta</small></div>
   <div class="stat"><b><?= (int)$tot['archivos'] ?></b><small>Archivos recibidos</small></div>
   <div class="stat"><b><?= h(archivo_tamano((int)$tot['peso'])) ?></b><small>Espacio usado</small></div>
   <div class="stat"><b><?= (int)$tot['pendientes'] ?></b><small>Realizadas sin material</small></div>
 </div>
 
 <form class="filtros" method="get" role="search">
-  <?php foreach ($filtros as $k => $t): ?><a href="?f=<?= h($k) ?>" class="<?= $k === $filtro ? 'on' : '' ?>"><?= h($t) ?></a><?php endforeach; ?>
+  <?php foreach ($filtros as $k => $t): ?><a href="?<?= h(http_build_query(['f'=>$k,'q'=>$q])) ?>" class="<?= $k === $filtro ? 'on' : '' ?>"><?= h($t) ?></a><?php endforeach; ?>
   <input type="hidden" name="f" value="<?= h($filtro) ?>">
-  <input class="field" name="q" value="<?= h($q) ?>" placeholder="Buscar…" style="max-width:220px;padding:6px 10px" aria-label="Buscar">
+  <input class="field" name="q" value="<?= h($q) ?>" placeholder="Buscar…" style="max-width:220px;padding:6px 10px" aria-label="Buscar"><button class="btn btnline" type="submit">Buscar</button>
 </form>
 
-<?php if (!$filas): ?><div class="note" style="margin-bottom:22px">No hay carpetas en esta vista.</div><?php else: ?>
+<?php if (!$filas): ?><div class="note" style="margin-bottom:22px">No hay actividades que coincidan con este filtro. Selecciona «Todas» para ver el archivo completo.</div><?php else: ?>
 <div class="tablewrap" style="margin-bottom:24px"><table class="table">
-<thead><tr><th>Fecha</th><th>Actividad</th><th>Organización</th><th>Material</th><th>Autorización</th></tr></thead><tbody>
+<thead><tr><th>Fecha</th><th>Actividad</th><th>Organización</th><th>Material</th><th>Autorización</th><th>Acciones</th></tr></thead><tbody>
 <?php foreach ($filas as $c): ?>
 <tr>
   <td class="mini"><?= h(date('d-m-Y', strtotime($c['fecha']))) ?></td>
   <td><a class="fila" href="carpeta.php?id=<?= (int)$c['id'] ?>"><?= h($c['nombre']) ?></a><?= $c['estado'] === 'cerrada' ? ' <span class="status cancelada">Cerrada</span>' : '' ?></td>
   <td><?= h($c['organizacion'] ?: $c['contacto']) ?></td>
   <td><?= (int)$c['n'] ? '<span class="status aprobada">' . (int)$c['n'] . ' archivo' . ((int)$c['n'] === 1 ? '' : 's') . '</span> <span class="mini muted">' . h(archivo_tamano((int)$c['peso'])) . '</span>' : ($c['fecha'] < date('Y-m-d') ? '<span class="status pendiente">Sin material</span>' : '<span class="mini muted">Aún nada</span>') ?></td>
-  <td class="mini"><?= $c['autoriza'] ? '✔ ' . h(date('d-m-Y', strtotime($c['autoriza_fecha']))) : '<span class="muted">—</span>' ?></td>
+  <td class="mini"><?= $c['autoriza'] ? '✔ ' . h(date('d-m-Y', strtotime($c['autoriza_fecha']))) : '<span class="muted">Pendiente</span>' ?></td>
+  <td><div style="display:flex;flex-wrap:wrap;gap:6px;min-width:160px">
+    <a class="btn btnline" href="carpeta.php?id=<?= (int)$c['id'] ?>">Ver material</a>
+    <?php if (puede('gestionar') && $c['estado'] === 'abierta'): ?>
+      <button class="btn btnline" type="button" data-copiar-enlace="<?= h(archivo_enlace($c)) ?>">Copiar enlace</button>
+      <form method="post" onsubmit="return confirm('¿Enviar el enlace de carga y el kit de difusión al contacto de esta actividad?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="enviar_enlace"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><button class="btn btnred" type="submit">Enviar / reenviar enlace</button></form>
+    <?php elseif (puede('gestionar')): ?><span class="mini muted">Abre la carpeta para volver a enviar su enlace.</span><?php endif; ?>
+  </div></td>
 </tr>
 <?php endforeach; ?>
 </tbody></table></div>
 <?php endif; ?>
 
 <?php if (puede('gestionar')): ?>
-<div class="panel" style="max-width:720px" data-tour="arch-crear">
-  <h2>Nueva carpeta</h2>
+<details class="panel" id="nueva-carpeta" style="max-width:720px" data-tour="arch-crear">
+  <summary style="cursor:pointer;font-weight:700">Nueva carpeta de actividad</summary>
   <p class="mini muted">Para actividades que no llegaron por «Solicitar un espacio» (esas reciben su carpeta al aprobarse). La persona recibe un correo con el kit de difusión y el enlace para subir su material.</p>
   <form method="post"><?= campo_csrf() ?>
     <div class="dos">
@@ -91,6 +117,7 @@ cabecera('Archivo de actividades', 'archivo');
     <label class="check"><input type="checkbox" name="enviar" value="1" checked> Enviar ahora el correo con el kit de difusión y el enlace</label>
     <button class="btn btnred btnblock" type="submit">Crear carpeta</button>
   </form>
-</div>
+</details>
 <?php endif; ?>
+<script src="archivo-enlace.js" defer></script>
 <?php pie();
