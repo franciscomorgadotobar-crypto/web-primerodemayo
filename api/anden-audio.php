@@ -7,7 +7,7 @@ if (!$id || $id < 1) { http_response_code(404); exit; }
 $pdo=db();
 require_once __DIR__ . '/_secciones.php';
 if (!secciones_home($pdo)['el_anden']) { http_response_code(404); exit; }
-$st=$pdo->prepare("SELECT archivo FROM anden_canciones WHERE id=? AND publicada=1");
+$st=$pdo->prepare("SELECT archivo FROM anden_canciones WHERE id=? AND publicada=1 AND tipo='mp3'");
 $st->execute([$id]); $nombre=$st->fetchColumn();
 if (!$nombre) { http_response_code(404); exit; }
 $ruta=anden_archivo($nombre);
