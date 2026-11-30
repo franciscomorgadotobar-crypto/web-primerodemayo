@@ -7,9 +7,11 @@ function anden_archivo(string $nombre): string {
 }
 function anden_publicas(PDO $pdo): array {
     $out = [];
-    foreach ($pdo->query("SELECT id,titulo,artista,youtube_id FROM anden_canciones WHERE publicada=1 ORDER BY orden,id") as $r) {
-        $out[] = ['id'=>$r['youtube_id'] ?: 'mp3-'.$r['id'], 'titulo'=>$r['titulo'], 'artista'=>$r['artista'],
-                  'youtube'=>$r['youtube_id'] ?: null, 'audio'=>'/api/anden-audio.php?id='.(int)$r['id']];
+    foreach ($pdo->query("SELECT id,titulo,artista,youtube_id,tipo,archivo FROM anden_canciones WHERE publicada=1 ORDER BY orden,id") as $r) {
+        if ($r['tipo']==='youtube' && !$r['youtube_id']) continue;
+        if ($r['tipo']==='mp3' && !$r['archivo']) continue;
+        $out[] = ['id'=>(int)$r['id'], 'tipo'=>$r['tipo'], 'titulo'=>$r['titulo'], 'artista'=>$r['artista'],
+                  'youtube'=>$r['youtube_id'] ?: null, 'audio'=>$r['tipo']==='mp3' ? '/api/anden-audio.php?id='.(int)$r['id'] : null];
     }
     return $out;
 }
