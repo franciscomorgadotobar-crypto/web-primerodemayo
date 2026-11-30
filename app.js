@@ -35,6 +35,7 @@
   // El contenido publicado desde el panel «Soy socio» llega en window.CCPM_DATOS (api/datos.php).
   // Los arreglos escritos aquí son solo un RESPALDO por si la base de datos no responde.
   const DIN = window.CCPM_DATOS || null;
+  const mostrarHome = clave => !DIN || !DIN.secciones_home || DIN.secciones_home[clave] !== false;
   const EXPOS_RESPALDO = [
     { id: "rieles-memoria", titulo: "Rieles de la memoria", sub: "Historia ferroviaria y movimiento obrero", desc: "Fotografías, herramientas y testimonios de las y los trabajadores que levantaron la vía férrea y sus comunidades.", sala: "Sala Andén", horario: "10:00 a 19:00", desde: "2026-11-05", hasta: "2027-03-07", entrada: "Entrada liberada", reserva: true, destacada: true },
     { id: "estacion-oficios", titulo: "Estación de oficios", sub: "Manos que construyen", desc: "Una muestra sobre los oficios tradicionales: herrería, carpintería, tejido y tipografía, con demostraciones en vivo los fines de semana.", sala: "Galería Maestranza", horario: "10:00 a 19:00", desde: "2026-10-15", hasta: "2027-01-10", entrada: "Entrada liberada", reserva: false },
@@ -248,15 +249,15 @@
       const proximas = proximasActs();
       const sec = (html) => html.replace('<section class="seccion', '<section class="seccion aparece');
       return `
-      <section class="hero"><div class="contenedor" style="padding:0">
+      ${mostrarHome("portada") ? `<section class="hero"><div class="contenedor" style="padding:0">
         <div class="hero-grid${cuadros.length < 2 ? " sin-lateral" : ""}">${principal}${cuadros.slice(0, 2).join("")}</div>
         ${cuadros[2] ? `<div class="tile-fila">${cuadros[2]}</div>` : ""}
-      </div></section>
-      ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
-      ${proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
-      ${archivo.length ? sec(seccion("Así fue", carruselHome(archivo.map((a, i) => tarjetaAct({...a, inscripcion: false, img: a.img || fotoDe(a)}, i)), "Así fue", 4), { clase: "gris", carrusel: true })) : ""}
-      ${EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
-      ${NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}`;
+      </div></section>` : ""}
+      ${mostrarHome("exposiciones") && expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
+      ${mostrarHome("actividades") && proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
+      ${mostrarHome("asi_fue") && archivo.length ? sec(seccion("Así fue", carruselHome(archivo.map((a, i) => tarjetaAct({...a, inscripcion: false, img: a.img || fotoDe(a)}, i)), "Así fue", 4), { clase: "gris", carrusel: true })) : ""}
+      ${mostrarHome("educacion") && EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
+      ${mostrarHome("noticias") && NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}`;
     },
 
     galeria() {
@@ -596,7 +597,7 @@
         }
         const inicio = performance.now();
         let actual = 0, anim = null, ultimoFondo = -1;
-        const fondos = diapos.map(d => $(".asi-foto", d));
+        const fondos = diapos.map(d => $$(".asi-foto", d));
         const pintar = () => {
           // Conservar la referencia al reloj evita consultar los estilos en cada tick.
           if (!anim && loco && typeof loco.getAnimations === "function")
