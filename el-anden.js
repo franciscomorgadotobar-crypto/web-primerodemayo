@@ -18,7 +18,10 @@
   function actualizar(texto) {
     const b=$("#andenSonar"), t=$("#andenEstadoBarra"), detalle=$("#andenEstado"), actual=$("#andenTitulo"), autor=$("#andenArtista"), acc=$("#andenAccion");
     if(b){b.classList.toggle("sonando",estado==="playing");b.setAttribute("aria-pressed",String(estado==="playing"));b.setAttribute("aria-label",estado==="playing"?"Pausar El Andén":"Escuchar El Andén");}
-    if(t)t.textContent=estado==="playing"?titulo(indice):"Música · Cultura · Patrimonio";
+    if(t)t.textContent=estado==="idle"?"Música · Cultura · Patrimonio":titulo(indice);
+    const dockEstado=$("#andenDockEstado"), dockYoutube=$("#andenDockYoutube");
+    if(dockEstado)dockEstado.textContent=texto||({playing:"Está sonando · "+titulo(indice),paused:"En pausa · "+titulo(indice),loading:"Cargando…",error:"Video no disponible"}[estado]||"");
+    if(dockYoutube){dockYoutube.hidden=pistas[indice].tipo!=="youtube";if(!dockYoutube.hidden)dockYoutube.href=enlace(pistas[indice]);}
     if(detalle)detalle.textContent=texto||({playing:"Está sonando en El Andén",paused:"En pausa",loading:"Cargando reproducción…",idle:"Selecciones del Andén",error:"Reproducción no disponible"}[estado]||"");
     if(actual)actual.textContent=titulo(indice);
     if(autor)autor.textContent=artista(indice);
@@ -52,7 +55,9 @@
   }
   function ir(i){
     indice=(i+pistas.length)%pistas.length;
-    if(!montado)return;
+    if(!enabled)return;
+    montado=true;
+    const dock=$("#andenDock");if(dock)dock.hidden=false;
     limpiarPlayer();
     const actual=pistas[indice], cont=$("#andenMedia");
     if(!cont)return;
@@ -94,7 +99,7 @@
   }
   function alternar(){
     if(!enabled)return;
-    if(!montado){quiereSonar=true;location.hash="/el-anden";return;}
+    if(!montado){ir(indice);return;}
     if(estado==="playing"){quiereSonar=false;if(player?.pauseVideo)player.pauseVideo();else if(audio)audio.pause();return;}
     quiereSonar=true;
     if(player?.playVideo&&estado!=="error"){player.playVideo();return;}
@@ -105,23 +110,25 @@
   function pagina(){
     if(!enabled)return null;
     return `<section class="anden-portada"><div class="contenedor"><p class="migas"><a href="/#/">Inicio</a> / El Andén</p><div class="anden-identidad"><img src="/img/el-anden.svg" alt="" width="88" height="88"><div><h1>El Andén</h1><p>Música · Cultura · Patrimonio</p></div></div><p class="anden-intro">La música tiene su lugar de encuentro. Descubre las voces y los sonidos de San Bernardo.</p></div></section>
-    <section class="seccion anden-contenido"><div class="contenedor anden-layout"><div class="anden-reproductor"><div class="anden-ahora"><span id="andenEstado" role="status">Selecciones del Andén</span><h2 id="andenTitulo"></h2><p id="andenArtista"></p></div><div class="anden-media" id="andenMedia"><button type="button" class="anden-iniciar" id="andenIniciar"><img src="/img/el-anden.svg" alt="" width="84" height="84"><strong>Escuchar El Andén</strong><small>La reproducción comienza cuando tú quieras.</small></button></div><div class="anden-controles"><button type="button" class="btn btn-borde" id="andenAnterior" aria-label="Pista anterior">‹ Anterior</button><button type="button" class="btn btn-rojo" id="andenAccion">Escuchar</button><button type="button" class="btn btn-borde" id="andenSiguiente" aria-label="Pista siguiente">Siguiente ›</button></div><a id="andenExterno" class="anden-youtube" target="_blank" rel="noopener noreferrer">Abrir video en YouTube ↗</a></div><div class="anden-seleccion"><div class="seccion-cab"><h2 class="titulo">Selecciones del Andén</h2></div><p>Artistas de San Bernardo · ${pistas.length} videos</p><div class="anden-lista">${pistas.map((p,i)=>`<button type="button" data-anden-pista="${i}" aria-pressed="false"><img src="https://i.ytimg.com/vi/${p.id}/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><strong class="anden-pista-titulo">Selección local ${String(i+1).padStart(2,"0")}</strong><small>YouTube · Ver y escuchar</small></span><span aria-hidden="true">›</span></button>`).join("")}</div></div></div></section>`;
+    <section class="seccion anden-contenido"><div class="contenedor anden-layout"><div class="anden-reproductor"><div class="anden-ahora"><span id="andenEstado" role="status">Selecciones del Andén</span><h2 id="andenTitulo"></h2><p id="andenArtista"></p></div><div class="anden-media"><button type="button" class="anden-iniciar" id="andenIniciar"><img src="/img/el-anden.svg" alt="" width="84" height="84"><strong>Escuchar El Andén</strong><small>Controla la reproducción desde la barra superior.</small></button></div><div class="anden-controles"><button type="button" class="btn btn-borde" id="andenAnterior" aria-label="Pista anterior">‹ Anterior</button><button type="button" class="btn btn-rojo" id="andenAccion">Escuchar</button><button type="button" class="btn btn-borde" id="andenSiguiente" aria-label="Pista siguiente">Siguiente ›</button></div><a id="andenExterno" class="anden-youtube" target="_blank" rel="noopener noreferrer">Abrir video en YouTube ↗</a></div><div class="anden-seleccion"><div class="seccion-cab"><h2 class="titulo">Selecciones del Andén</h2></div><p>Artistas de San Bernardo · ${pistas.length} videos</p><div class="anden-lista">${pistas.map((p,i)=>`<button type="button" data-anden-pista="${i}" aria-pressed="false"><img src="https://i.ytimg.com/vi/${p.id}/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><strong class="anden-pista-titulo">Selección local ${String(i+1).padStart(2,"0")}</strong><small>YouTube · Ver y escuchar</small></span><span aria-hidden="true">›</span></button>`).join("")}</div></div></div></section>`;
   }
-  function desmontar(){
-    if(!montado)return;
-    montado=false;quiereSonar=false;limpiarPlayer();estado="idle";actualizar();
+  function detener(){
+    montado=false;quiereSonar=false;limpiarPlayer();estado="idle";
+    $("#andenMedia")?.replaceChildren();const dock=$("#andenDock");if(dock)dock.hidden=true;actualizar();
   }
+  function desmontar(){ /* El reproductor vive fuera de #app y conserva la pista. */ }
   function montar(){
-    if(!enabled||!$("#andenMedia"))return;
-    montado=true;estado="idle";
+    if(!enabled||!$("#andenIniciar"))return;
     $("#andenIniciar").addEventListener("click",alternar);
     $("#andenAccion").addEventListener("click",alternar);
     $("#andenAnterior").addEventListener("click",()=>ir(indice-1));
     $("#andenSiguiente").addEventListener("click",()=>ir(indice+1));
     document.querySelectorAll("[data-anden-pista]").forEach(b=>b.addEventListener("click",()=>ir(Number(b.dataset.andenPista))));
-    actualizar();if(quiereSonar)ir(indice);
+    actualizar();
   }
   const barra=$("#andenBarra");
   if(barra){barra.hidden=!enabled;$("#andenSonar").addEventListener("click",alternar);}
-  window.CCPMAnden={pagina,montar,desmontar,enabled};
+  $("#andenBarraSiguiente")?.addEventListener("click",()=>ir(indice+1));
+  $("#andenDockCerrar")?.addEventListener("click",detener);
+  window.CCPMAnden={pagina,montar,desmontar,enabled,activo:()=>montado};
 })();
