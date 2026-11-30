@@ -610,3 +610,31 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .anden-referencia a{font-size:.75rem;color:#b0000c;text-decoration:underline}
 @media(max-width:640px){.barra-util .contenedor{padding:0 6px;gap:3px}.anden-barra{gap:3px}.anden-emblema{width:26px;height:26px}.util-acciones .anden-acceso{padding:2px;gap:3px}.anden-texto strong{font-size:.86rem;white-space:nowrap}.anden-transporte button{width:23px;height:27px;padding:2px!important}.anden-transporte #andenSonar{width:25px;height:25px}.util-acciones .btn-agenda,.util-acciones .btn-socio{padding:6px 5px;font-size:.65rem;gap:3px}}
 @media(max-width:365px){.anden-texto{display:none}.anden-emblema{width:27px;height:27px}}
+
+/* El Andén: metadatos visibles y animación solo durante la reproducción. */
+.anden-barra{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:0 5px;align-items:center;max-width:100%;padding:3px 0}
+.anden-barra .anden-acceso{grid-column:1;grid-row:1;min-width:0}
+.anden-barra .anden-texto{display:block;min-width:0}
+.anden-barra .anden-texto strong{display:block;white-space:nowrap;font-size:.95rem;line-height:1}
+.anden-barra .anden-transporte{grid-column:3;grid-row:1;justify-self:start}
+.anden-eq{grid-column:2;grid-row:1;display:flex;align-items:center;gap:2px;height:15px;flex:none}
+.anden-eq i{display:block;width:2px;height:12px;background:#e3000f;border-radius:1px;transform:scaleY(.25);transform-origin:center}
+.anden-barra.sonando .anden-eq i{animation:andenEcualizador .85s ease-in-out infinite alternate}
+.anden-barra.sonando .anden-eq i:nth-child(2){animation-delay:-.3s;animation-duration:.65s}
+.anden-barra.sonando .anden-eq i:nth-child(3){animation-delay:-.5s;animation-duration:1s}
+@keyframes andenEcualizador{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
+.anden-ticker{grid-column:1/-1;grid-row:2;width:100%;max-width:340px;min-width:0;overflow:hidden;color:#ddd;font-size:.68rem;line-height:1.35;white-space:nowrap;padding:0 3px 2px}
+.anden-ticker-pista{display:flex;gap:24px;width:max-content;max-width:none;align-items:center}
+.anden-ticker-pista span{flex:none}
+#andenEstadoCopia{visibility:hidden}
+.anden-ticker.desplaza #andenEstadoCopia{visibility:visible}
+.anden-ticker.desplaza .anden-ticker-pista{animation:andenTexto var(--anden-tiempo,8s) linear infinite}
+@keyframes andenTexto{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1 * var(--anden-distancia)),0,0)}}
+.anden-contenido{padding-top:24px}
+.anden-ahora{padding:12px 20px 6px;text-align:center}
+.anden-ahora h2{font-size:1.6rem}
+.anden-ahora[hidden]{display:none!important}
+@media(min-width:641px){.anden-barra{grid-template-columns:auto auto minmax(110px,260px) auto;grid-template-rows:auto;gap:8px}.anden-barra .anden-transporte{grid-column:4;grid-row:1}.anden-ticker{grid-column:3;grid-row:1;padding:0;font-size:.75rem}}
+@media(max-width:640px){.anden-util{flex:1 1 0;min-width:0}.anden-barra{grid-template-columns:minmax(0,auto) auto auto;column-gap:3px;max-width:100%;width:max-content}.anden-barra .anden-texto strong{font-size:.73rem;letter-spacing:0}.anden-barra .anden-acceso{gap:3px;padding:1px}.anden-emblema{width:22px;height:22px}.anden-eq{gap:1px}.anden-eq i{width:2px}.anden-transporte button{width:21px;height:26px}.anden-transporte #andenSonar{width:24px;height:24px}.anden-ticker{font-size:.64rem;max-width:100%;padding-left:2px}.anden-ticker-pista{max-width:none}.anden-contenido{padding-top:20px}}
+@media(max-width:365px){.anden-barra .anden-texto{display:block}.anden-barra .anden-texto strong{font-size:.66rem;overflow:hidden;text-overflow:ellipsis}.anden-emblema{width:19px;height:19px}.anden-eq{gap:1px}.anden-eq i{width:1px}.anden-transporte button{width:18px}.anden-transporte #andenSonar{width:22px;height:22px}.barra-util .util-acciones:last-child .btn-agenda,.barra-util .util-acciones:last-child .btn-socio{padding:5px 4px;font-size:.62rem}}
+@media(prefers-reduced-motion:reduce){.anden-barra.sonando .anden-eq i,.anden-ticker.desplaza .anden-ticker-pista{animation:none!important}.anden-barra.sonando .anden-eq i{transform:scaleY(.75)}}
