@@ -56,7 +56,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="loginArt"><div>
     <div class="logo">Centro Cultural<small>Primero de Mayo</small></div>
     <h1>La cultura se construye en comunidad.</h1>
-    <p>Espacio privado del equipo para gestionar las solicitudes de espacios y, próximamente, todo el contenido del sitio.</p>
   </div></div>
   <div class="loginPanel">
     <img src="../img/logo.webp" alt="Logo Centro Cultural Primero de Mayo">
