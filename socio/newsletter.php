@@ -89,13 +89,22 @@ cabecera('Newsletter', 'newsletter');
   <div class="panel" data-tour="news-subs">
     <h2>Suscriptores</h2>
     <?php if (!$subs): ?><p class="muted">Aún no hay suscriptores. El formulario está al final de cada página del sitio.</p><?php else: ?>
-    <div class="tablewrap"><table class="table"><thead><tr><th>Nombre</th><th>Correo</th><th>Desde</th><th></th></tr></thead><tbody>
-    <?php foreach ($subs as $s): ?><tr>
-      <td><?= h($s['nombre']) ?></td><td><?= h($s['email']) ?></td>
-      <td class="mini muted"><?= h(date('d-m-Y', strtotime($s['creado']))) ?></td>
-      <td><?php if ($s['estado'] === 'activo'): ?><form method="post" onsubmit="return confirm('¿Dar de baja a <?= h($s['email']) ?>?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="baja"><input type="hidden" name="sid" value="<?= (int)$s['id'] ?>"><button class="btn btnline" style="padding:5px 9px" type="submit">Baja</button></form><?php else: ?><span class="status cancelada">Baja</span><?php endif; ?></td>
-    </tr><?php endforeach; ?>
-    </tbody></table></div><?php endif; ?>
+    <ul class="news-subs-list" aria-label="Suscriptores del newsletter">
+    <?php foreach ($subs as $s): ?>
+      <li class="news-subs-row">
+        <div class="news-subs-person">
+          <strong><?= h($s['nombre'] ?: 'Sin nombre') ?></strong>
+          <span class="news-subs-email"><?= h($s['email']) ?></span>
+          <span class="mini muted news-subs-date">Desde <?= h(date('d-m-Y', strtotime($s['creado']))) ?></span>
+        </div>
+        <div class="news-subs-action">
+        <?php if ($s['estado'] === 'activo'): ?>
+          <form method="post" onsubmit="return confirm('¿Dar de baja a este suscriptor?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="baja"><input type="hidden" name="sid" value="<?= (int)$s['id'] ?>"><button class="btn btnline" type="submit" aria-label="Dar de baja a <?= h($s['nombre'] ?: $s['email']) ?>">Dar de baja</button></form>
+        <?php else: ?><span class="status cancelada">Baja</span><?php endif; ?>
+        </div>
+      </li>
+    <?php endforeach; ?>
+    </ul><?php endif; ?>
   </div>
 </div>
 <?php pie();
