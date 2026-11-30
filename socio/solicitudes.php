@@ -45,7 +45,7 @@ cabecera('Solicitudes de espacios', 'solicitudes');
 <?php if (!$filas): ?>
   <div class="note">No hay solicitudes en esta vista.</div>
 <?php else: ?>
-<div class="tablewrap"><table class="table">
+<div class="tablewrap solicitudes-tabla"><table class="table">
   <thead><tr><th>N°</th><th>Fecha y horario</th><th>Solicitante</th><th>Tipo</th><th>Estado</th><th>Recibida</th></tr></thead>
   <tbody>
   <?php foreach ($filas as $s): ?>
@@ -64,5 +64,18 @@ cabecera('Solicitudes de espacios', 'solicitudes');
   <?php endforeach; ?>
   </tbody>
 </table></div>
+<div class="solicitudes-fichas" aria-label="Solicitudes de espacios">
+<?php foreach ($filas as $s): ?>
+  <a class="sol-ficha" href="solicitud.php?id=<?= (int)$s['id'] ?>">
+    <div class="sol-ficha-top"><span class="mini muted">#<?= (int)$s['id'] ?> · <?= h($s['tipo']) ?></span><?= estado_badge($s['estado']) ?></div>
+    <strong class="sol-ficha-nombre"><?= h($s['nombre']) ?></strong>
+    <div class="sol-ficha-fecha"><?= h(fecha_txt($s['fecha'])) ?></div>
+    <div class="sol-ficha-horarios"><?php foreach(explode(' · ',bloque_txt($s['bloque'])) as $horario): ?><span><?= h($horario) ?></span><?php endforeach; ?></div>
+    <?php if ($s['estado'] === 'propuesta' && $s['prop_fecha']): ?><div class="sol-ficha-propuesta">Propuesta: <?= h(fecha_txt($s['prop_fecha']).' · '.bloque_txt($s['prop_bloque'])) ?></div><?php endif; ?>
+    <?php if ($s['cruces'] && in_array($s['estado'], ['pendiente','info','propuesta'], true)): ?><div class="sol-ficha-cruce">⚠ <?= (int)$s['cruces'] ?> otra(s) para el mismo horario</div><?php endif; ?>
+    <div class="sol-ficha-pie"><small class="muted">Recibida <?= h(date('d-m-Y H:i',strtotime($s['creada']))) ?></small><strong>Ver solicitud ›</strong></div>
+  </a>
+<?php endforeach; ?>
+</div>
 <?php endif; ?>
 <?php pie();
