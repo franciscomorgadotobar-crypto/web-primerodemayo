@@ -600,7 +600,7 @@
         const DURACION = +caja.dataset.intervalo || 12000;
         const inicio = performance.now();
         let actual = 0, ultimoFondo = -1;
-        const fondos = diapos.map(d => $(".asi-foto", d));
+        const fondos = diapos.map(d => $$(".asi-foto", d));
         const pintar = () => {
           const transcurrido = Math.max(0, performance.now() - inicio);
           const siguiente = Math.floor(transcurrido / DURACION) % diapos.length;
