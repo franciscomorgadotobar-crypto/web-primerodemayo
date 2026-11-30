@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 13;
+const ESQUEMA_VERSION = 14;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -338,6 +338,25 @@ function migrar(PDO $pdo): void {
             creada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             KEY ix_publicada_orden (publicada,orden,id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    if ($v < 14) {
+        $pdo->exec("ALTER TABLE anden_canciones MODIFY archivo VARCHAR(36) NULL");
+        if (!$pdo->query("SHOW COLUMNS FROM anden_canciones LIKE 'tipo'")->fetch()) {
+            $pdo->exec("ALTER TABLE anden_canciones ADD COLUMN tipo ENUM('mp3','youtube') NOT NULL DEFAULT 'mp3'");
+        }
+        // Conserva los MP3 existentes. Incorpora los enlaces originales que aún no tienen ficha.
+        $videos = [
+            ['iaW8hyvSEOk','KILA (Prod. Keyjay)','Xina Le Fleur'],
+            ['me064JElUW8','Selección local 02','Artistas de San Bernardo'],
+            ['M_YxgOf60j8','Selección local 03','Artistas de San Bernardo'],
+            ['tWJjlt5uh-Y','Selección local 04','Artistas de San Bernardo']
+        ];
+        $buscar = $pdo->prepare("SELECT id FROM anden_canciones WHERE youtube_id=? LIMIT 1");
+        $insertar = $pdo->prepare("INSERT INTO anden_canciones (titulo,artista,youtube_id,archivo,bytes,orden,publicada,tipo) VALUES (?,?,?,NULL,0,?,1,'youtube')");
+        foreach ($videos as $i => [$video,$titulo,$artista]) {
+            $buscar->execute([$video]);
+            if (!$buscar->fetchColumn()) $insertar->execute([$titulo,$artista,$video,1000+$i*10]);
+        }
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
