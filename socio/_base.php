@@ -164,7 +164,7 @@ function cabecera(string $titulo, string $activo = ''): void {
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Primero de Mayo">
+<meta name="apple-mobile-web-app-title" content="Soy socio">
 <script src="/pwa.js" defer></script>
 </head>
 <?php if ($u): ?>

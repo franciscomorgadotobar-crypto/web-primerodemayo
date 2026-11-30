@@ -7,3 +7,9 @@ Options -Indexes
 <IfModule mod_headers.c>
   Header set Cache-Control "no-store"
 </IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|offline\.html)$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

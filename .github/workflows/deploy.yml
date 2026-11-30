@@ -27,6 +27,7 @@ jobs:
       - name: Comprobar sintaxis del editor y sitio
         run: |
           node --check sw.js
+          node --check socio/sw.js
           node --check pwa.js
           node --test tests/pwa.test.cjs
           php -l socio/_base.php
@@ -48,7 +49,7 @@ jobs:
 
       - name: Versión de archivos (evita que el navegador use CSS/JS viejos)
         run: |
-          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html difusion/index.html enlaces/index.html sw.js
+          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" index.html agendar/index.html difusion/index.html enlaces/index.html socio/sw.js
           python3 scripts/generar-agenda-instagram.py
 
       - name: Subir por FTP

@@ -1,6 +1,7 @@
 /* Instalación opcional, sin anuncios ni permisos adicionales. */
 (() => {
   'use strict';
+  if (!location.pathname.startsWith('/socio/')) return;
   let pending = null;
   const installed = () => matchMedia('(display-mode: standalone)').matches ||
     matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -20,7 +21,7 @@
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const inApp = /Instagram|FBAN|FBAV/.test(navigator.userAgent);
     const message = inApp
-      ? 'Abre culturasanbernardo.cl en el navegador de tu teléfono (Chrome o Safari) y usa la opción para instalar o añadir a la pantalla de inicio.'
+      ? 'Abre culturasanbernardo.cl/socio/ en el navegador de tu teléfono (Chrome o Safari) y usa la opción para instalar o añadir a la pantalla de inicio.'
       : ios
         ? 'En Safari, toca Compartir y luego Añadir a pantalla de inicio. Si aparece Abrir como app web, actívalo.'
         : 'Abre el menú del navegador y elige Instalar aplicación o Añadir a pantalla de inicio. En computador también puedes usar el icono de instalación de la barra de direcciones.';
@@ -28,7 +29,7 @@
     const d = document.createElement('dialog');
     if (typeof d.showModal !== 'function') { alert(message); return; }
     d.style.cssText = 'max-width:min(420px,90vw);width:90%;border:1px solid #ddd;border-radius:12px;padding:22px;background:white;color:#171717;font:15px/1.6 system-ui,sans-serif;box-sizing:border-box';
-    const title = document.createElement('h2'); title.textContent='Instalar Primero de Mayo'; title.style.cssText='font-size:20px;margin:0 0 10px';
+    const title = document.createElement('h2'); title.textContent='Instalar Soy socio'; title.style.cssText='font-size:20px;margin:0 0 10px';
     title.id='pwa-install-title'; d.setAttribute('aria-labelledby',title.id);
     const p=document.createElement('p'); p.textContent=message;
     const b=document.createElement('button'); b.textContent='Entendido'; b.type='button';
@@ -45,7 +46,7 @@
   });
   refresh();
   if (navigator.serviceWorker && window.isSecureContext) {
-    navigator.serviceWorker.register('/sw.js', {scope:'/',updateViaCache:'none'})
+    navigator.serviceWorker.register('/socio/sw.js', {scope:'/socio/',updateViaCache:'none'})
       .catch(err=>console.warn('No se pudo iniciar la PWA.',err));
   }
 })();

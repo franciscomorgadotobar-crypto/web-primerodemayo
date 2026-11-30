@@ -1,11 +1,11 @@
 {
   "id": "/",
-  "name": "Centro Cultural Primero de Mayo",
-  "short_name": "Primero de Mayo",
-  "description": "Arte, memoria e identidad local desde el Barrio Obrero Ferroviario de San Bernardo.",
+  "name": "Soy socio · Centro Cultural Primero de Mayo",
+  "short_name": "Soy socio",
+  "description": "Portal privado de administración del Centro Cultural Primero de Mayo.",
   "lang": "es-CL",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/socio/",
+  "scope": "/socio/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0b0b0b",
@@ -32,26 +32,19 @@
   ],
   "shortcuts": [
     {
-      "name": "Soy socio",
-      "short_name": "Soy socio",
-      "url": "/socio/",
-      "icons": [
-        {
-          "src": "/img/pwa-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "name": "Solicitudes de espacios",
+      "short_name": "Solicitudes",
+      "url": "/socio/solicitudes.php"
     },
     {
       "name": "Agenda y actividades",
-      "short_name": "Agenda",
-      "url": "/#/actividades"
+      "short_name": "Actividades",
+      "url": "/socio/contenidos.php?tipo=evento"
     },
     {
-      "name": "Solicitar un espacio",
-      "short_name": "Solicitudes",
-      "url": "/agendar/"
+      "name": "Biblioteca de fotos",
+      "short_name": "Fotos",
+      "url": "/socio/medios.php"
     }
   ]
 }
