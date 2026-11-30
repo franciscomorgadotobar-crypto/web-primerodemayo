@@ -53,6 +53,12 @@ try {
     usort($salida['exposiciones'], fn($a, $b) => strcmp($a['hasta'] ?? '', $b['hasta'] ?? ''));
 
     $salida['secciones_home'] = secciones_home($pdo);
+    require_once __DIR__ . '/_anden.php';
+    $salida['anden'] = [];
+    if ($salida['secciones_home']['el_anden']) {
+        try { $salida['anden'] = anden_publicas($pdo); }
+        catch (Throwable $e) { error_log('anden catálogo: '.$e->getMessage()); }
+    }
     $j = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
     echo "window.CCPM_DATOS = " . $j($salida) . ";\n";
     echo "window.CCPM_AGENDA = { actividades: window.CCPM_DATOS.actividades, cerrados: " . $j(CERRADOS) . " };\n";
