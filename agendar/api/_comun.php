@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 14;
+const ESQUEMA_VERSION = 15;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -347,8 +347,8 @@ function migrar(PDO $pdo): void {
         // Conserva los MP3 existentes. Incorpora los enlaces originales que aún no tienen ficha.
         $videos = [
             ['iaW8hyvSEOk','KILA (Prod. Keyjay)','Xina Le Fleur'],
-            ['me064JElUW8','Selección local 02','Artistas de San Bernardo'],
-            ['M_YxgOf60j8','Selección local 03','Artistas de San Bernardo'],
+            ['me064JElUW8','Más Allá (Natural Session)','CIRO & Los A PASO LENTO'],
+            ['M_YxgOf60j8','Dirigible (ft. KeyJaybeats) · Eterno Vigor','FatKais'],
             ['tWJjlt5uh-Y','Selección local 04','Artistas de San Bernardo']
         ];
         $buscar = $pdo->prepare("SELECT id FROM anden_canciones WHERE youtube_id=? LIMIT 1");
@@ -357,6 +357,12 @@ function migrar(PDO $pdo): void {
             $buscar->execute([$video]);
             if (!$buscar->fetchColumn()) $insertar->execute([$titulo,$artista,$video,1000+$i*10]);
         }
+    }
+    if ($v < 15) {
+        // Completa los datos de las fichas provisionales sin modificar canciones MP3 ni ediciones manuales.
+        $actualizar = $pdo->prepare("UPDATE anden_canciones SET titulo=?, artista=? WHERE youtube_id=? AND tipo='youtube' AND titulo=?");
+        $actualizar->execute(['Más Allá (Natural Session)','CIRO & Los A PASO LENTO','me064JElUW8','Selección local 02']);
+        $actualizar->execute(['Dirigible (ft. KeyJaybeats) · Eterno Vigor','FatKais','M_YxgOf60j8','Selección local 03']);
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
