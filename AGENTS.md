@@ -116,3 +116,6 @@ La única PWA institucional corresponde al portal privado `/socio/`. El manifies
 
 ## Biblioteca privada por carpetas
 `socio/medios.php` agrupa virtualmente todas las fotos por publicación (principal, portada, miniatura, galería) y Sin asignar. No cambia rutas ni IDs; una foto compartida puede verse en varias carpetas. Lista cerrada inicialmente, búsqueda por nombre/categoría, solo una carpeta abierta y lotes de 12 miniaturas solicitados al servidor mediante `?lote=1`, autenticado. Detalles por foto conserva edición y borrado con permisos; el selector JSON del editor sigue igual. Exportación privada incluye también miniaturas y portadas independientes. No mostrar todas las imágenes al entrar.
+
+## Franja horizontal del Home
+El tercer carrusel secundario (`.tile-fila`) admite una imagen opcional `datos.franja_id` y posición de recorte `datos.franja_x`, `datos.franja_y` (0–100, centro 50). Se usa solo en escritorio, con respaldo en la portada y proporción orientativa 6:1 (1600 × 267 px). En móvil conserva la portada normal. El editor ofrece vista previa y controles de posición. Se mantiene la rotación, el contenido, las imágenes de las tarjetas y el carrusel Así fue. La biblioteca protege y agrupa también la imagen de franja.

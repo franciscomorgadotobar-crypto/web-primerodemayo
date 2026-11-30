@@ -189,7 +189,15 @@
   const PAGINAS = {
     inicio() {
       const vig = vigentes();
-      const fondoTile = (o, f) => { const ft = fotoDe(o); return ft ? `<img class="fondo foto" src="${esc(ft.url)}" alt="" loading="lazy">` : `<div class="fondo ${f}"></div>`; };
+      const fondoTile = (o, f, franja = false) => {
+        const normal = fotoDe(o), exclusiva = franja && o.imgFranja, ft = normal || exclusiva;
+        if (!ft) return `<div class="fondo ${f}"></div>`;
+        if (!franja) return `<img class="fondo foto" src="${esc(ft.url)}" alt="" loading="lazy">`;
+        const pos = (v) => Number.isFinite(Number(v)) && v != null ? Math.max(0,Math.min(100,Number(v))) : 50;
+        return `<picture class="fondo foto fondo-franja" style="--franja-x:${pos(o.franja_x)}%;--franja-y:${pos(o.franja_y)}%">
+          ${exclusiva && normal ? `<source media="(min-width: 901px)" srcset="${esc(exclusiva.url)}">` : ""}
+          <img src="${esc(ft.url)}" alt="" loading="lazy"></picture>`;
+      };
       const archivo = realizadas().filter((a) => !a.ocultar_asifue);
       const asiFue = archivo[0];
       const expos = vig.length ? vig : EXPOS.filter((e) => e.futura);
@@ -217,17 +225,17 @@
 
       // Cuadros chicos: van rotando entre categorías (exposición, actividad, noticia, así fue).
       const cuadro = {
-        expo: (e) => `<a class="tile f-sombra" href="/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo")}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
-        act: (a) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella")}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
-        noticia: (n) => `<a class="tile f-sombra" href="/noticia/${esc(n.id)}">${fondoTile(n, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
-        educa: (e) => `<a class="tile f-sombra" href="${esc(rutaEducacion(e))}">${fondoTile(e, "f-via")}<span class="etiqueta" style="background:#0b0b0b">Educación</span><h3>${esc(e.titulo)}</h3><p>${esc(e.tipo || "")}</p></a>`,
-        pasada: (a) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-gris")}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
+        expo: (e, franja = false) => `<a class="tile f-sombra" href="/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo", franja)}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
+        act: (a, franja = false) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella", franja)}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
+        noticia: (n, franja = false) => `<a class="tile f-sombra" href="/noticia/${esc(n.id)}">${fondoTile(n, "f-gris", franja)}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
+        educa: (e, franja = false) => `<a class="tile f-sombra" href="${esc(rutaEducacion(e))}">${fondoTile(e, "f-via", franja)}<span class="etiqueta" style="background:#0b0b0b">Educación</span><h3>${esc(e.titulo)}</h3><p>${esc(e.tipo || "")}</p></a>`,
+        pasada: (a, franja = false) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-gris", franja)}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
       };
       const listas = [
-        expos.map(cuadro.expo),
-        proximasActs().slice(0, 4).map(cuadro.act),
-        NOTICIAS.slice(0, 3).map(cuadro.noticia),
-        EDUCACION.slice(0, 2).map(cuadro.educa)
+        expos.map(e => franja => cuadro.expo(e, franja)),
+        proximasActs().slice(0, 4).map(a => franja => cuadro.act(a, franja)),
+        NOTICIAS.slice(0, 3).map(n => franja => cuadro.noticia(n, franja)),
+        EDUCACION.slice(0, 2).map(e => franja => cuadro.educa(e, franja))
       ];
       const pool = [];
       for (let i = 0; listas.some((l) => l[i]); i++) listas.forEach((l) => l[i] && pool.push(l[i]));
@@ -240,7 +248,7 @@
         ["#/educacion", "Memoria y educación", "Explora nuestros contenidos"]
       ];
       for (let k = 0; k < nCuadros; k++) {
-        const diapos = pool.slice(k).concat(pool.slice(0, k));
+        const diapos = pool.slice(k).concat(pool.slice(0, k)).map(render => render(k === 2));
         const [ruta, titulo, texto] = accesos[k];
         const reserva = `<a class="tile f-sombra" href="${ruta}" data-rota-reserva><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h3>${titulo}</h3><p>${texto}</p></a>`;
         cuadros.push(`<div class="hero-rota" data-rota="${k}" data-rota-sec>${diapos.concat(reserva).map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}</div>`);

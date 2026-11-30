@@ -26,7 +26,10 @@ try {
         $interior = $foto($c['imagen_id']);
         $miniatura = $foto($it['miniatura_id'] ?? 0);
         $portada = $foto($it['portada_id'] ?? 0);
-        unset($it['miniatura_id'], $it['portada_id']);
+        $franja = $foto($it['franja_id'] ?? 0);
+        unset($it['miniatura_id'], $it['portada_id'], $it['franja_id']);
+        if ($franja) $it['imgFranja'] = $franja;
+        foreach (['franja_x', 'franja_y'] as $k) $it[$k] = max(0, min(100, (int)($it[$k] ?? 50)));
         if ($f = $interior ?: $portada ?: $miniatura) $it['img'] = $f;
         if ($miniatura) $it['imgMiniatura'] = $miniatura;
         if ($portada) $it['imgPortada'] = $portada;

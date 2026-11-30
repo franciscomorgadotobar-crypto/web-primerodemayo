@@ -52,7 +52,7 @@ $categorias = ['evento'=>'Agenda y actividades','exposicion'=>'Exposiciones','no
 foreach ($pdo->query("SELECT id,tipo,titulo,datos,imagen_id,galeria FROM contenidos ORDER BY id DESC") as $pub) {
     $d = json_decode($pub['datos'], true) ?: [];
     $ids = array_values(array_unique(array_filter(array_map('intval', array_merge(
-        [$pub['imagen_id'], $d['miniatura_id'] ?? 0, $d['portada_id'] ?? 0], (array)json_decode($pub['galeria'],true), (array)($d['portada_fotos'] ?? [])
+        [$pub['imagen_id'], $d['miniatura_id'] ?? 0, $d['portada_id'] ?? 0, $d['franja_id'] ?? 0], (array)json_decode($pub['galeria'],true), (array)($d['portada_fotos'] ?? [])
     )), fn($mid) => isset($idsExistentes[$mid]))));
     if (!$ids) continue;
     foreach ($ids as $mid) { $usados[$mid] = true; $usos[$mid] = ($usos[$mid] ?? 0) + 1; }

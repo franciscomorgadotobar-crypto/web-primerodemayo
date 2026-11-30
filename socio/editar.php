@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (is_int($r)) $imagenId = $r; else $errores[] = "Foto principal: {$r}";
     }
     // Variantes opcionales independientes; no se agregan a la galería.
-    foreach (['miniatura_id' => 'Miniatura', 'portada_id' => 'Portada'] as $claveFoto => $labelFoto) {
+    foreach (['miniatura_id' => 'Miniatura', 'portada_id' => 'Portada', 'franja_id' => 'Franja panorámica'] as $claveFoto => $labelFoto) {
         $mid = (int)($_POST[$claveFoto] ?? 0) ?: null;
         if ($mid && !medio($mid)) { $errores[] = "$labelFoto: imagen no encontrada."; $mid = null; }
         if (!empty($_FILES[$claveFoto . '_nueva']['name'])) {
@@ -131,6 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $nuevos[$claveFoto] = $mid;
     }
+    foreach (['franja_x', 'franja_y'] as $k) $nuevos[$k] = max(0, min(100, (int)($_POST[$k] ?? 50)));
     $gal = array_values(array_filter(array_map('intval', explode(',', (string)($_POST['galeria'] ?? ''))), fn($x) => $x && medio($x)));
     if (!empty($_FILES['galeria_nuevas']['name'][0])) {
         foreach ($_FILES['galeria_nuevas']['name'] as $i => $n) {
@@ -170,6 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $img = medio((int)($c['imagen_id'] ?? 0));
 $imgMini = medio((int)($datos['miniatura_id'] ?? 0));
 $imgPortada = medio((int)($datos['portada_id'] ?? 0));
+$imgFranja = medio((int)($datos['franja_id'] ?? 0));
 $imgPrevia = $imgMini ?: ($img ?: $imgPortada);
 $hist = [];
 if ($id) { $q = $pdo->prepare("SELECT * FROM contenido_historial WHERE contenido_id = ? ORDER BY creada DESC, id DESC LIMIT 30"); $q->execute([$id]); $hist = $q->fetchAll(); }
@@ -269,7 +271,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 
     <div class="panel" data-tour="ed-fotos">
       <h2>Imágenes de la publicación</h2>
-      <p class="mini muted">Puedes asignar las tres imágenes por separado. Si solo eliges una, se usa automáticamente en los demás espacios. Las fotos adicionales de galería son independientes.</p>
+      <p class="mini muted">Asigna miniatura, portada e interior por separado. La franja panorámica del Home es opcional; si no la asignas, utiliza la portada. Las fotos de galería son independientes.</p>
       <?php foreach ([
           'miniatura_id' => ['1. Miniatura', 'Para las tarjetas y listados. Formato horizontal recomendado (2:1): 800 × 400 px.', $imgMini, 'fotoMiniatura'],
           'portada_id' => ['2. Portada', 'Para los destacados del inicio y al compartir la publicación. Formato panorámico (2:1): 1600 × 800 px.', $imgPortada, 'fotoPortada']
@@ -296,7 +298,30 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <label class="btn btnline">Subir nueva<input type="file" name="imagen_nueva" accept="image/jpeg,image/png,image/webp" hidden data-previa="fotoPrincipal"></label>
         <button type="button" class="btn btnline" id="quitarPrincipal">Quitar</button>
       </div>
-      <label class="label" style="margin-top:22px">4. Galería de imágenes adicionales</label>
+      <div class="editor-franja">
+        <label class="label">4. Franja panorámica del Home (opcional)</label>
+        <p class="mini muted">Para el recuadro horizontal bajo el carrusel principal. Recomendado: 1600 × 267 px (aprox. 6:1). Si no subes otra imagen, ajusta el encuadre de la portada existente. En móviles se usa la portada normal.</p>
+        <input type="hidden" name="franja_id" id="franja_id" value="<?= (int)($datos['franja_id'] ?? 0) ?: '' ?>">
+        <div id="fotoFranja" hidden><?php if ($imgFranja): ?><img src="<?= h(media_url($imgFranja['miniatura'])) ?>" alt=""><?php endif; ?></div>
+        <p class="mini muted" id="franjaOrigen"></p>
+        <div class="franja-previa" id="franjaPrevia" aria-label="Vista previa de la franja de escritorio">
+          <div id="franjaFondo" class="franja-fondo"></div>
+          <div class="franja-texto"><span><?= h($mod['singular']) ?></span><strong id="franjaTitulo"><?= h($c['titulo'] ?? 'Título de la publicación') ?></strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn btnline" data-elegir="franja_id">Elegir de la biblioteca</button>
+          <label class="btn btnline">Subir imagen<input type="file" name="franja_id_nueva" accept="image/jpeg,image/png,image/webp" hidden data-previa="fotoFranja" data-variante="franja_id"></label>
+          <button type="button" class="btn btnline" data-quitar-variante="franja_id">Usar portada normal</button>
+        </div>
+        <div class="franja-controles">
+          <label for="franja_x">Encuadre horizontal <output id="franjaXValor"></output></label>
+          <input type="range" id="franja_x" name="franja_x" min="0" max="100" value="<?= max(0,min(100,(int)($datos['franja_x'] ?? 50))) ?>">
+          <label for="franja_y">Encuadre vertical <output id="franjaYValor"></output></label>
+          <input type="range" id="franja_y" name="franja_y" min="0" max="100" value="<?= max(0,min(100,(int)($datos['franja_y'] ?? 50))) ?>">
+          <button type="button" class="btn btnline" id="franjaCentrar">Centrar imagen</button>
+        </div>
+      </div>
+      <label class="label" style="margin-top:22px">5. Galería de imágenes adicionales</label>
       <input type="hidden" name="galeria" id="galeria" value="<?= h(implode(',', $galeria)) ?>">
       <div class="galeria-edit" id="galeriaEdit">
         <?php foreach ($galeria as $gid): $gm = medio((int)$gid); if (!$gm) continue; ?>
@@ -458,15 +483,30 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     });
   }
   // Galería: quitar
-  function syncGal() { $('#galeria').value = Array.prototype.map.call(document.querySelectorAll('#galeriaEdit figure'), function (f) { return f.dataset.id; }).join(','); pintarPortadas(); }
+  function syncGal() { $('#galeria').value = Array.prototype.map.call(document.querySelectorAll('#galeriaEdit figure'), function (f) { return f.dataset.id; }).join(','); pintarPortadas(); refrescarFranja(); }
   $('#galeriaEdit').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') { e.target.parentNode.remove(); syncGal(); } });
-  var variantes = {miniatura_id:'fotoMiniatura', portada_id:'fotoPortada'};
+  var variantes = {miniatura_id:'fotoMiniatura', portada_id:'fotoPortada', franja_id:'fotoFranja'};
+  function refrescarFranja() {
+    var propia = $('#fotoFranja img'), im = propia || $('#fotoPortada img') || $('#fotoPrincipal img') || $('#fotoMiniatura img') || $('#galeriaEdit img');
+    var fondo = $('#franjaFondo'), x = $('#franja_x').value, y = $('#franja_y').value;
+    fondo.replaceChildren();
+    if (im) {
+      var copia = im.cloneNode(); copia.removeAttribute('style'); copia.style.objectPosition = x+'% '+y+'%'; fondo.append(copia);
+    }
+    $('#franjaOrigen').textContent = propia ? 'Imagen exclusiva de la franja' : im ? 'Usando imagen de portada o respaldo' : 'Sin imagen de fondo';
+    $('#franjaXValor').textContent = x+'%'; $('#franjaYValor').textContent = y+'%';
+    $('#franjaTitulo').textContent = $('#titulo').value || 'Título de la publicación';
+  }
+  ['#franja_x','#franja_y','#titulo'].forEach(function(s){$(s).addEventListener('input',refrescarFranja);});
+  $('#franjaCentrar').addEventListener('click',function(){$('#franja_x').value=50;$('#franja_y').value=50;refrescarFranja();});
   function refrescarPreviaFoto() {
     var im = $('#fotoMiniatura img') || $('#fotoPrincipal img') || $('#fotoPortada img');
     $('#pvImg').replaceChildren();
     if (im) { var copia = im.cloneNode(); copia.removeAttribute('style'); $('#pvImg').append(copia); }
+    refrescarFranja();
   }
   function verificarProporcion(k) {
+    if (k === 'franja_id') return;
     var cont = $('#' + variantes[k]), im = cont.querySelector('img'), aviso = $('#aviso_' + k);
     aviso.hidden = true; aviso.textContent = ''; aviso.classList.remove('fuera');
     if (!im) return;
@@ -576,7 +616,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     modo=m; sel.origen=origen; sel.carpeta=null; sel.carpetas=[]; sel.total=0; sel.listaCargada=false; clearTimeout(sel.timer);
     $('#selector').hidden=false; $('#selBuscar').value=''; $('#selPie').hidden=true; $('#selVolver').hidden=true; $('#selTodas').hidden=false;
     $('#selBuscar').placeholder='Buscar carpeta o categoría…'; $('#selUbicacion').textContent='Carpetas por publicación';
-    $('#selModo').textContent=m==='galeria'?'Agrega varias imágenes a la galería.':m==='miniatura_id'?'Selecciona la miniatura.':m==='portada_id'?'Selecciona la portada.':'Selecciona la imagen principal.';
+    $('#selModo').textContent=m==='galeria'?'Agrega varias imágenes a la galería.':m==='miniatura_id'?'Selecciona la miniatura.':m==='portada_id'?'Selecciona la portada.':m==='franja_id'?'Selecciona la imagen de la franja panorámica.':'Selecciona la imagen principal.';
     $('#selCerrar').textContent=m==='galeria'?'Listo':'Cerrar'; $('#selEstado').textContent='Cargando…'; selMensaje('Cargando carpetas…');
     var turno=++sel.solicitud; $('#selBuscar').focus();
     selFetch({selector:'carpetas'}).then(function(data){

@@ -150,8 +150,8 @@ function asegurar_htaccess_media(): void {
 
 /* ¿Dónde se usa una foto? (para no borrar fotos en uso) */
 function usos_medio(int $id): int {
-    $st = db()->prepare("SELECT COUNT(*) FROM contenidos WHERE imagen_id = ? OR JSON_CONTAINS(galeria, ?) OR JSON_CONTAINS(datos, ?, '$.miniatura_id') OR JSON_CONTAINS(datos, ?, '$.portada_id')");
-    $st->execute([$id, (string)$id, (string)$id, (string)$id]);
+    $st = db()->prepare("SELECT COUNT(*) FROM contenidos WHERE imagen_id = ? OR JSON_CONTAINS(galeria, ?) OR JSON_CONTAINS(datos, ?, '$.miniatura_id') OR JSON_CONTAINS(datos, ?, '$.portada_id') OR JSON_CONTAINS(datos, ?, '$.franja_id')");
+    $st->execute([$id, (string)$id, (string)$id, (string)$id, (string)$id]);
     return (int)$st->fetchColumn();
 }
 
@@ -169,10 +169,16 @@ function validar_contenido_editorial(string $tipo, string $titulo, array $campos
         if ($t === 'select' && $v !== '' && !isset($mod['campos'][$k][3][$v])) $v = '';
         $nuevos[$k] = $v;
     }
-    foreach (['miniatura_id', 'portada_id'] as $k) {
+    foreach (['miniatura_id', 'portada_id', 'franja_id'] as $k) {
         if (!array_key_exists($k, $campos)) continue;
         $v = $campos[$k];
         if ($v !== null && (!is_int($v) || $v <= 0 || !medio($v))) $errores[] = "Imagen no válida para {$k}.";
+        else $nuevos[$k] = $v;
+    }
+    foreach (['franja_x', 'franja_y'] as $k) {
+        if (!array_key_exists($k, $campos)) continue;
+        $v = $campos[$k];
+        if (!is_int($v) || $v < 0 || $v > 100) $errores[] = 'La posición de la franja debe estar entre 0 y 100.';
         else $nuevos[$k] = $v;
     }
     if ($tipo === 'evento' && array_key_exists('portada_fotos', $campos)) {
@@ -210,11 +216,11 @@ function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, str
             $nuevos['portada_fotos'] = array_slice(array_values(array_unique(array_intersect(array_map('intval', (array)($nuevos['portada_fotos'] ?? [])), $permitidas))), 0, 3);
         }
         // Las ediciones de texto mediante API no deben borrar las variantes.
-        if ($id && (!array_key_exists('miniatura_id', $nuevos) || !array_key_exists('portada_id', $nuevos))) {
+        if ($id && array_diff(['miniatura_id', 'portada_id', 'franja_id', 'franja_x', 'franja_y'], array_keys($nuevos))) {
             $st = $pdo->prepare("SELECT datos FROM contenidos WHERE id = ?");
             $st->execute([$id]);
             $previos = json_decode((string)$st->fetchColumn(), true) ?: [];
-            foreach (['miniatura_id', 'portada_id'] as $k) if (!array_key_exists($k, $nuevos) && isset($previos[$k])) $nuevos[$k] = $previos[$k];
+            foreach (['miniatura_id', 'portada_id', 'franja_id', 'franja_x', 'franja_y'] as $k) if (!array_key_exists($k, $nuevos) && isset($previos[$k])) $nuevos[$k] = $previos[$k];
         }
         $json = json_encode($nuevos, JSON_UNESCAPED_UNICODE);
         $galJson = json_encode($gal);
@@ -252,7 +258,7 @@ function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array 
             throw new DomainException($vistaDestino === 'asi-fue' ? 'Para «Así fue», indica una fecha de realización anterior a hoy.' : 'Para Agenda, indica una fecha de hoy o posterior.');
         }
     }
-    $base = array_intersect_key($d, MODULOS[$nuevoTipo]['campos'] + ['miniatura_id' => true, 'portada_id' => true]);
+    $base = array_intersect_key($d, MODULOS[$nuevoTipo]['campos'] + ['miniatura_id' => true, 'portada_id' => true, 'franja_id' => true, 'franja_x' => true, 'franja_y' => true]);
     // Conserva el subtítulo editorial al cambiar de sección.
     if ($nuevoTipo === 'exposicion' && empty($base['sub'])) $base['sub'] = $d['subtitulo'] ?? '';
     if ($nuevoTipo !== 'exposicion' && empty($base['subtitulo'])) $base['subtitulo'] = $d['sub'] ?? '';

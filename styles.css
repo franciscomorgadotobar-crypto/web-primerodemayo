@@ -510,3 +510,10 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   from{transform:translate3d(0,0,0)}
   to{transform:translate3d(calc(100cqw - 100%),0,0)}
 }
+
+/* Solo la franja inferior: imagen dedicada y posición editorial en escritorio. */
+.fondo-franja img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+@media(min-width:901px){
+  .tile-fila .hero-rota{aspect-ratio:6/1;min-height:180px}
+  .tile-fila .fondo-franja img{object-position:var(--franja-x,50%) var(--franja-y,50%)}
+}

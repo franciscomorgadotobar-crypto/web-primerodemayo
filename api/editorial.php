@@ -166,7 +166,11 @@ try {
     $campos = $in['datos'] ?? null;
     if (!is_array($campos)) fallo_editorial('Datos inválidos.', 422);
     foreach ($campos as $k => $v) {
-        if (in_array($k, ['miniatura_id', 'portada_id'], true)) {
+        if (in_array($k, ['franja_x', 'franja_y'], true)) {
+            if (!is_int($v) || $v < 0 || $v > 100) fallo_editorial('Posición de franja inválida.', 422);
+            continue;
+        }
+        if (in_array($k, ['miniatura_id', 'portada_id', 'franja_id'], true)) {
             if ($v !== null && (!is_int($v) || $v <= 0)) fallo_editorial("Imagen inválida para {$k}.", 422);
             continue;
         }

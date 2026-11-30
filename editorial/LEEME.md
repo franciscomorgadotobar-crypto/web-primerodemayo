@@ -119,3 +119,5 @@ En cualquier tipo, `imagen`/`imagen_id` es la imagen interior. Los campos opcion
 Los eventos, noticias y recursos de educación admiten `datos.subtitulo` opcional (máximo 300 caracteres); las exposiciones conservan `datos.sub`. Se recomienda un título de hasta 75 caracteres y reservar la frase editorial para el subtítulo.
 
 Proporciones de imagen recomendadas: miniatura 2:1 (800 × 400 px), portada 2:1 (1600 × 800 px), interior horizontal 4:3 (1600 × 1200 px) o proporción original. Las tarjetas llenan su marco 2:1 mediante recorte centrado si hace falta, sin deformar la imagen. El editor muestra un aviso no bloqueante cuando miniatura o portada no coinciden con 2:1.
+
+La franja horizontal del Home admite `datos.franja_id` (ID de medio o null), `datos.franja_x` y `datos.franja_y` (enteros 0–100, centro 50). En escritorio se usa la imagen dedicada si existe, en móvil la portada normal; no afecta las demás vistas.
