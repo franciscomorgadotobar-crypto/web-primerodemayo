@@ -36,6 +36,9 @@ jobs:
           node --check formato-editorial.js
           node --check socio/editor-formato.js
           node --check app.js
+          node --test tests/hero.test.cjs
+          php -l api/_secciones.php
+          php -l socio/secciones.php
           php -l socio/editar.php
           php -l socio/_contenidos.php
           php -l api/datos.php
