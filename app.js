@@ -590,21 +590,18 @@
         const DURACION = (+caja.dataset.intervalo || 12000) * (SIN_MOV ? 1.5 : 1);
         const loco = $(".loco", caja);
         let actual = 0, transcurrido = 0, previo = performance.now();
-        let sobre = false, foco = false;
-        const pausa = () => sobre || foco || document.hidden;
-        const marcarPausa = () => caja.classList.toggle("pausa", pausa());
-        caja.addEventListener("mouseenter", () => { sobre = true; marcarPausa(); });
-        caja.addEventListener("mouseleave", () => { sobre = false; marcarPausa(); });
-        caja.addEventListener("focusin", () => { foco = true; marcarPausa(); });
-        caja.addEventListener("focusout", e => { foco = caja.contains(e.relatedTarget); marcarPausa(); });
+        // El reloj principal no se detiene al pasar el cursor ni al enfocar un enlace.
+        const pausa = () => document.hidden;
         const pintar = () => {
           const progreso = Math.min(1, transcurrido / DURACION);
           const fotos = Array.from(diapos[actual].querySelectorAll(".asi-foto"));
           const indice = Math.min(fotos.length - 1, Math.floor(progreso * fotos.length));
           fotos.forEach((f,i) => f.classList.toggle("visible", i === indice));
-          if (loco && !SIN_MOV) {
-            loco.style.left = (progreso * 100) + "%";
-            loco.style.transform = `translateX(calc(${(progreso - 1) * 100}% + ${4 * progreso - 2}px))`;
+          if (loco) {
+            // El tren permanece entero sobre la vía. Con movimiento reducido, avanza por etapas.
+            const posicion = SIN_MOV ? Math.floor(progreso * 6) / 6 : progreso;
+            loco.style.left = (posicion * 100) + "%";
+            loco.style.transform = `translateX(-${posicion * 100}%)`;
           }
         };
         pintar();
