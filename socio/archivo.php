@@ -67,11 +67,10 @@ cabecera('Archivo de actividades', 'archivo');
 }
 </style>
 <div class="pageHeading"><div><div class="eyebrow">Gestión</div><h1>Archivo de actividades</h1>
-<p class="muted">Recibe, organiza y conserva el material de las actividades culturales del Centro.</p></div>
+<p class="muted" data-tour="arch-explicacion">Una vez aprobada una actividad, se envía al encargado un enlace para compartir y descargar material. El Centro Cultural pone a disposición sus logos y recursos de difusión, y el encargado sube el flyer, fotografías, videos y otros archivos de la actividad.</p></div>
 <?php if (puede('gestionar')): ?><a class="btn btnred" href="#nueva-carpeta" onclick="document.getElementById('nueva-carpeta').open=true">+ Nueva carpeta</a><?php endif; ?></div>
-<section class="panel" style="margin-bottom:20px" data-tour="arch-explicacion">
-  <h2>¿Para qué sirve esta sección?</h2>
-  <p>Este es el espacio privado para recibir los afiches antes de una actividad y las fotografías y videos después de ella. Cada actividad tiene una carpeta con un enlace personal de carga: la organización puede subir su material desde el celular o computador, sin crear una cuenta.</p>
+<section class="panel" style="margin-bottom:20px">
+
   <ol style="padding-left:22px;margin:12px 0">
     <li><b>Prepara la carpeta:</b> se crea automáticamente al aprobar una solicitud de espacio, o puedes crearla manualmente para otras actividades.</li>
     <li><b>Comparte el enlace:</b> usa «Enviar / reenviar enlace» para mandarlo al correo del contacto o «Copiar enlace» para compartirlo por WhatsApp u otro medio.</li>
