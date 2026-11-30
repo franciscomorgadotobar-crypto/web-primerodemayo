@@ -271,8 +271,8 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       <h2>Imágenes de la publicación</h2>
       <p class="mini muted">Puedes asignar las tres imágenes por separado. Si solo eliges una, se usa automáticamente en los demás espacios. Las fotos adicionales de galería son independientes.</p>
       <?php foreach ([
-          'miniatura_id' => ['1. Miniatura', 'Para las tarjetas y listados. Formato cuadrado recomendado (1:1).', $imgMini, 'fotoMiniatura'],
-          'portada_id' => ['2. Portada', 'Para los destacados del inicio y al compartir la publicación. Formato panorámico (2:1).', $imgPortada, 'fotoPortada']
+          'miniatura_id' => ['1. Miniatura', 'Para las tarjetas y listados. Formato cuadrado recomendado (1:1): 1080 × 1080 px.', $imgMini, 'fotoMiniatura'],
+          'portada_id' => ['2. Portada', 'Para los destacados del inicio y al compartir la publicación. Formato panorámico (2:1): 1600 × 800 px.', $imgPortada, 'fotoPortada']
       ] as $claveFoto => [$nombreFoto, $ayudaFoto, $medioFoto, $vistaFoto]): ?>
       <div style="margin-top:18px;padding-bottom:18px;border-bottom:1px solid #ddd">
         <label class="label"><?= h($nombreFoto) ?></label>
@@ -287,7 +287,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       </div>
       <?php endforeach; ?>
       <label class="label" style="margin-top:18px">3. Imagen interior (foto principal)</label>
-      <p class="mini muted">Se muestra dentro del artículo, en su proporción original y sin recortes.</p>
+      <p class="mini muted">Se muestra dentro del artículo, en su proporción original y sin recortes. Dimensión recomendada: 1600 px en el lado mayor (por ejemplo, 1600 × 1200 px en formato horizontal 4:3).</p>
       <input type="hidden" name="imagen_id" id="imagen_id" value="<?= (int)($c['imagen_id'] ?? 0) ?: '' ?>">
       <div class="foto-principal" id="fotoPrincipal"><?php if ($img): ?><img src="<?= h(media_url($img['miniatura'])) ?>" alt=""><?php else: ?><span class="muted mini">Sin foto principal</span><?php endif; ?></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -310,7 +310,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       <?php if ($tipo === 'evento'): ?>
       <div style="margin-top:22px;padding-top:16px;border-top:1px solid #ddd">
         <h3>Fotos de portada (Home)</h3>
-        <p class="mini muted">Elige hasta 3 fotos de la foto principal o galería, en el orden que quieras mostrarlas. Si no eliges ninguna, se usa la portada independiente, o la imagen de respaldo. Si eliges fotos aquí, esta selección prevalece para «Así fue». Las nuevas subidas se pueden elegir después de guardar.</p>
+        <p class="mini muted">Elige hasta 3 fotos de la foto principal o galería, en el orden que quieras mostrarlas. Si no eliges ninguna, se usa la portada independiente, o la imagen de respaldo. Si eliges fotos aquí, esta selección prevalece para «Así fue». Las nuevas subidas se pueden elegir después de guardar. Formato recomendado para el carrusel: 2:1 (1600 × 800 px).</p>
         <input type="hidden" id="portadaFotos" name="portada_fotos" value="<?= h(implode(',', array_slice((array)($datos['portada_fotos'] ?? []), 0, 3))) ?>">
         <p id="portadaCuenta" class="mini muted" aria-live="polite"></p>
         <div id="portadaOpciones" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px"></div>
