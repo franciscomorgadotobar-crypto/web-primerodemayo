@@ -270,3 +270,23 @@ details.asignarTour form{margin-top:6px;min-width:200px}
 .franja-controles label{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
 .franja-controles input[type=range]{width:100%;accent-color:var(--red)}
 .franja-controles button{justify-self:start;margin-top:5px}
+
+/* Solicitudes: la tabla conserva el detalle en escritorio; las fichas evitan el scroll horizontal. */
+.solicitudes-fichas{display:none}
+.solicitudes-tabla .table td:nth-child(2){min-width:210px}
+.solicitudes-tabla .table td:nth-child(5){white-space:nowrap}
+@media(max-width:900px){
+  .solicitudes-tabla{display:none}
+  .solicitudes-fichas{display:grid;gap:10px}
+  .sol-ficha{display:grid;gap:6px;padding:13px 14px;background:#fff;border:1px solid var(--edge);border-radius:9px;color:var(--ink);text-decoration:none;min-width:0}
+  .sol-ficha:hover{border-color:var(--red)}
+  .sol-ficha-top,.sol-ficha-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .sol-ficha-nombre{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+  .sol-ficha-fecha{font-weight:600;font-size:14px}
+  .sol-ficha-horarios{display:flex;flex-wrap:wrap;gap:4px 8px}
+  .sol-ficha-horarios span{font-size:12px;color:#555;background:#f3f3f3;border-radius:4px;padding:3px 6px}
+  .sol-ficha-propuesta{font-size:12px;color:#1d4ed8}
+  .sol-ficha-cruce{font-size:12px;color:#9b5b00}
+  .sol-ficha-pie{border-top:1px solid #eee;padding-top:8px;margin-top:2px}
+  .sol-ficha-pie strong{font-size:12px;color:var(--red)}
+}
