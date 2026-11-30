@@ -36,11 +36,11 @@
 <!-- Barra utilitaria -->
 <div class="barra-util" data-nosnippet>
   <div class="contenedor">
-    <div class="util-acciones">
-      <div id="andenBarra" class="anden-barra" hidden>
+    <div class="util-acciones anden-util"><div id="andenBarra" class="anden-barra" hidden>
         <button id="andenSonar" type="button" class="anden-silbato" aria-label="Escuchar El Andén" aria-pressed="false" title="Escuchar El Andén"><img src="/img/el-anden.svg" alt="" width="32" height="32"></button>
         <a class="anden-acceso" href="/#/el-anden" aria-label="Ver más de El Andén"><span class="anden-texto"><strong>El Andén</strong><small id="andenEstadoBarra">Música · Cultura · Patrimonio</small></span><span class="anden-mas" aria-hidden="true">›</span></a>
-      </div>
+      <button id="andenBarraSiguiente" class="anden-siguiente" type="button" aria-label="Siguiente canción" title="Siguiente canción">»</button></div></div>
+    <div class="util-acciones">
       <button id="btnIdioma" type="button" title="Cambiar idioma" hidden>English</button>
       <button id="btnTickets" type="button" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M13 7v12" stroke-dasharray="2 2"/></svg>
@@ -80,6 +80,12 @@
   </div>
 </header>
 
+<aside id="andenDock" class="anden-dock" aria-label="Reproductor de El Andén" hidden>
+  <div class="anden-dock-cab"><strong>El Andén</strong><a href="/#/el-anden">Ver más ›</a><button id="andenDockCerrar" type="button" aria-label="Cerrar y detener reproducción">×</button></div>
+  <div class="anden-media" id="andenMedia"></div>
+  <div id="andenDockEstado" class="anden-dock-estado" role="status"></div>
+  <a id="andenDockYoutube" class="anden-youtube" target="_blank" rel="noopener noreferrer">Abrir en YouTube ↗</a>
+</aside>
 <main id="app" tabindex="-1"></main>
 
 <!-- Newsletter -->
