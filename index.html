@@ -37,6 +37,10 @@
 <div class="barra-util" data-nosnippet>
   <div class="contenedor">
     <div class="util-acciones">
+      <div id="andenBarra" class="anden-barra" hidden>
+        <button id="andenSonar" type="button" class="anden-silbato" aria-label="Escuchar El Andén" aria-pressed="false" title="Escuchar El Andén"><img src="/img/el-anden.svg" alt="" width="32" height="32"></button>
+        <a class="anden-acceso" href="/#/el-anden" aria-label="Ver más de El Andén"><span class="anden-texto"><strong>El Andén</strong><small id="andenEstadoBarra">Música · Cultura · Patrimonio</small></span><span class="anden-mas" aria-hidden="true">›</span></a>
+      </div>
       <button id="btnIdioma" type="button" title="Cambiar idioma" hidden>English</button>
       <button id="btnTickets" type="button" hidden>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M13 7v12" stroke-dasharray="2 2"/></svg>
@@ -206,6 +210,7 @@
 <script src="datos-agenda.js?v=__VERSION__"></script>
 <script src="api/datos.php"></script>
 <script src="formato-editorial.js?v=__VERSION__"></script>
+<script src="el-anden.js?v=__VERSION__"></script>
 <script src="app.js?v=__VERSION__"></script>
 <script src="/visitas.js?v=__VERSION__" defer></script>
 </body>
