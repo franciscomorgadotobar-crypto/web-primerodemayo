@@ -595,11 +595,12 @@
           loco.style.setProperty("--duracion-via", DURACION + "ms");
         }
         const inicio = performance.now();
-        let actual = 0;
+        let actual = 0, anim = null, ultimoFondo = -1;
+        const fondos = diapos.map(d => $(".asi-foto", d));
         const pintar = () => {
-          // currentTime de la animación es continuo incluso al cruzar iteraciones.
-          const anim = loco && typeof loco.getAnimations === "function"
-            ? loco.getAnimations().find(a => a.animationName === "viaContinua") : null;
+          // Conservar la referencia al reloj evita consultar los estilos en cada tick.
+          if (!anim && loco && typeof loco.getAnimations === "function")
+            anim = loco.getAnimations().find(a => a.animationName === "viaContinua") || null;
           const tiempo = anim && typeof anim.currentTime === "number"
             ? anim.currentTime : performance.now() - inicio;
           const transcurrido = Math.max(0, tiempo);
@@ -607,13 +608,17 @@
           if (siguiente !== actual) {
             const anteriorClave = clave(diapos[actual]);
             actual = siguiente;
+            ultimoFondo = -1;
             activar(caja, diapos, actual, true);
             reconciliar(anteriorClave);
           }
           const progreso = (transcurrido % DURACION) / DURACION;
-          const fotos = $$(".asi-foto", diapos[actual]);
+          const fotos = fondos[actual];
           const indice = Math.min(fotos.length - 1, Math.floor(progreso * fotos.length));
-          fotos.forEach((f,i) => f.classList.toggle("visible", i === indice));
+          if (indice !== ultimoFondo) {
+            fotos.forEach((f,i) => f.classList.toggle("visible", i === indice));
+            ultimoFondo = indice;
+          }
         };
         pintar();
         rotaTimers.push(setInterval(pintar, 50));
