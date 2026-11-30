@@ -116,6 +116,12 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .g2{grid-template-columns:repeat(2,1fr)}
 .tarjeta{display:flex;flex-direction:column;background:var(--blanco);border:1px solid var(--gris-2);border-radius:var(--radio);overflow:hidden;transition:transform .2s,box-shadow .2s}
 .tarjeta:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+/* La publicación completa enlaza a su detalle; las acciones secundarias siguen siendo independientes. */
+.tarjeta{position:relative}
+.tarjeta>.cuerpo>.acciones>a.btn-borde::after{content:"";position:absolute;inset:0;z-index:2;cursor:pointer}
+.tarjeta>.cuerpo>.acciones>button,.tarjeta>.cuerpo>.acciones>a:not(.btn-borde){position:relative;z-index:3}
+.tarjeta:has(>.cuerpo>.acciones>a.btn-borde:focus-visible){outline:3px solid var(--rojo);outline-offset:3px}
+
 .seccion.oscura .tarjeta{background:var(--negro-2);border-color:var(--negro-3)}
 .tarjeta .imagen{aspect-ratio:2/1;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;color:var(--blanco)}
 .tarjeta .imagen .fondo{position:absolute;inset:0}
