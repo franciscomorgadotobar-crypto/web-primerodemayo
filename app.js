@@ -511,9 +511,13 @@
     const a = e.target.closest("a[href]");
     if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
     const u = new URL(a.href, location.href);
-    if (u.origin !== location.origin || !/^\/(actividad|noticia|exposicion|educacion)\/[a-z0-9-]+\/?$/.test(u.pathname) || u.hash) return;
+    if (u.origin !== location.origin) return;
+    const hashInterno = u.pathname === "/" && u.hash.startsWith("#/");
+    const detalleInterno = /^\/(actividad|noticia|exposicion|educacion)\/[a-z0-9-]+\/?$/.test(u.pathname) && !u.hash;
+    if (!hashInterno && !detalleInterno) return;
     e.preventDefault();
-    history.pushState(null, "", u.pathname + u.search);
+    if (u.pathname + u.search + u.hash === location.pathname + location.search + location.hash) return;
+    history.pushState(null, "", u.pathname + u.search + u.hash);
     render();
   });
   window.addEventListener("hashchange", render);
