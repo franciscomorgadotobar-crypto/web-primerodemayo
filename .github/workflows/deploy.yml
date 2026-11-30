@@ -39,6 +39,9 @@ jobs:
           node --check el-anden.js
           node --test tests/hero.test.cjs
           php -l api/_secciones.php
+          php -l api/_anden.php
+          php -l api/anden-audio.php
+          php -l socio/anden.php
           php -l socio/secciones.php
           php -l socio/editar.php
           php -l socio/_contenidos.php
