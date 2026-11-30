@@ -9,6 +9,8 @@ $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $c = archivo_carpeta($id);
 if (!$c) { aviso('Esa carpeta no existe.', 'error'); redirigir('archivo.php'); }
 $gestor = puede('gestionar');
+$stEvento = $pdo->prepare("SELECT co.id,co.titulo FROM evento_material em JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE em.carpeta_id=?");
+$stEvento->execute([$id]); $eventoVinculado=$stEvento->fetch();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
@@ -33,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             aviso('Datos actualizados.');
         }
     } elseif (in_array($accion, ['biblioteca', 'borrar'], true)) {
+        if ($accion === 'biblioteca' && !$c['autoriza']) { aviso('Se necesita autorización de uso antes de pasar fotos a la Biblioteca.', 'error'); redirigir("carpeta.php?id={$id}"); }
         $ids = array_map('intval', (array)($_POST['sel'] ?? []));
         if (!$ids) { aviso('Selecciona al menos un archivo.', 'error'); redirigir("carpeta.php?id={$id}"); }
         $ok = 0; $errores = []; $omitidos = [];
@@ -71,7 +74,7 @@ $peso = array_sum(array_map(fn($a) => (int)$a['bytes'], $archivos));
 $enlace = archivo_enlace($c);
 cabecera($c['nombre'], 'archivo');
 ?>
-<p class="mini"><a href="archivo.php">← Archivo de actividades</a></p>
+<p class="mini"><?php if ($eventoVinculado): ?><a href="editar.php?id=<?= (int)$eventoVinculado['id'] ?>">← <?= h($eventoVinculado['titulo']) ?></a><?php elseif ($c['solicitud_id']): ?><a href="solicitud.php?id=<?= (int)$c['solicitud_id'] ?>">← Volver a la solicitud</a><?php else: ?><a href="contenidos.php?tipo=evento">← Agenda y actividades</a><?php endif; ?></p>
 <div class="pageHeading">
   <div><div class="eyebrow">Carpeta · <?= h(date('d-m-Y', strtotime($c['fecha']))) ?></div><h1><?= h($c['nombre']) ?></h1>
   <p class="muted"><?= h($c['organizacion'] ? $c['organizacion'] . ' · ' : '') ?><?= h($c['contacto']) ?> · <?= count($archivos) ?> archivo(s), <?= h(archivo_tamano($peso)) ?>

@@ -66,10 +66,12 @@ if ($accion === 'terminar') {
     if (!$okMime || in_array($mime, ['image/svg+xml'], true)) { @unlink($tmp); $pdo->prepare("DELETE FROM archivo_subidas WHERE id = ?")->execute([$sub['id']]); responder(['ok' => false, 'error' => "«{$sub['nombre']}» no parece ser una foto, video o PDF."], 400); }
 
     $base = date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '-' . substr(archivo_slug(pathinfo($sub['nombre'], PATHINFO_FILENAME)), 0, 50);
-    $rel = "{$c['carpeta']}/{$base}.{$ext}";
-    @mkdir(archivo_dir() . '/' . $c['carpeta'], 0750, true);
+    $grupo = ARCHIVO_EXT[$ext] === 'imagen' ? 'imagenes' : (str_starts_with($mime, 'video/') || in_array($ext, ['mp4','mov','m4v'], true) ? 'videos' : 'documentos');
+    $subcarpeta = "{$c['carpeta']}/{$grupo}";
+    $rel = "{$subcarpeta}/{$base}.{$ext}";
+    @mkdir(archivo_dir() . '/' . $subcarpeta, 0750, true);
     if (!rename($tmp, archivo_dir() . '/' . $rel)) responder(['ok' => false, 'error' => 'No se pudo guardar el archivo.'], 500);
-    $mini = ARCHIVO_EXT[$ext] === 'imagen' ? archivo_miniatura(archivo_dir() . '/' . $rel, "{$c['carpeta']}/{$base}") : null;
+    $mini = ARCHIVO_EXT[$ext] === 'imagen' ? archivo_miniatura(archivo_dir() . '/' . $rel, "{$subcarpeta}/{$base}") : null;
     $pdo->prepare("INSERT INTO archivo_archivos (carpeta_id, nombre, ruta, mini, tipo, bytes, subido) VALUES (?, ?, ?, ?, ?, ?, NOW())")
         ->execute([$c['id'], $sub['nombre'], $rel, $mini, $mime, $sub['bytes']]);
     $pdo->prepare("DELETE FROM archivo_subidas WHERE id = ?")->execute([$sub['id']]);

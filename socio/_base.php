@@ -88,7 +88,6 @@ function puede_ver_visitas(): bool {
 const TOUR_PARTES = [
     'inicio'      => ['Bienvenida y menú',        ['admin', 'editor', 'socio']],
     'solicitudes' => ['Solicitudes de espacios',  ['admin', 'editor', 'socio']],
-    'archivo'     => ['Archivo de actividades', ['admin', 'editor', 'socio']],
     'contenidos'  => ['Publicar contenido',       ['admin', 'editor', 'socio']],
     'fotos'       => ['Biblioteca de fotos',      ['admin', 'editor', 'socio']],
     'newsletter'  => ['Newsletter',               ['admin', 'editor']],
@@ -171,7 +170,6 @@ function cabecera(string $titulo, string $activo = ''): void {
   <a class="brand" href="solicitudes.php">Soy socio<b>Primero de Mayo</b></a>
   <div class="sideLabel">Gestión</div>
   <?= $nav('solicitudes.php', 'Solicitudes de espacios', 'solicitudes', $pend ? " <span class=\"contador\">{$pend}</span>" : '') ?>
-  <?= $nav('archivo.php', 'Archivo de actividades', 'archivo') ?>
   <div class="sideLabel">Contenido del sitio</div>
   <?= $nav('contenidos.php?tipo=evento', 'Agenda y actividades', 'mod-evento') ?>
   <?= $nav('contenidos.php?tipo=evento&vista=asi-fue', 'Así fue', 'mod-asi-fue') ?>

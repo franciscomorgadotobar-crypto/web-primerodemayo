@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 11;
+const ESQUEMA_VERSION = 12;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -315,6 +315,14 @@ function migrar(PDO $pdo): void {
             evento VARCHAR(24) NOT NULL,
             cantidad BIGINT UNSIGNED NOT NULL DEFAULT 0,
             PRIMARY KEY (fecha, ruta, origen, evento)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    if ($v < 12) {
+        // Vinculación explícita: una carpeta de recepción pertenece a un evento editorial.
+        $pdo->exec("CREATE TABLE IF NOT EXISTS evento_material (
+            carpeta_id INT UNSIGNED NOT NULL PRIMARY KEY,
+            contenido_id INT UNSIGNED NOT NULL,
+            KEY ix_evento (contenido_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);

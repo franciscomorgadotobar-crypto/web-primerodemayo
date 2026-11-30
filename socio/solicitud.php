@@ -131,6 +131,8 @@ $cruces = $cruces->fetchAll();
 $manana = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
 $etiquetaTipo = ['creada' => 'Recibida', 'estado' => 'Cambio de estado', 'nota' => 'Nota', 'mensaje' => 'Pregunta a la persona', 'respuesta' => 'Respuesta de la persona', 'propuesta' => 'Otra fecha propuesta'];
 
+$stMaterial = $pdo->prepare("SELECT a.id,a.estado,(SELECT COUNT(*) FROM archivo_archivos x WHERE x.carpeta_id=a.id) n,co.id evento_id FROM archivo_carpetas a LEFT JOIN evento_material em ON em.carpeta_id=a.id LEFT JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE a.solicitud_id=? ORDER BY a.id DESC LIMIT 1");
+$stMaterial->execute([$id]); $materialSolicitud=$stMaterial->fetch();
 cabecera("Solicitud N° {$id}", 'solicitudes');
 ?>
 <p class="mini"><a href="solicitudes.php">← Volver a solicitudes</a></p>
@@ -139,6 +141,13 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
   <p class="muted"><?= h(bloque_txt($s['bloque'])) ?> · <?= estado_badge($s['estado']) ?></p></div>
 </div>
 
+<?php if ($materialSolicitud): ?>
+<div class="panel" style="margin-bottom:18px"><h2>Material de la actividad (interno)</h2>
+<p class="mini muted"><?= (int)$materialSolicitud['n'] ?> archivos recibidos · El enlace se envía con la aprobación y se puede reenviar desde la carpeta.</p>
+<a class="btn btnline" href="carpeta.php?id=<?= (int)$materialSolicitud['id'] ?>">Ver material / reenviar enlace</a>
+<?php if ($materialSolicitud['evento_id']): ?><a class="btn btnline" href="editar.php?id=<?= (int)$materialSolicitud['evento_id'] ?>">Ver evento vinculado</a><?php elseif (puede('gestionar')): ?><p class="mini muted">Para vincular este material, abre el evento en Agenda o Así fue y selecciona su carpeta en Material recibido (interno).</p><?php endif; ?>
+</div>
+<?php endif; ?>
 <div class="detalle">
   <div class="acciones">
     <div class="panel">

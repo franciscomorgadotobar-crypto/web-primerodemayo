@@ -2,6 +2,7 @@
 /* Crear y editar contenido (evento, exposición, noticia, educación) con fotos y flujo editorial. */
 require __DIR__ . '/_base.php';
 require __DIR__ . '/_contenidos.php';
+require_once dirname(__DIR__) . '/agendar/api/_archivo.php';
 $u = requiere_login();
 $pdo = db();
 
@@ -32,6 +33,27 @@ $errores = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
     $accion = (string)($_POST['accion'] ?? 'borrador');
+
+    if ($accion === 'vincular_material' || $accion === 'desvincular_material') {
+        if (!$id || !$c || $tipo !== 'evento' || !puede_publicar()) { http_response_code(403); exit('Acceso no autorizado.'); }
+        $cid = (int)($_POST['carpeta_id'] ?? 0);
+        if ($accion === 'vincular_material') {
+            if (!archivo_carpeta($cid)) { aviso('No se encontró la carpeta.', 'error'); }
+            else {
+                try {
+                    $pdo->prepare("INSERT INTO evento_material (carpeta_id, contenido_id) VALUES (?, ?)")->execute([$cid,$id]);
+                    aviso('Material vinculado a esta actividad.');
+                } catch (PDOException $e) {
+                    if ((string)$e->getCode() !== '23000') throw $e;
+                    aviso('Esta carpeta ya está vinculada a una actividad. No se ha movido ni duplicado material.', 'error');
+                }
+            }
+        } else {
+            $pdo->prepare("DELETE FROM evento_material WHERE carpeta_id = ? AND contenido_id = ?")->execute([$cid,$id]);
+            aviso('Vínculo retirado. Los archivos y el enlace original se conservan.');
+        }
+        redirigir("editar.php?id={$id}{$vistaQuery}");
+    }
 
     // Operaciones sobre la versión guardada, con permisos de editor/administrador.
     if ($c && in_array($accion, ['mover', 'eliminar'], true)) {
@@ -147,6 +169,15 @@ $imgPortada = medio((int)($datos['portada_id'] ?? 0));
 $imgPrevia = $imgMini ?: ($img ?: $imgPortada);
 $hist = [];
 if ($id) { $q = $pdo->prepare("SELECT * FROM contenido_historial WHERE contenido_id = ? ORDER BY creada DESC, id DESC LIMIT 30"); $q->execute([$id]); $hist = $q->fetchAll(); }
+$material = []; $disponibles = [];
+if ($id && $tipo === 'evento') {
+    $st = $pdo->prepare("SELECT a.id,a.nombre,a.fecha,a.estado,a.autoriza,(SELECT COUNT(*) FROM archivo_archivos x WHERE x.carpeta_id=a.id) n FROM evento_material em JOIN archivo_carpetas a ON a.id=em.carpeta_id WHERE em.contenido_id=? ORDER BY a.fecha DESC,a.id DESC");
+    $st->execute([$id]); $material=$st->fetchAll();
+    if (puede_publicar()) {
+        $st=$pdo->query("SELECT a.id,a.nombre,a.fecha FROM archivo_carpetas a LEFT JOIN evento_material em ON em.carpeta_id=a.id LEFT JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE co.id IS NULL ORDER BY a.fecha DESC,a.id DESC LIMIT 500");
+        $disponibles=$st->fetchAll();
+    }
+}
 $slugActual = (string)($c['slug'] ?? '');
 $urlPublica = match ($tipo) { 'evento' => "/actividad/{$slugActual}", 'exposicion' => "/exposicion/{$slugActual}", 'noticia' => "/noticia/{$slugActual}", default => "/educacion/{$slugActual}" };
 
@@ -160,6 +191,27 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 <?php if ($errores): ?><div class="flash error" role="alert"><?= implode('<br>', array_map('h', $errores)) ?></div><?php endif; ?>
 <?php if ($soloLectura): ?><div class="note" style="margin-bottom:16px">Este contenido está publicado. Tu rol puede verlo, pero solo un editor o administrador puede modificarlo.</div><?php endif; ?>
 
+<?php if ($tipo === 'evento' && $id): ?>
+<details class="panel" style="margin-bottom:18px" data-tour="ed-material" <?= $material ? 'open' : '' ?>>
+  <summary style="cursor:pointer;font-weight:700">Material recibido (interno) · <?= array_sum(array_column($material,'n')) ?> archivos</summary>
+  <p class="mini muted" style="margin-top:10px">Afiches, fotografías, videos y documentos enviados por la organización. Se conservan en carpetas privadas y no se publican automáticamente.</p>
+  <?php foreach ($material as $m): ?>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #eee">
+      <div style="flex:1;min-width:160px"><b><?= h($m['nombre']) ?></b><br><span class="mini muted"><?= h($m['fecha']) ?> · <?= (int)$m['n'] ?> archivos · <?= $m['autoriza'] ? 'Uso autorizado' : 'Autorización pendiente' ?></span></div>
+      <a class="btn btnline" href="carpeta.php?id=<?= (int)$m['id'] ?>">Ver material y enlace</a>
+      <?php if (puede_publicar()): ?><form method="post" onsubmit="return confirm('¿Retirar solo el vínculo? Los archivos se conservan.')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>"><button class="btn btnline" name="accion" value="desvincular_material">Desvincular</button></form><?php endif; ?>
+    </div>
+  <?php endforeach; ?>
+  <?php if (!$material): ?><p class="mini muted">Todavía no hay una carpeta vinculada a este evento.</p><?php endif; ?>
+  <?php if (puede_publicar() && $disponibles): ?>
+    <form method="post" style="margin-top:12px"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
+      <label class="label" for="carpetaMaterial">Vincular material de una solicitud o actividad</label>
+      <select class="field" id="carpetaMaterial" name="carpeta_id" required><option value="">Selecciona la carpeta…</option><?php foreach ($disponibles as $m): ?><option value="<?= (int)$m['id'] ?>"><?= h($m['fecha'].' · '.$m['nombre']) ?></option><?php endforeach; ?></select>
+      <button class="btn btnblack" name="accion" value="vincular_material" style="margin-top:8px">Vincular carpeta</button>
+    </form>
+  <?php endif; ?>
+</details>
+<?php endif; ?>
 <form method="post" enctype="multipart/form-data" class="detalle" id="formEditar">
   <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="tipo" value="<?= h($tipo) ?>"><?php if ($asiFue): ?><input type="hidden" name="vista" value="asi-fue"><?php endif; ?>
   <fieldset class="acciones" <?= $soloLectura ? 'disabled' : '' ?> style="border:0;padding:0;margin:0;min-width:0">
