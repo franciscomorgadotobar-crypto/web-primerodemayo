@@ -475,7 +475,7 @@
     const partes = (location.hash ? rutaHash : rutaServidor).split("/");
     const [ruta, id] = partes;
     // Evitar remontar el reproductor si hashchange y popstate notifican la misma ruta.
-    if (ruta === "el-anden" && $("#andenIniciar", app)) return;
+    if (ruta === "el-anden" && $("#andenAccion", app)) return;
     let html = null;
     if (!ruta) html = PAGINAS.inicio();
     else if (ruta === "exposicion") html = detalleExpo(id);
