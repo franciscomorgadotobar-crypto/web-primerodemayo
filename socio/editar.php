@@ -271,14 +271,15 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       <h2>Imágenes de la publicación</h2>
       <p class="mini muted">Puedes asignar las tres imágenes por separado. Si solo eliges una, se usa automáticamente en los demás espacios. Las fotos adicionales de galería son independientes.</p>
       <?php foreach ([
-          'miniatura_id' => ['1. Miniatura', 'Para las tarjetas y listados. Formato cuadrado recomendado (1:1): 1080 × 1080 px.', $imgMini, 'fotoMiniatura'],
+          'miniatura_id' => ['1. Miniatura', 'Para las tarjetas y listados. Formato horizontal recomendado (2:1): 800 × 400 px.', $imgMini, 'fotoMiniatura'],
           'portada_id' => ['2. Portada', 'Para los destacados del inicio y al compartir la publicación. Formato panorámico (2:1): 1600 × 800 px.', $imgPortada, 'fotoPortada']
       ] as $claveFoto => [$nombreFoto, $ayudaFoto, $medioFoto, $vistaFoto]): ?>
       <div style="margin-top:18px;padding-bottom:18px;border-bottom:1px solid #ddd">
         <label class="label"><?= h($nombreFoto) ?></label>
         <p class="mini muted"><?= h($ayudaFoto) ?></p>
         <input type="hidden" name="<?= h($claveFoto) ?>" id="<?= h($claveFoto) ?>" value="<?= (int)($datos[$claveFoto] ?? 0) ?: '' ?>">
-        <div class="foto-principal" id="<?= h($vistaFoto) ?>"><?php if ($medioFoto): ?><img src="<?= h(media_url($medioFoto['miniatura'])) ?>" alt="" style="object-fit:contain"><?php else: ?><span class="muted mini">Automática si no asignas una imagen</span><?php endif; ?></div>
+        <div class="foto-principal foto-panoramica" id="<?= h($vistaFoto) ?>"><?php if ($medioFoto): ?><img src="<?= h(media_url($medioFoto['miniatura'])) ?>" alt="" data-ancho="<?= (int)$medioFoto['ancho'] ?>" data-alto="<?= (int)$medioFoto['alto'] ?>"><?php else: ?><span class="muted mini">Automática si no asignas una imagen</span><?php endif; ?></div>
+        <p class="mini aviso-proporcion" id="aviso_<?= h($claveFoto) ?>" role="status" hidden></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <button type="button" class="btn btnline" data-elegir="<?= h($claveFoto) ?>">Elegir de la biblioteca</button>
           <label class="btn btnline">Subir imagen<input type="file" name="<?= h($claveFoto) ?>_nueva" accept="image/jpeg,image/png,image/webp" hidden data-previa="<?= h($vistaFoto) ?>" data-variante="<?= h($claveFoto) ?>"></label>
@@ -289,7 +290,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       <label class="label" style="margin-top:18px">3. Imagen interior (foto principal)</label>
       <p class="mini muted">Se muestra dentro del artículo, en su proporción original y sin recortes. Dimensión recomendada: 1600 px en el lado mayor (por ejemplo, 1600 × 1200 px en formato horizontal 4:3).</p>
       <input type="hidden" name="imagen_id" id="imagen_id" value="<?= (int)($c['imagen_id'] ?? 0) ?: '' ?>">
-      <div class="foto-principal" id="fotoPrincipal"><?php if ($img): ?><img src="<?= h(media_url($img['miniatura'])) ?>" alt=""><?php else: ?><span class="muted mini">Sin foto principal</span><?php endif; ?></div>
+      <div class="foto-principal foto-interior" id="fotoPrincipal"><?php if ($img): ?><img src="<?= h(media_url($img['miniatura'])) ?>" alt=""><?php else: ?><span class="muted mini">Sin foto principal</span><?php endif; ?></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
         <button type="button" class="btn btnline" data-elegir="principal">Elegir de la biblioteca</button>
         <label class="btn btnline">Subir nueva<input type="file" name="imagen_nueva" accept="image/jpeg,image/png,image/webp" hidden data-previa="fotoPrincipal"></label>
@@ -463,15 +464,34 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
   function refrescarPreviaFoto() {
     var im = $('#fotoMiniatura img') || $('#fotoPrincipal img') || $('#fotoPortada img');
     $('#pvImg').replaceChildren();
-    if (im) { var copia = im.cloneNode(); if ($('#fotoMiniatura img')) copia.style.objectFit = 'contain'; $('#pvImg').append(copia); }
+    if (im) { var copia = im.cloneNode(); copia.removeAttribute('style'); $('#pvImg').append(copia); }
   }
-  function asignarVariante(k, id, src) {
+  function verificarProporcion(k) {
+    var cont = $('#' + variantes[k]), im = cont.querySelector('img'), aviso = $('#aviso_' + k);
+    aviso.hidden = true; aviso.textContent = ''; aviso.classList.remove('fuera');
+    if (!im) return;
+    function mostrar() {
+      if (cont.querySelector('img') !== im) return;
+      var w = Number(im.dataset.ancho) || im.naturalWidth, h = Number(im.dataset.alto) || im.naturalHeight;
+      if (!w || !h) return;
+      var fuera = Math.abs(w / h - 2) > 0.02;
+      var recomendado = k === 'miniatura_id' ? '800 × 400 px' : '1600 × 800 px';
+      aviso.textContent = (fuera ? 'Atención: ' : 'Proporción correcta: ') + w + ' × ' + h + ' px. ' +
+        (fuera ? 'No es 2:1; se recortará al centro para llenar el marco. Recomendado: ' + recomendado + '.' : 'La imagen llena el marco 2:1 sin recortes.');
+      aviso.classList.toggle('fuera', fuera); aviso.hidden = false;
+    }
+    if (im.complete || (im.dataset.ancho && im.dataset.alto)) mostrar();
+    else im.addEventListener('load', mostrar, {once:true});
+  }
+  function asignarVariante(k, id, src, ancho, alto) {
     $('#' + k).value = id || '';
     var cont = $('#' + variantes[k]); cont.replaceChildren();
-    if (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; im.style.objectFit = 'contain'; cont.append(im); }
+    if (src) { var im = document.createElement('img'); im.src = src; im.alt = ''; if (ancho && alto) { im.dataset.ancho=ancho; im.dataset.alto=alto; } cont.append(im); }
     else { var span = document.createElement('span'); span.className = 'muted mini'; span.textContent = 'Automática si no asignas una imagen'; cont.append(span); }
-    refrescarPreviaFoto();
+    verificarProporcion(k); refrescarPreviaFoto();
   }
+  Object.keys(variantes).forEach(verificarProporcion);
+  refrescarPreviaFoto();
   document.querySelectorAll('[data-quitar-variante]').forEach(function(b) {
     b.addEventListener('click', function() { var k=b.dataset.quitarVariante; document.querySelector('[name="' + k + '_nueva"]').value=''; asignarVariante(k,'',''); });
   });
@@ -534,7 +554,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       if(!data.fotos.length) selMensaje('No hay fotografías que coincidan con la búsqueda.');
       var elegidas=seleccionadas();
       data.fotos.forEach(function(x){
-        var b=document.createElement('button'); b.type='button'; b.className='selector-foto'; b.dataset.id=String(x.id); b.dataset.mini=x.mini;
+        var b=document.createElement('button'); b.type='button'; b.className='selector-foto'; b.dataset.id=String(x.id); b.dataset.mini=x.mini; b.dataset.ancho=x.ancho; b.dataset.alto=x.alto;
         var img=document.createElement('img'); img.src=x.mini; img.alt=x.alt||x.nombre||''; img.loading='lazy'; img.decoding='async';
         var t=document.createElement('span'); t.className='selector-nombre'; t.textContent=x.alt||x.nombre||('Foto '+x.id); t.title=t.textContent;
         var dim=document.createElement('small'); dim.textContent=x.ancho+' × '+x.alto;
@@ -578,7 +598,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
     var b=e.target.closest('button[data-id]'); if(!b)return;
     if(variantes[modo]){
       document.querySelector('[name="' + modo + '_nueva"]').value='';
-      asignarVariante(modo,b.dataset.id,b.dataset.mini);cerrarSelector();
+      asignarVariante(modo,b.dataset.id,b.dataset.mini,b.dataset.ancho,b.dataset.alto);cerrarSelector();
     }else if(modo==='principal'){
       $('input[name="imagen_nueva"]').value='';$('#imagen_id').value=b.dataset.id;
       var im=document.createElement('img');im.src=b.dataset.mini;im.alt='';$('#fotoPrincipal').replaceChildren(im);

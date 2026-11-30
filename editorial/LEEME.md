@@ -117,3 +117,5 @@ Si no aparece el resultado en 3 minutos, revisa la ejecución en Actions; se pue
 En cualquier tipo, `imagen`/`imagen_id` es la imagen interior. Los campos opcionales `datos.miniatura_id` y `datos.portada_id` aceptan un ID de medio ya subido o `null` para regresar al respaldo automático. La miniatura se usa en tarjetas y la portada en Home y redes. Si solo se asigna una imagen, se reutiliza en las demás vistas. La selección explícita de `portada_fotos` de eventos mantiene su comportamiento.
 
 Los eventos, noticias y recursos de educación admiten `datos.subtitulo` opcional (máximo 300 caracteres); las exposiciones conservan `datos.sub`. Se recomienda un título de hasta 75 caracteres y reservar la frase editorial para el subtítulo.
+
+Proporciones de imagen recomendadas: miniatura 2:1 (800 × 400 px), portada 2:1 (1600 × 800 px), interior horizontal 4:3 (1600 × 1200 px) o proporción original. Las tarjetas llenan su marco 2:1 mediante recorte centrado si hace falta, sin deformar la imagen. El editor muestra un aviso no bloqueante cuando miniatura o portada no coinciden con 2:1.
