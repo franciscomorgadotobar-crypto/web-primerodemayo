@@ -595,24 +595,14 @@
     cajas.forEach((caja, k) => {
       const diapos = $$(".diapo", caja);
       if (caja.dataset.rota === "asi" && diapos.length) {
-        // El tren usa una animación CSS nativa; su reloj gobierna también las fotos.
+        // Las fotos y el convoy tienen relojes independientes: cambiar de
+        // foto o actividad no modifica la velocidad ni reinicia el tren.
         const DURACION = +caja.dataset.intervalo || 12000;
-        const loco = $(".loco", caja);
-        if (loco) {
-          loco.style.removeProperty("left");
-          loco.style.removeProperty("transform");
-          loco.style.setProperty("--duracion-via", DURACION + "ms");
-        }
         const inicio = performance.now();
-        let actual = 0, anim = null, ultimoFondo = -1;
-        const fondos = diapos.map(d => $$(".asi-foto", d));
+        let actual = 0, ultimoFondo = -1;
+        const fondos = diapos.map(d => $(".asi-foto", d));
         const pintar = () => {
-          // Conservar la referencia al reloj evita consultar los estilos en cada tick.
-          if (!anim && loco && typeof loco.getAnimations === "function")
-            anim = loco.getAnimations().find(a => a.animationName === "viaContinua") || null;
-          const tiempo = anim && typeof anim.currentTime === "number"
-            ? anim.currentTime : performance.now() - inicio;
-          const transcurrido = Math.max(0, tiempo);
+          const transcurrido = Math.max(0, performance.now() - inicio);
           const siguiente = Math.floor(transcurrido / DURACION) % diapos.length;
           if (siguiente !== actual) {
             const anteriorClave = clave(diapos[actual]);
@@ -630,7 +620,7 @@
           }
         };
         pintar();
-        rotaTimers.push(setInterval(pintar, 50));
+        rotaTimers.push(setInterval(pintar, 100));
         return;
       }
       if (diapos.length < 2) return;

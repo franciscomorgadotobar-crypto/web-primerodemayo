@@ -390,7 +390,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .hero-principal{grid-row:span 2;min-height:460px}
 .hero-grid.sin-lateral .hero-principal{grid-row:auto}
 .hero-principal .tile h2{font-size:clamp(2.4rem,5vw,4.4rem);max-width:12ch}
-.rota-via{position:absolute;left:16px;right:16px;bottom:9px;height:22px;z-index:3;pointer-events:none;overflow:hidden;color:rgba(255,255,255,.92);background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 15px) center bottom/100% 7px no-repeat}
+.rota-via{position:absolute;left:0;right:0;bottom:9px;height:22px;z-index:3;pointer-events:none;overflow:hidden;color:rgba(255,255,255,.92);background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 15px) center bottom/100% 7px no-repeat}
 .rota-via::before,.rota-via::after{content:"";position:absolute;left:0;right:0;height:2px;background:currentColor;bottom:6px}
 .rota-via::after{bottom:1px}
 .loco{position:absolute;left:0;bottom:4px;display:flex;align-items:flex-end;gap:3px;width:max-content;height:17px;z-index:1;color:inherit}
@@ -497,18 +497,26 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .banner-publicacion .fecha-publicacion{font-size:.95rem;opacity:.75;margin-top:10px}
 @media(max-width:640px){.banner-publicacion .contenedor{padding-top:24px;padding-bottom:28px}.banner-publicacion h1{font-size:clamp(1.85rem,7.3vw,2.7rem);line-height:1.03}.banner-publicacion .migas{font-size:.72rem}.banner-publicacion+.seccion{padding-top:28px}}
 
-/* El tren se desplaza suavemente en el compositor, sin recalcular left en cada cuadro.
-   La vía es un contenedor de tamaño para calcular la distancia exacta disponible. */
+/* Vía de borde a borde. El convoy entra y sale completamente, a ritmo
+   lineal e independiente del reloj de las fotografías. No se reinicia al cambiar de actividad. */
 .hero-rota[data-rota="asi"] .rota-via{container-type:inline-size}
 .hero-rota[data-rota="asi"] .loco{
   left:0;
-  animation:viaContinua var(--duracion-via,12000ms) linear infinite!important;
-  animation-play-state:running!important;
+  animation:viaContinua 7s linear infinite;
   will-change:transform;
 }
 @keyframes viaContinua{
-  from{transform:translate3d(0,0,0)}
-  to{transform:translate3d(calc(100cqw - 100%),0,0)}
+  from{transform:translate3d(-100%,0,0)}
+  to{transform:translate3d(100cqw,0,0)}
+}
+@media(max-width:900px){
+  .hero-rota[data-rota="asi"] .loco{animation-duration:5.5s}
+}
+@supports not (width:1cqw){
+  .hero-rota[data-rota="asi"] .loco{animation-name:rotaAvance}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-rota[data-rota="asi"] .loco{animation:none!important;left:0;transform:none;will-change:auto}
 }
 
 /* Solo la franja inferior: imagen dedicada y posición editorial en escritorio. */
