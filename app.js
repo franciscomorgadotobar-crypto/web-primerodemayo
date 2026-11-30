@@ -246,7 +246,6 @@
       }
 
       const proximas = proximasActs();
-      const masArchivo = archivo.slice(4, 8);
       const sec = (html) => html.replace('<section class="seccion', '<section class="seccion aparece');
       return `
       <section class="hero"><div class="contenedor" style="padding:0">
@@ -255,9 +254,9 @@
       </div></section>
       ${expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
       ${proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
+      ${archivo.length ? sec(seccion("Así fue", carruselHome(archivo.map((a, i) => tarjetaAct({...a, inscripcion: false, img: a.img || fotoDe(a)}, i)), "Así fue", 4), { clase: "gris", carrusel: true })) : ""}
       ${EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
-      ${NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}
-      ${!EDUCACION.length && !NOTICIAS.length && masArchivo.length ? sec(seccion("Del archivo", `<div class="grilla g4">${masArchivo.map(tarjetaAct).join("")}</div>`, { link: "#/actividades", linkTxt: "Ver más" })) : ""}`;
+      ${NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}`;
     },
 
     galeria() {
