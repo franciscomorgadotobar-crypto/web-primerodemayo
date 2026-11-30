@@ -10,6 +10,7 @@ header('X-Content-Type-Options: nosniff');
 
 try {
     $pdo = db();
+    require_once __DIR__ . '/_secciones.php';
     $medios = [];
     foreach ($pdo->query("SELECT id, archivo, miniatura, alt FROM medios") as $m) $medios[(int)$m['id']] = $m;
     $foto = fn($id) => isset($medios[(int)$id]) ? ['url' => '/media/' . $medios[(int)$id]['archivo'], 'mini' => '/media/' . $medios[(int)$id]['miniatura'], 'alt' => $medios[(int)$id]['alt']] : null;
@@ -48,6 +49,7 @@ try {
     usort($salida['noticias'], fn($a, $b) => strcmp($b['fecha'] ?? '', $a['fecha'] ?? ''));
     usort($salida['exposiciones'], fn($a, $b) => strcmp($a['hasta'] ?? '', $b['hasta'] ?? ''));
 
+    $salida['secciones_home'] = secciones_home($pdo);
     $j = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
     echo "window.CCPM_DATOS = " . $j($salida) . ";\n";
     echo "window.CCPM_AGENDA = { actividades: window.CCPM_DATOS.actividades, cerrados: " . $j(CERRADOS) . " };\n";
