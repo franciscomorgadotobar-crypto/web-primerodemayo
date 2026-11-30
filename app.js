@@ -586,40 +586,37 @@
     cajas.forEach((caja, k) => {
       const diapos = $$(".diapo", caja);
       if (caja.dataset.rota === "asi" && diapos.length) {
-        // Un solo reloj para el tren, la actividad y sus fondos.
-        const DURACION = (+caja.dataset.intervalo || 12000) * (SIN_MOV ? 1.5 : 1);
+        // El tren usa una animación CSS nativa; su reloj gobierna también las fotos.
+        const DURACION = +caja.dataset.intervalo || 12000;
         const loco = $(".loco", caja);
-        let actual = 0, transcurrido = 0, previo = performance.now();
-        // El reloj principal no se detiene al pasar el cursor ni al enfocar un enlace.
-        const pausa = () => document.hidden;
+        if (loco) {
+          loco.style.removeProperty("left");
+          loco.style.removeProperty("transform");
+          loco.style.setProperty("--duracion-via", DURACION + "ms");
+        }
+        const inicio = performance.now();
+        let actual = 0;
         const pintar = () => {
-          const progreso = Math.min(1, transcurrido / DURACION);
-          const fotos = Array.from(diapos[actual].querySelectorAll(".asi-foto"));
-          const indice = Math.min(fotos.length - 1, Math.floor(progreso * fotos.length));
-          fotos.forEach((f,i) => f.classList.toggle("visible", i === indice));
-          if (loco) {
-            // El tren permanece entero sobre la vía. Con movimiento reducido, avanza por etapas.
-            const posicion = SIN_MOV ? Math.floor(progreso * 6) / 6 : progreso;
-            loco.style.left = (posicion * 100) + "%";
-            loco.style.transform = `translateX(-${posicion * 100}%)`;
-          }
-        };
-        pintar();
-        rotaTimers.push(setInterval(() => {
-          const ahora = performance.now();
-          const delta = Math.min(150, Math.max(0, ahora - previo));
-          previo = ahora;
-          if (pausa()) return;
-          transcurrido += delta;
-          if (transcurrido >= DURACION) {
+          // currentTime de la animación es continuo incluso al cruzar iteraciones.
+          const anim = loco && typeof loco.getAnimations === "function"
+            ? loco.getAnimations().find(a => a.animationName === "viaContinua") : null;
+          const tiempo = anim && typeof anim.currentTime === "number"
+            ? anim.currentTime : performance.now() - inicio;
+          const transcurrido = Math.max(0, tiempo);
+          const siguiente = Math.floor(transcurrido / DURACION) % diapos.length;
+          if (siguiente !== actual) {
             const anteriorClave = clave(diapos[actual]);
-            transcurrido %= DURACION;
-            actual = (actual + 1) % diapos.length;
-            pintar();
+            actual = siguiente;
             activar(caja, diapos, actual, true);
             reconciliar(anteriorClave);
-          } else pintar();
-        }, 50));
+          }
+          const progreso = (transcurrido % DURACION) / DURACION;
+          const fotos = $$(".asi-foto", diapos[actual]);
+          const indice = Math.min(fotos.length - 1, Math.floor(progreso * fotos.length));
+          fotos.forEach((f,i) => f.classList.toggle("visible", i === indice));
+        };
+        pintar();
+        rotaTimers.push(setInterval(pintar, 50));
         return;
       }
       if (diapos.length < 2) return;
