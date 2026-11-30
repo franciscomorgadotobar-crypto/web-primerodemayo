@@ -53,6 +53,19 @@ $tot = $pdo->query("SELECT COUNT(*) carpetas, (SELECT COUNT(*) FROM archivo_arch
 
 cabecera('Archivo de actividades', 'archivo');
 ?>
+<style>
+@media(max-width:760px){
+.archivo-listado{border:0;background:transparent;overflow:visible}
+.archivo-listado .table,.archivo-listado tbody,.archivo-listado tr,.archivo-listado td{display:block;width:100%;min-width:0;white-space:normal}
+.archivo-listado thead{display:none}
+.archivo-listado tbody tr{padding:12px;margin-bottom:12px;border:1px solid var(--edge);border-radius:9px;background:#fff}
+.archivo-listado td{padding:5px 0;border:0;overflow-wrap:anywhere}
+.archivo-listado td:nth-child(2){font-size:16px;font-weight:700}
+.archivo-listado td:nth-child(5)::before{content:'Autorización: ';font-weight:600}
+.archivo-listado td:last-child{padding-top:10px;border-top:1px solid var(--edge);margin-top:5px}
+.archivo-listado td:last-child .btn{font-size:13px}
+}
+</style>
 <div class="pageHeading"><div><div class="eyebrow">Gestión</div><h1>Archivo de actividades</h1>
 <p class="muted">Recibe, organiza y conserva el material de las actividades culturales del Centro.</p></div>
 <?php if (puede('gestionar')): ?><a class="btn btnred" href="#nueva-carpeta" onclick="document.getElementById('nueva-carpeta').open=true">+ Nueva carpeta</a><?php endif; ?></div>
@@ -81,7 +94,7 @@ cabecera('Archivo de actividades', 'archivo');
 </form>
 
 <?php if (!$filas): ?><div class="note" style="margin-bottom:22px">No hay actividades que coincidan con este filtro. Selecciona «Todas» para ver el archivo completo.</div><?php else: ?>
-<div class="tablewrap" style="margin-bottom:24px"><table class="table">
+<div class="tablewrap archivo-listado" style="margin-bottom:24px"><table class="table">
 <thead><tr><th>Fecha</th><th>Actividad</th><th>Organización</th><th>Material</th><th>Autorización</th><th>Acciones</th></tr></thead><tbody>
 <?php foreach ($filas as $c): ?>
 <tr>
