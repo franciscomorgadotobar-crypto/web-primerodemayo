@@ -167,6 +167,7 @@ cabecera('Biblioteca de fotos', 'medios');
 .med-opciones .mini{overflow-wrap:anywhere;margin:5px 0}
 .med-mas{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 .med-carpeta[hidden],.med-mas [hidden]{display:none!important}
+@media(max-width:759px){.med-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:760px){.med-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 </style>
 <?php if (!$carpetas): ?><div class="note">Aún no hay fotos.</div><?php else: ?>
@@ -182,7 +183,7 @@ cabecera('Biblioteca de fotos', 'medios');
     <div class="med-cuerpo">
       <div class="med-grid"><?php if($abierta) echo medios_lote($pdo,$carp['ids'],$usos,$id,$pag); ?></div>
       <div class="med-mas">
-        <span class="mini muted med-estado" aria-live="polite"><?= $abierta ? "$mostradas de $total fotos (página $pag)" : '' ?></span>
+        <span class="mini muted med-estado" aria-live="polite"><?= $abierta ? (($pag-1)*MEDIOS_LOTE+1)."–$mostradas de $total fotos" : '' ?></span>
         <button type="button" class="btn btnline med-cargar" <?= $abierta&&$mostradas===$total?'hidden':'' ?>><?= $abierta?'Ver más':'Ver fotos' ?></button>
         <?php if($abierta && $pag>1): ?><a class="mini" href="?abrir=<?= h($id) ?>&pagina=<?= $pag-1 ?>#carpeta-<?= h($id) ?>">Lote anterior</a><?php endif; ?>
         <noscript><a href="?abrir=<?= h($id) ?>&pagina=<?= $abierta?min($pag+1,(int)ceil($total/MEDIOS_LOTE)):1 ?>#carpeta-<?= h($id) ?>">Ver fotos / siguiente lote</a></noscript>
