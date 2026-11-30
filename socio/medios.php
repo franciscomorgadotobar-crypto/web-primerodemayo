@@ -107,13 +107,15 @@ $paginaInicial = max(1,min(100000,(int)($_GET['pagina'] ?? 1)));
 $maxSubida = ini_get('upload_max_filesize');
 cabecera('Biblioteca de fotos', 'medios');
 ?>
-<div class="pageHeading"><div><div class="eyebrow">Contenido del sitio</div><h1>Biblioteca de fotos</h1>
-<p class="muted"><?= $totalFotos ?> fotos · <?= count($carpetas) ?> carpetas. Abre una carpeta para ver sus miniaturas.</p></div></div>
+<div class="pageHeading med-heading"><div><div class="eyebrow">Contenido del sitio</div><h1>Biblioteca de fotos</h1>
+<p class="muted"><?= $totalFotos ?> fotos · <?= count($carpetas) ?> carpetas.</p></div></div>
 
+<div class="med-tools">
+  <div class="med-toolbuttons">
 <?php if ($totalFotos): ?>
-<details class="panel" style="margin-bottom:22px">
-  <summary class="btn btnblack" style="cursor:pointer">Exportar imágenes</summary>
-  <form method="post" action="medios-exportar.php" style="display:grid;gap:10px;max-width:640px;margin-top:16px">
+<details class="med-tool" name="med-herramientas">
+  <summary class="btn btnblack">Exportar imágenes</summary>
+  <form method="post" action="medios-exportar.php" class="med-toolform">
     <?= campo_csrf() ?>
     <label class="label" for="expAlcance">Imágenes a exportar</label>
     <select class="field" id="expAlcance" name="alcance">
@@ -135,16 +137,41 @@ cabecera('Biblioteca de fotos', 'medios');
 </details>
 <?php endif; ?>
 
-<details class="panel" style="margin-bottom:16px" data-tour="med-subir">
-  <summary class="btn btnline" style="cursor:pointer">+ Subir fotos</summary>
-  <form method="post" enctype="multipart/form-data" style="display:grid;gap:10px;max-width:640px"><?= campo_csrf() ?><input type="hidden" name="accion" value="subir">
+<details class="med-tool" name="med-herramientas" data-tour="med-subir">
+  <summary class="btn btnline">+ Subir fotos</summary>
+  <form method="post" enctype="multipart/form-data" class="med-toolform"><?= campo_csrf() ?><input type="hidden" name="accion" value="subir">
     <input class="field" type="file" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple required>
     <input class="field" name="alt" maxlength="250" placeholder="Descripción breve (para accesibilidad), opcional">
     <button class="btn btnred" type="submit">Subir</button>
     <p class="mini muted">JPG, PNG o WEBP · hasta 12 MB cada una (límite del servidor: <?= h($maxSubida) ?>).</p>
   </form>
 </details>
+  </div>
+  <?php if ($carpetas): ?>
+  <div class="med-search">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+    <input class="field" id="medBuscar" type="search" aria-label="Buscar carpeta" placeholder="Buscar carpeta…" autocomplete="off">
+  </div>
+  <?php endif; ?>
+</div>
 <style>
+.med-heading{margin-bottom:14px!important}
+.med-heading p{margin-bottom:0}
+.med-tools{display:grid;grid-template-columns:1fr minmax(170px,1fr);align-items:start;gap:8px;margin-bottom:14px}
+.med-toolbuttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;align-items:start}
+.med-tool{min-width:0;margin:0}
+.med-tool>summary{display:flex;width:100%;min-height:42px;justify-content:center;align-items:center;cursor:pointer;white-space:nowrap;list-style:none;padding:8px 10px;font-size:13px}
+.med-tool>summary::-webkit-details-marker{display:none}
+.med-tool[open]{display:contents}
+.med-tool[open]>.med-toolform{grid-column:1/-1;grid-row:2}
+.med-toolform{display:grid;gap:8px;padding:12px;border:1px solid var(--edge);background:white;border-radius:8px;min-width:0}
+.med-toolform .label,.med-toolform p{margin:0}
+.med-toolform .field{min-width:0;max-width:100%;box-sizing:border-box}
+.med-search{display:flex;align-items:center;gap:8px;background:white;border:1px solid #cfcfcf;border-radius:7px;padding:0 10px;min-height:42px;color:#777}
+.med-search svg{flex-shrink:0}
+.med-search .field{border:0;background:transparent;padding:8px 0;min-width:0;font-size:14px}
+.med-search:focus-within{border-color:var(--red)}
+@media(max-width:759px){.med-tools{grid-template-columns:1fr;gap:8px}.med-heading{margin-bottom:10px!important}}
 .med-carpetas{display:grid;gap:8px}
 .med-carpeta{border:1px solid var(--edge);border-radius:9px;background:#fff;min-width:0}
 .med-carpeta>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}
@@ -171,7 +198,6 @@ cabecera('Biblioteca de fotos', 'medios');
 @media(min-width:760px){.med-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 </style>
 <?php if (!$carpetas): ?><div class="note">Aún no hay fotos.</div><?php else: ?>
-<div class="panel" style="margin-bottom:12px"><label class="label" for="medBuscar">Buscar carpeta</label><input class="field" id="medBuscar" type="search" placeholder="Nombre de actividad, noticia o categoría…" autocomplete="off"></div>
 <div class="med-carpetas" data-tour="med-carpetas">
 <?php foreach($carpetas as $id=>$carp): $id=(string)$id; $abierta=$abrir===$id; $total=count($carp['ids']); $pag=$abierta?min($paginaInicial,(int)ceil($total/MEDIOS_LOTE)):1; $mostradas=$abierta?min($pag*MEDIOS_LOTE,$total):0; ?>
   <details class="med-carpeta" id="carpeta-<?= h($id) ?>" data-carpeta="<?= h($id) ?>" data-pagina="<?= $abierta?$pag:0 ?>" data-total="<?= $total ?>" <?= $abierta?'open':'' ?>>
