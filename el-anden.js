@@ -22,18 +22,22 @@
     const viewport=$("#andenTicker"), principal=$("#andenEstadoBarra"), copia=$("#andenEstadoCopia");
     if(!viewport||!principal||!copia)return;
     const ancho=principal.getBoundingClientRect().width;
-    const excede=viewport.clientWidth>0 && ancho>viewport.clientWidth+1;
-    const animar=excede&&estado==="playing";
+    const animar=viewport.clientWidth>0 && ancho>0 && estado==="playing";
     viewport.classList.toggle("desplaza",animar);
     viewport.style.setProperty("--anden-distancia", (ancho+24)+"px");
     viewport.style.setProperty("--anden-tiempo", Math.max(6,(ancho+24)/30)+"s");
   }
   function actualizar(aviso) {
     const p=pistas[indice], playing=estado==="playing", barra=$("#andenEstadoBarra"), b=$("#andenSonar");
-    const texto=p&&iniciada?p.titulo+" · "+p.artista:!pistas.length?"Audios próximamente":"Música · Cultura · Patrimonio";
-    if(barra&&barra.textContent!==texto){barra.textContent=texto;const copia=$("#andenEstadoCopia");if(copia)copia.textContent=texto;}
+    const marca="Suena en El Andén";
+    const cancion=p&&iniciada?[p.titulo,p.artista].filter(Boolean).join(" · "):"";
+    const texto=playing&&cancion?marca+"     •     "+cancion:cancion||marca;
+    if(barra&&barra.textContent!==texto){
+      barra.textContent=texto;
+      const copia=$("#andenEstadoCopia");if(copia)copia.textContent=texto;
+    }
     $("#andenBarra")?.classList.toggle("sonando",playing);
-    const ticker=$("#andenTicker");if(ticker)ticker.title=texto;
+    const ticker=$("#andenTicker");if(ticker){ticker.title=cancion||marca;ticker.setAttribute("aria-label",marca+(cancion?". "+cancion:"")+". Ver más de El Andén");}
     medirTicker();
     if(b){b.setAttribute("aria-label",playing?"Pausar":"Reproducir");b.title=playing?"Pausar":"Reproducir";}
     $("#andenPlayIcon")?.setAttribute("d",playing?"M6 4h4v16H6zm8 0h4v16h-4z":"M8 4v16l13-8z");
