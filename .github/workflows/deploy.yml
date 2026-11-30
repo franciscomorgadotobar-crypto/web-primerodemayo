@@ -43,6 +43,8 @@ jobs:
           php -l publicacion.php
           php -l api/galeria-exportar.php
           php -l socio/medios-exportar.php
+          php -l socio/medios.php
+          node --check socio/medios-carpetas.js
           node --check agendar/agendar.js
           node --check enlaces/enlaces.js
           for f in agendar/api/_comun.php agendar/api/_verificacion.php agendar/api/verificacion.php agendar/api/solicitar.php agendar/api/disponibilidad.php agendar/respuesta.php socio/solicitud.php socio/solicitudes.php; do php -l "$f" || exit 1; done

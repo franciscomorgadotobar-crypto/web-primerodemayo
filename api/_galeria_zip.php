@@ -39,7 +39,9 @@ function galeria_zip(PDO $pdo, bool $privada, string $modo, string $alcance): vo
         $planos[$id] = true;
     };
     foreach ($pdo->query($sql) as $c) {
-        $ids = array_unique(array_filter(array_map('intval', array_merge([(int)$c['imagen_id']], (array)json_decode($c['galeria'] ?? '[]', true)))));
+        $d = json_decode($c['datos'] ?? '{}', true) ?: [];
+        $variantes = $privada ? [$d['miniatura_id'] ?? 0, $d['portada_id'] ?? 0] : [];
+        $ids = array_unique(array_filter(array_map('intval', array_merge([(int)$c['imagen_id']], $variantes, (array)json_decode($c['galeria'] ?? '[]', true)))));
         foreach ($ids as $id) $usados[$id] = true;
         if (!isset($tipos[$c['tipo']]) || ($alcance !== 'todas' && $alcance !== $c['tipo'])) continue;
         $d = json_decode($c['datos'] ?? '{}', true) ?: [];

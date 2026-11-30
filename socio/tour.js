@@ -80,12 +80,12 @@
     ],
     fotos: [
       { p: 'medios.php', s: '.pageHeading', t: 'Biblioteca de fotos',
-        x: 'Todas las fotos del panel en un solo lugar. Se reducen solas a 1600 px y se convierten a WEBP para que la web cargue rápido.' },
+        x: 'Las fotos están organizadas en carpetas por publicación, con una carpeta de fotos sin asignar. Abre solo la que necesites.' },
       { p: 'medios.php', s: '[data-tour="med-subir"]', t: 'Subir fotos',
         x: 'Elige una o varias fotos (JPG, PNG o WEBP, hasta 12 MB cada una). Escribe una descripción breve: ayuda a quienes usan lectores de pantalla.' },
-      { p: 'medios.php', s: '.biblioteca figure, .mainContent .note', t: 'Cada foto',
-        x: { g: 'Muestra su tamaño, su peso y si está en uso. Puedes corregir la descripción y <b>eliminar</b> las que no se usan en ningún contenido.',
-             s: 'Muestra su tamaño, su peso y si está en uso. Puedes corregir la descripción. Borrar fotos lo hacen un editor o un administrador.' } }
+      { p: 'medios.php', s: '[data-tour="med-carpetas"], .mainContent .note', t: 'Carpetas y miniaturas',
+        x: { g: 'Abre una carpeta para ver 12 miniaturas; Ver más carga el siguiente lote. Toca la foto para ampliarla o Detalles para editar su descripción y eliminar fotos sin uso.',
+             s: 'Abre una carpeta para ver 12 miniaturas; Ver más carga otro lote. En Detalles puedes editar la descripción. Borrar fotos lo hacen un editor o administrador.' } }
     ],
     newsletter: [
       { p: 'newsletter.php', s: '.pageHeading', t: 'Newsletter',

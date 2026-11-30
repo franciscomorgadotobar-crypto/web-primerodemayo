@@ -40,16 +40,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             aviso('Foto eliminada.');
         }
     }
-    redirigir('medios.php');
+    $volver = (string)($_POST['carpeta'] ?? '');
+    redirigir('medios.php' . (preg_match('/^(?:[1-9][0-9]*|sin-asignar)$/D', $volver) ? '?abrir=' . rawurlencode($volver) . '&pagina=' . max(1,min(100000,(int)($_POST['pagina'] ?? 1))) . '#carpeta-' . rawurlencode($volver) : ''));
 }
 
-$lista = $pdo->query("SELECT * FROM medios ORDER BY id DESC LIMIT 400")->fetchAll();
-$totalFotos = (int)$pdo->query("SELECT COUNT(*) FROM medios")->fetchColumn();
+// Carpetas virtuales por publicación: no mover archivos ni alterar sus URLs.
+$idsExistentes = array_fill_keys(array_map('intval', $pdo->query("SELECT id FROM medios ORDER BY id DESC")->fetchAll(PDO::FETCH_COLUMN)), true);
+$totalFotos = count($idsExistentes);
+$carpetas = []; $usados = []; $usos = [];
+$categorias = ['evento'=>'Agenda y actividades','exposicion'=>'Exposiciones','noticia'=>'Noticias','educacion'=>'Educación'];
+foreach ($pdo->query("SELECT id,tipo,titulo,datos,imagen_id,galeria FROM contenidos ORDER BY id DESC") as $pub) {
+    $d = json_decode($pub['datos'], true) ?: [];
+    $ids = array_values(array_unique(array_filter(array_map('intval', array_merge(
+        [$pub['imagen_id'], $d['miniatura_id'] ?? 0, $d['portada_id'] ?? 0], (array)json_decode($pub['galeria'],true), (array)($d['portada_fotos'] ?? [])
+    )), fn($mid) => isset($idsExistentes[$mid]))));
+    if (!$ids) continue;
+    foreach ($ids as $mid) { $usados[$mid] = true; $usos[$mid] = ($usos[$mid] ?? 0) + 1; }
+    $fecha = (string)($d['dia'] ?? $d['desde'] ?? $d['fecha'] ?? '');
+    $categoria = $pub['tipo'] === 'evento' && $fecha !== '' && $fecha < date('Y-m-d') ? 'Así fue' : ($categorias[$pub['tipo']] ?? 'Publicaciones');
+    $carpetas[(string)$pub['id']] = ['nombre'=>$pub['titulo'],'categoria'=>$categoria,'fecha'=>$fecha,'ids'=>$ids];
+}
+$sinAsignar = array_keys(array_diff_key($idsExistentes,$usados));
+if ($sinAsignar) $carpetas['sin-asignar']=['nombre'=>'Fotos sin asignar','categoria'=>'Sin publicación','fecha'=>'','ids'=>$sinAsignar];
+const MEDIOS_LOTE = 12;
+function medios_lote(PDO $pdo, array $ids, array $usos, string $carpeta, int $pagina): string {
+    $lote=array_slice($ids,($pagina-1)*MEDIOS_LOTE,MEDIOS_LOTE);
+    if (!$lote) return '';
+    $st=$pdo->prepare("SELECT id,archivo,miniatura,original,alt,ancho,alto,bytes FROM medios WHERE id IN (" . implode(',',array_fill(0,count($lote),'?')) . ")");
+    $st->execute($lote); $filas=[];
+    foreach($st as $m) $filas[(int)$m['id']]=$m;
+    ob_start();
+    foreach($lote as $mid):
+      if (!isset($filas[$mid])) continue;
+      $m=$filas[$mid]; $n=$usos[$mid]??0;
+    ?>
+    <figure class="med-mini">
+      <a class="med-preview" href="<?= h(media_url($m['archivo'])) ?>" target="_blank" rel="noopener" aria-label="Ver imagen ampliada: <?= h($m['alt'] ?: $m['original']) ?>">
+        <img src="<?= h(media_url($m['miniatura'])) ?>" alt="<?= h($m['alt']) ?>" loading="lazy" decoding="async" width="160" height="120">
+      </a>
+      <details class="med-opciones"><summary>Detalles</summary>
+        <p class="mini muted"><?= (int)$m['ancho'] ?>×<?= (int)$m['alto'] ?> · <?= round($m['bytes']/1024) ?> KB · <?= $n ? "en uso ($n)" : 'sin asignar' ?></p>
+        <form method="post" action="medios.php"><?= campo_csrf() ?><input type="hidden" name="accion" value="alt"><input type="hidden" name="mid" value="<?= $mid ?>"><input type="hidden" name="carpeta" value="<?= h($carpeta) ?>"><input type="hidden" name="pagina" value="<?= $pagina ?>">
+          <label class="label">Descripción<input class="field" name="alt" maxlength="250" value="<?= h($m['alt']) ?>"></label>
+          <button class="btn btnline" type="submit">Guardar</button>
+        </form>
+        <?php if (!$n && puede_publicar()): ?>
+          <form method="post" action="medios.php" onsubmit="return confirm('¿Eliminar esta foto definitivamente?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="borrar"><input type="hidden" name="mid" value="<?= $mid ?>"><input type="hidden" name="carpeta" value="<?= h($carpeta) ?>"><input type="hidden" name="pagina" value="<?= $pagina ?>"><button class="enlace-borrar" type="submit">Eliminar</button></form>
+        <?php endif; ?>
+      </details>
+    </figure>
+    <?php endforeach;
+    return (string)ob_get_clean();
+}
+if (isset($_GET['lote'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: private, no-store');
+    $carpeta=(string)($_GET['carpeta']??'');
+    $pagina=max(1,min(100000,(int)($_GET['pagina']??1)));
+    if (!isset($carpetas[$carpeta])) { http_response_code(404); echo json_encode(['error'=>'Carpeta no encontrada']); exit; }
+    $ids=$carpetas[$carpeta]['ids'];
+    echo json_encode(['html'=>medios_lote($pdo,$ids,$usos,$carpeta,$pagina),'mostradas'=>min(count($ids),$pagina*MEDIOS_LOTE),'total'=>count($ids)], JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
+$abrir = (string)($_GET['abrir'] ?? '');
+$paginaInicial = max(1,min(100000,(int)($_GET['pagina'] ?? 1)));
 $maxSubida = ini_get('upload_max_filesize');
 cabecera('Biblioteca de fotos', 'medios');
 ?>
 <div class="pageHeading"><div><div class="eyebrow">Contenido del sitio</div><h1>Biblioteca de fotos</h1>
-<p class="muted"><?= $totalFotos ?> fotos. Se reducen a <?= MEDIA_LADO_MAX ?> px y se convierten para cargar rápido.<?= $totalFotos > count($lista) ? ' Se muestran las últimas ' . count($lista) . '.' : '' ?></p></div></div>
+<p class="muted"><?= $totalFotos ?> fotos · <?= count($carpetas) ?> carpetas. Abre una carpeta para ver sus miniaturas.</p></div></div>
 
 <?php if ($totalFotos): ?>
 <details class="panel" style="margin-bottom:22px">
@@ -76,33 +135,63 @@ cabecera('Biblioteca de fotos', 'medios');
 </details>
 <?php endif; ?>
 
-<div class="panel" style="margin-bottom:22px" data-tour="med-subir">
-  <h2>Subir fotos</h2>
+<details class="panel" style="margin-bottom:16px" data-tour="med-subir">
+  <summary class="btn btnline" style="cursor:pointer">+ Subir fotos</summary>
   <form method="post" enctype="multipart/form-data" style="display:grid;gap:10px;max-width:640px"><?= campo_csrf() ?><input type="hidden" name="accion" value="subir">
     <input class="field" type="file" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple required>
     <input class="field" name="alt" maxlength="250" placeholder="Descripción breve (para accesibilidad), opcional">
     <button class="btn btnred" type="submit">Subir</button>
     <p class="mini muted">JPG, PNG o WEBP · hasta 12 MB cada una (límite del servidor: <?= h($maxSubida) ?>).</p>
   </form>
-</div>
-
-<?php if (!$lista): ?><div class="note">Aún no hay fotos.</div><?php else: ?>
-<div class="biblioteca">
-<?php foreach ($lista as $m): $usos = usos_medio((int)$m['id']); ?>
-  <figure>
-    <a href="<?= h(media_url($m['archivo'])) ?>" target="_blank" rel="noopener"><img src="<?= h(media_url($m['miniatura'])) ?>" alt="<?= h($m['alt']) ?>" loading="lazy"></a>
-    <figcaption>
-      <span class="mini muted"><?= (int)$m['ancho'] ?>×<?= (int)$m['alto'] ?> · <?= round($m['bytes'] / 1024) ?> KB · <?= $usos ? "en uso ({$usos})" : 'sin usar' ?></span>
-      <form method="post" style="display:flex;gap:4px;margin-top:6px"><?= campo_csrf() ?><input type="hidden" name="accion" value="alt"><input type="hidden" name="mid" value="<?= (int)$m['id'] ?>">
-        <input class="field" name="alt" value="<?= h($m['alt']) ?>" placeholder="Descripción" style="padding:5px 7px;font-size:12px" aria-label="Descripción de la foto">
-        <button class="btn btnline" style="padding:5px 8px" type="submit">OK</button></form>
-      <?php if (!$usos && puede_publicar()): ?>
-      <form method="post" onsubmit="return confirm('¿Eliminar esta foto definitivamente?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="borrar"><input type="hidden" name="mid" value="<?= (int)$m['id'] ?>">
-        <button class="enlace-borrar" type="submit">Eliminar</button></form>
-      <?php endif; ?>
-    </figcaption>
-  </figure>
+</details>
+<style>
+.med-carpetas{display:grid;gap:8px}
+.med-carpeta{border:1px solid var(--edge);border-radius:9px;background:#fff;min-width:0}
+.med-carpeta>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none}
+.med-carpeta>summary::-webkit-details-marker{display:none}
+.med-carpeta>summary::after{content:'›';font-size:24px;color:#555;line-height:1;transform:rotate(90deg);margin-left:auto}
+.med-carpeta[open]>summary::after{transform:rotate(-90deg)}
+.med-folder{width:23px;height:23px;flex:0 0 23px;color:#a2731b}
+.med-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:14px}
+.med-name small{display:block;font-weight:400;color:#777;font-size:12px}
+.med-count{font-size:12px;color:#666;white-space:nowrap}
+.med-cuerpo{padding:12px;border-top:1px solid var(--edge)}
+.med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;align-items:start}
+.med-mini{margin:0;min-width:0}
+.med-preview{display:block;background:#eee;border-radius:6px;overflow:hidden}
+.med-preview img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.med-opciones{font-size:12px;margin-top:3px}
+.med-opciones>summary{cursor:pointer;color:#555}
+.med-opciones .field{padding:6px;font-size:12px}
+.med-opciones .btn{font-size:12px;padding:6px;margin-top:5px}
+.med-opciones .mini{overflow-wrap:anywhere;margin:5px 0}
+.med-mas{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.med-carpeta[hidden],.med-mas [hidden]{display:none!important}
+@media(min-width:760px){.med-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+<?php if (!$carpetas): ?><div class="note">Aún no hay fotos.</div><?php else: ?>
+<div class="panel" style="margin-bottom:12px"><label class="label" for="medBuscar">Buscar carpeta</label><input class="field" id="medBuscar" type="search" placeholder="Nombre de actividad, noticia o categoría…" autocomplete="off"></div>
+<div class="med-carpetas" data-tour="med-carpetas">
+<?php foreach($carpetas as $id=>$carp): $id=(string)$id; $abierta=$abrir===$id; $total=count($carp['ids']); $pag=$abierta?min($paginaInicial,(int)ceil($total/MEDIOS_LOTE)):1; $mostradas=$abierta?min($pag*MEDIOS_LOTE,$total):0; ?>
+  <details class="med-carpeta" id="carpeta-<?= h($id) ?>" data-carpeta="<?= h($id) ?>" data-pagina="<?= $abierta?$pag:0 ?>" data-total="<?= $total ?>" <?= $abierta?'open':'' ?>>
+    <summary>
+      <svg class="med-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="med-name"><?= h($carp['nombre']) ?><small><?= h($carp['categoria']) ?><?= $carp['fecha'] ? ' · '.h($carp['fecha']) : '' ?></small></span>
+      <span class="med-count"><?= $total ?> <?= $total===1?'foto':'fotos' ?></span>
+    </summary>
+    <div class="med-cuerpo">
+      <div class="med-grid"><?php if($abierta) echo medios_lote($pdo,$carp['ids'],$usos,$id,$pag); ?></div>
+      <div class="med-mas">
+        <span class="mini muted med-estado" aria-live="polite"><?= $abierta ? "$mostradas de $total fotos (página $pag)" : '' ?></span>
+        <button type="button" class="btn btnline med-cargar" <?= $abierta&&$mostradas===$total?'hidden':'' ?>><?= $abierta?'Ver más':'Ver fotos' ?></button>
+        <?php if($abierta && $pag>1): ?><a class="mini" href="?abrir=<?= h($id) ?>&pagina=<?= $pag-1 ?>#carpeta-<?= h($id) ?>">Lote anterior</a><?php endif; ?>
+        <noscript><a href="?abrir=<?= h($id) ?>&pagina=<?= $abierta?min($pag+1,(int)ceil($total/MEDIOS_LOTE)):1 ?>#carpeta-<?= h($id) ?>">Ver fotos / siguiente lote</a></noscript>
+      </div>
+    </div>
+  </details>
 <?php endforeach; ?>
 </div>
+<p class="note" id="medVacio" hidden>No se encontraron carpetas.</p>
+<script src="medios-carpetas.js?v=<?= (int)@filemtime(__DIR__.'/medios-carpetas.js') ?>" defer></script>
 <?php endif; ?>
 <?php pie();
