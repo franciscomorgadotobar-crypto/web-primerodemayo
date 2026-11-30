@@ -525,3 +525,52 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 /* Home móvil: conservar Así fue y solo dos recuadros secundarios. */
 @media (max-width:900px){.hero .tile-fila{display:none}}
+
+/* El Andén · reproductor compacto en la barra utilitaria; no altera el menú principal. */
+.anden-barra{display:flex;align-items:center;gap:4px;border-right:1px solid #444;padding-right:10px;margin-right:4px;min-width:0}
+.util-acciones .anden-silbato{padding:2px;min-width:36px;min-height:36px;justify-content:center;position:relative}
+.anden-silbato img{display:block;width:32px;height:32px;flex:none}
+.anden-silbato.sonando::after{content:"";position:absolute;inset:1px;border:1px solid #e3000f;border-radius:50%;animation:andenPulso 1.8s ease-out infinite}
+@keyframes andenPulso{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.util-acciones .anden-acceso{padding:3px 5px;gap:8px;text-align:left;text-transform:none;min-width:0;color:#fff}
+.anden-texto{display:grid;gap:1px;min-width:0}
+.anden-texto strong{font-family:var(--display);font-size:1.05rem;line-height:1;text-transform:uppercase;letter-spacing:.04em}
+.anden-texto small{font-size:.64rem;color:#ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;letter-spacing:0}
+.anden-mas{font-size:1.25rem;color:#ddd;line-height:1}
+.anden-portada{background:var(--negro);color:#fff;padding:32px 0;border-bottom:4px solid var(--rojo)}
+.anden-portada .migas{font-size:.8rem;color:#bbb;margin-bottom:20px}
+.anden-identidad{display:flex;align-items:center;gap:20px}
+.anden-identidad img{width:88px;height:88px;flex:none}
+.anden-identidad h1{font-family:var(--display);font-size:clamp(3.2rem,8vw,5.8rem);font-weight:800;text-transform:uppercase;line-height:.9;margin:0}
+.anden-identidad p{font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;margin-top:8px;font-size:.85rem}
+.anden-intro{color:#ddd;margin-top:20px;max-width:700px}
+.anden-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start}
+.anden-reproductor{background:var(--negro);color:#fff;border-radius:var(--radio);overflow:hidden}
+.anden-ahora{padding:22px;display:grid;gap:5px}
+.anden-ahora span{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#ff525c}
+.anden-ahora h2{font-family:var(--display);font-size:2rem;text-transform:uppercase;line-height:1.1}
+.anden-ahora p{color:#ccc;font-size:.9rem}
+.anden-media{width:100%;aspect-ratio:16/9;min-height:200px;background:#191919;position:relative;display:grid;place-items:center}
+.anden-media iframe,.anden-media>#andenYT{position:absolute;inset:0;width:100%;height:100%;border:0}
+.anden-media audio{width:95%}
+.anden-iniciar{width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:10px;color:white;padding:20px}
+.anden-iniciar img{width:84px;height:84px}
+.anden-iniciar strong{font-family:var(--display);font-size:1.6rem;text-transform:uppercase}
+.anden-iniciar small{font-size:.8rem;color:#ccc}
+.anden-controles{padding:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.anden-controles .btn-borde{border-color:#777;color:white}
+.anden-youtube{display:block;text-align:center;font-size:.78rem;color:#ccc;padding:0 12px 18px;text-decoration:underline}
+.anden-seleccion .seccion-cab{margin-bottom:8px}
+.anden-seleccion>p{font-size:.88rem;color:var(--texto-suave);margin-bottom:16px}
+.anden-lista{display:grid;gap:8px}
+.anden-lista button{display:flex;align-items:center;gap:12px;text-align:left;padding:9px;border:1px solid var(--gris-2);border-radius:var(--radio);min-width:0;background:#fff}
+.anden-lista button:hover,.anden-lista button.actual{border-color:var(--rojo);box-shadow:inset 3px 0 var(--rojo)}
+.anden-lista img{width:110px;height:auto;aspect-ratio:16/9;object-fit:cover;background:#eee;flex:none}
+.anden-lista button>span:nth-child(2){flex:1;min-width:0;display:grid;gap:3px}
+.anden-lista strong{font-weight:700;overflow-wrap:anywhere}
+.anden-lista small{color:var(--texto-suave);font-size:.72rem}
+.anden-lista button>span:last-child{color:var(--rojo);font-size:1.4rem}
+@media(max-width:900px){.anden-layout{grid-template-columns:1fr;gap:24px}}
+@media(max-width:640px){.barra-util .contenedor{padding:0 8px;gap:0}.util-acciones{gap:3px;max-width:100%}.util-acciones .btn-agenda,.util-acciones .btn-socio{padding:6px 8px;font-size:.68rem}.anden-barra{gap:0;padding-right:4px;margin-right:1px}.anden-texto small{display:none}.anden-texto strong{font-size:.94rem}.util-acciones .anden-acceso{padding:4px 3px;gap:3px}.anden-identidad img{width:64px;height:64px}.anden-identidad{gap:12px}.anden-identidad p{font-size:.65rem;letter-spacing:.07em}.anden-controles .btn{font-size:.85rem;padding:8px 12px}}
+@media(max-width:350px){.anden-mas{display:none}.util-acciones .btn-agenda,.util-acciones .btn-socio{padding:6px 5px}.anden-silbato img{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.anden-silbato.sonando::after{animation:none}}
