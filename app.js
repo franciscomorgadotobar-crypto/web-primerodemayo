@@ -466,14 +466,19 @@
     await copiarPublicacion(url);
   });
 
+  function galeriaDetalle(item) {
+    const fotos = (item.galeria || []).filter(f => f && f.url);
+    return fotos.length ? `<section class="detalle-galeria" aria-label="Galería de imágenes"><h2>Galería de imágenes</h2>${galeriaHtml(fotos, item)}</section>` : "";
+  }
+
   function detalleExpo(id) {
     const e = EXPOS.find((x) => x.id === id);
     if (!e) return null;
     return `${bannerPublicacion(e.titulo, e.sub, "f-via", '<a href="#/exposiciones">Exposiciones</a>', e.desde && e.hasta ? `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}` : "")}
-      <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa">${fotoDetalle(e)}${botonesCompartir("exposicion", e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}${galeriaHtml(e.galeria, e)}</div>
-        <div>${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["entrada", e.entrada]])}
-          ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>
+      <section class="seccion"><div class="contenedor detalle-publicacion" id="detalle">
+        <div class="prosa">${fotoDetalle(e)}${botonesCompartir("exposicion", e)}${e.cuerpo ? parrafos(e.cuerpo) : `<p>${esc(e.desc)}</p><p>Exposición en ${esc(e.sala)}. ${esc(e.entrada)}.</p>`}</div>
+        <div class="detalle-lateral">${meta([["reloj", e.horario], ["lugar", e.sala], ["cal", `${fmt(d(e.desde))} — ${fmt(d(e.hasta))}`], ["entrada", e.entrada]])}
+          ${TICKETS_HABILITADOS && e.reserva ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="expo:${e.id}">Reservar ticket</button>` : ""}</div>${galeriaDetalle(e)}
       </div></section>`;
   }
   function detalleAct(id) {
@@ -481,17 +486,17 @@
     if (!a) return null;
     const historica = a.dia && d(a.dia) < HOY;
     return `${bannerPublicacion(a.titulo, a.subtitulo || a.tipo, "f-estrella", historica ? '<a href="#/actividades">Así fue</a>' : '<a href="#/actividades">Actividades y talleres</a>', a.dia ? (historica ? mesAnio(d(a.dia)) : fmt(d(a.dia))) : "")}
-      <section class="seccion"><div class="contenedor" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px" id="detalle">
-        <div class="prosa">${fotoDetalle(a)}${botonesCompartir("actividad", a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}${galeriaHtml(a.galeria, a)}</div>
-        <div>${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
-          ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>
+      <section class="seccion"><div class="contenedor detalle-publicacion" id="detalle">
+        <div class="prosa">${fotoDetalle(a)}${botonesCompartir("actividad", a)}${a.cuerpo ? parrafos(a.cuerpo) : `<p>${esc(a.desc)}</p>`}</div>
+        <div class="detalle-lateral">${meta([["cal", textoFecha(a)], ["reloj", horaTxt(a)], ["lugar", a.lugar]])}
+          ${TICKETS_HABILITADOS && a.inscripcion ? `<button class="btn btn-rojo" style="margin-top:18px" data-reservar="act:${a.id}">Inscribirme</button>` : ""}</div>${galeriaDetalle(a)}
       </div></section>`;
   }
   function detalleNoticia(id) {
     const n = NOTICIAS.find((x) => x.id === id);
     if (!n) return null;
     return `${bannerPublicacion(n.titulo, n.subtitulo || "", "f-gris", '<a href="#/noticias">Noticias</a>', n.fecha ? fmt(d(n.fecha)) : "")}
-      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}${galeriaHtml(n.galeria, n)}</div></div></section>`;
+      <section class="seccion"><div class="contenedor detalle-publicacion detalle-sin-meta"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}</div>${galeriaDetalle(n)}</div></section>`;
   }
 
   function detalleEducacion(id) {
@@ -499,7 +504,7 @@
     if (!e) return null;
     const externa = e.ruta && e.ruta !== "#/educacion" && /^(#\/[a-z0-9-]*|https?:\/\/)/i.test(e.ruta);
     return `${bannerPublicacion(e.titulo, e.subtitulo || e.tipo, "f-via", '<a href="#/educacion">Educación</a>')}
-      <section class="seccion"><div class="contenedor"><div class="prosa">${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${galeriaHtml(e.galeria, e)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div></div></section>`;
+      <section class="seccion"><div class="contenedor detalle-publicacion detalle-sin-meta"><div class="prosa">${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div>${galeriaDetalle(e)}</div></section>`;
   }
 
   // ---------- Router ----------
