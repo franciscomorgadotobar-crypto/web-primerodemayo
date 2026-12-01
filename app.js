@@ -49,7 +49,8 @@
 
   // Eventos y días cerrados: api/datos.php o, de respaldo, datos-agenda.js (compartido con /agendar)
   const ACTIVIDADES = window.CCPM_AGENDA.actividades;
-  const horaTxt = (a) => (a.hora ? `${a.hora}${a.horaFin ? "–" + a.horaFin : ""} h` : "Horario por confirmar");
+  const horaTxt = (a) => (a.hora ? `${a.hora}${a.horaFin ? "–" + a.horaFin : ""} h` : "");
+  const fechaHoraTxt = (a) => [textoFecha(a), horaTxt(a)].filter(Boolean).join(" · ");
 
   const EDUCACION_RESPALDO = [
     { titulo: "Recorridos para comunidades", desc: "Visitas mediadas para colegios, juntas de vecinos, sindicatos y organizaciones sociales.", tipo: "Visitas mediadas", ruta: "#/contacto" },
@@ -260,7 +261,7 @@
       // Cuadros chicos: van rotando entre categorías (exposición, actividad, noticia, así fue).
       const cuadro = {
         expo: (e, franja = false) => `<a class="tile f-sombra" href="/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo", franja)}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
-        act: (a, franja = false) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella", franja)}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(textoFecha(a))} · ${esc(horaTxt(a))}</p></a>`,
+        act: (a, franja = false) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella", franja)}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(fechaHoraTxt(a))}</p></a>`,
         noticia: (n, franja = false) => `<a class="tile f-sombra" href="/noticia/${esc(n.id)}">${fondoTile(n, "f-gris", franja)}<span class="etiqueta" style="background:#0b0b0b">Noticia</span><h3>${esc(n.titulo)}</h3><p>${n.fecha ? esc(fmt(d(n.fecha))) : ""}</p></a>`,
         educa: (e, franja = false) => `<a class="tile f-sombra" href="${esc(rutaEducacion(e))}">${fondoTile(e, "f-via", franja)}<span class="etiqueta" style="background:#0b0b0b">Educación</span><h3>${esc(e.titulo)}</h3><p>${esc(e.tipo || "")}</p></a>`,
         pasada: (a, franja = false) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-gris", franja)}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
@@ -1035,7 +1036,7 @@
     let h = `<h3>${DIAS[f.getDay()]} ${fmt(f)}</h3>`;
     if (estaCerrado(f)) h += `<p class="vacio">El centro permanece cerrado este día.</p>`;
     else if (!acts.length && !expos.length) h += `<p class="vacio">${f.getDay() === 1 ? "Los lunes las salas de exposición están cerradas." : "No hay actividades programadas este día."}</p>`;
-    h += acts.map((a) => `<div class="item-agenda"><span class="hora"${a.hora ? "" : ' style="font-size:.8rem;line-height:1.1"'}>${a.hora || "Hora por confirmar"}</span><div><b>${esc(a.titulo)}</b><small>${esc(a.tipo)}${a.lugar ? " · " + esc(a.lugar) : ""}</small><br>
+    h += acts.map((a) => `<div class="item-agenda${a.hora ? "" : " sin-hora"}">${a.hora ? `<span class="hora">${esc(a.hora)}</span>` : ""}<div><b>${esc(a.titulo)}</b><small>${esc(a.tipo)}${a.lugar ? " · " + esc(a.lugar) : ""}</small><br>
       <a href="/actividad/${a.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && a.inscripcion ? ` · <button type="button" data-reservar="act:${a.id}" data-fecha="${iso(f)}">Inscribirme</button>` : ""}</div></div>`).join("");
     if (expos.length) h += `<h3 style="margin-top:20px">Exposiciones abiertas</h3>` + expos.map((e) => `<div class="item-agenda"><span class="hora" style="font-size:1rem">10–19</span><div><b>${esc(e.titulo)}</b><small>${esc(e.sala)}</small><br>
       <a href="/exposicion/${e.id}" style="font-size:.82rem;font-weight:700">Ver más</a>${TICKETS_HABILITADOS && e.reserva ? ` · <button type="button" data-reservar="expo:${e.id}" data-fecha="${iso(f)}">Reservar</button>` : ""}</div></div>`).join("");

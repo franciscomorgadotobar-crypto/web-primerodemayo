@@ -55,3 +55,15 @@ test('Así fue alterna el inicio entre visitas y admite todo el historial sin pe
   assert.match(source,/archivoHero\.slice\(0,6\)/);
   assert.match(source,/"Así fue", 4, true\)/);
 });
+
+test('Las actividades sin hora muestran solo la fecha, sin texto de horario pendiente',()=>{
+  const start=source.indexOf('  const horaTxt =');
+  const end=source.indexOf('\n',source.indexOf('  const fechaHoraTxt =',start));
+  assert(start>=0&&end>start);
+  const f=vm.runInNewContext(source.slice(start,end)+'\n({horaTxt,fechaHoraTxt})',{textoFecha:()=> '13 de diciembre, 2026'});
+  assert.equal(f.horaTxt({hora:''}),'');
+  assert.equal(f.fechaHoraTxt({hora:''}),'13 de diciembre, 2026');
+  assert.equal(f.fechaHoraTxt({hora:'20:00',horaFin:'22:00'}),'13 de diciembre, 2026 · 20:00–22:00 h');
+  assert.equal(f.horaTxt({hora:'20:00'}),'20:00 h');
+  assert.doesNotMatch(source,/Horario por confirmar|Hora por confirmar/);
+});

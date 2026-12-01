@@ -14,7 +14,7 @@ Sitio web del **Centro Cultural Primero de Mayo**. Es HTML/CSS/JS estático, sin
   - Páginas en el objeto `PAGINAS` (rutas con hash: `#/exposiciones`, `#/actividades`, `#/centro`, etc.).
   - `TICKETS_HABILITADOS` y `TIENDA_HABILITADA` están en `false`: tickets y tienda ocultos. No reactivar sin instrucción expresa. La cafetería fue eliminada.
 - `datos-agenda.js` — **eventos (`actividades`) y días cerrados (`cerrados`, `MM-DD`)**, compartidos por el sitio y por `/agendar`.
-  Evento: `dia: "AAAA-MM-DD"`; `hora: ""` = "Horario por confirmar" (en `/agendar` ocupa el día completo); `horaFin` opcional; `cat` ∈ `actividades | musica | eventos`.
+  Evento: `dia: "AAAA-MM-DD"`; `hora: ""` = no mostrar texto ni icono de horario en la web pública (en `/agendar` ocupa el día completo); `horaFin` opcional; `cat` ∈ `actividades | musica | eventos`.
 - `agendar/` — página pública de solicitud de espacios (`culturasanbernardo.cl/agendar/`), con disponibilidad en vivo.
   - Bloques: mañana 09–13, tarde 14–18, noche 19–22 (definidos en `agendar/agendar.js` y `agendar/api/_comun.php`; mantener iguales).
   - Ocupado = evento de `datos-agenda.js` o solicitud **aprobada**. Las pendientes no bloquean.

@@ -244,6 +244,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .cal-lista{margin-top:22px}
 .cal-lista h3{font-family:var(--display);text-transform:uppercase;font-size:1.2rem;margin-bottom:10px;border-bottom:2px solid var(--negro);padding-bottom:6px}
 .item-agenda{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--gris-2)}
+.item-agenda.sin-hora{grid-template-columns:minmax(0,1fr)}
 .item-agenda .hora{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--rojo)}
 .item-agenda b{display:block;line-height:1.2}
 .item-agenda small{color:var(--texto-suave)}
