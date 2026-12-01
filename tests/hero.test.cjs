@@ -32,3 +32,26 @@ test('La vía llega a los bordes y el tren entra y sale completamente en siete s
   assert.match(css,/@keyframes viaContinua\s*\{\s*from\{transform:translate3d\(-100%,0,0\)\}\s*to\{transform:translate3d\(100cqw,0,0\)\}/);
   assert.doesNotMatch(css,/\.hero-rota\[data-rota="asi"\] \.loco\{animation-duration:/);
 });
+
+test('Así fue alterna el inicio entre visitas y admite todo el historial sin perder actividades',()=>{
+  const start=source.indexOf('  function ordenAsiFue(');
+  const end=source.indexOf('  const ordenesAsiFue',start);
+  assert(start>=0&&end>start);
+  const ordenar=vm.runInNewContext(source.slice(start,end)+'\nordenAsiFue');
+  const lista=Array.from({length:12},(_,i)=>({id:String(i+1)}));
+  const ids=a=>Array.from(a,x=>x.id);
+  let previo=[], vistos=new Set();
+  for(let v=0;v<12;v++){
+    const actual=ids(ordenar(lista,previo,'',()=>0.42));
+    assert.equal(new Set(actual).size,lista.length);
+    assert.notEqual(actual[0],previo[0]);vistos.add(actual[0]);previo=actual;
+  }
+  assert.equal(vistos.size,lista.length);
+  const otro=ids(ordenar(lista,[],previo[0],()=>0.42));
+  assert.notEqual(otro[0],previo[0]);
+  assert.deepEqual(ids(ordenar([{id:'a'}],['a'],'a')),['a']);
+  assert.equal(ordenar([],['a']).length,0);
+  assert.deepEqual(ids(ordenar([{id:'b'},{id:'c'}],['a','b'])).sort(),['b','c']);
+  assert.match(source,/archivoHero\.slice\(0,6\)/);
+  assert.match(source,/"Así fue", 4, true\)/);
+});

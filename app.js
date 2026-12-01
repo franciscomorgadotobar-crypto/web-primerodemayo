@@ -150,8 +150,8 @@
     `<section class="seccion ${opts.clase || ""}"><div class="contenedor">
       <div class="seccion-cab"><h2 class="titulo">${esc(titulo)}</h2><div class="seccion-acciones">${opts.carrusel ? `<div class="carrusel-controles" aria-label="Navegación de ${esc(titulo)}"><button type="button" class="carrusel-flecha" data-carrusel-dir="-1" aria-label="Anterior en ${esc(titulo)}" disabled>‹</button><button type="button" class="carrusel-flecha" data-carrusel-dir="1" aria-label="Siguiente en ${esc(titulo)}">›</button></div>` : ""}${opts.link ? `<a class="ver-todo" href="${opts.link}">${opts.linkTxt || "Ver todos"}</a>` : ""}</div></div>
       ${contenido}</div></section>`;
-  const carruselHome = (tarjetas, nombre, columnas) =>
-    `<div class="carrusel-home" data-carrusel data-columnas="${columnas}" role="region" aria-label="${esc(nombre)}" tabindex="0">${tarjetas.join("")}</div>`;
+  const carruselHome = (tarjetas, nombre, columnas, auto = false) =>
+    `<div class="carrusel-home" data-carrusel data-columnas="${columnas}"${auto ? ' data-carrusel-auto="7000"' : ""} role="region" aria-label="${esc(nombre)}" tabindex="0">${tarjetas.join("")}</div>`;
   const banner = (titulo, texto, fondo = "f-via", migas = "") =>
     `<section class="banner"><div class="fondo ${fondo} f-sombra"></div><div class="contenedor">
       <p class="migas"><a href="#/">Inicio</a> / ${migas || esc(titulo)}</p>
@@ -182,8 +182,40 @@
   }
   const VIA_LOCO = `<span class="rota-via" aria-hidden="true"><span class="loco"><span class="vagon vagon-1"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M5 3h4v3H5zm6 0h4v3h-4zm6 0h3v3h-3z" class="ventanas"/></svg></span><span class="vagon vagon-2"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M6 2.5v4m6-4v4m6-4v4" class="divisiones"/></svg></span><span class="vagon vagon-3"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M5 3h4v3H5zm6 0h4v3h-4zm6 0h3v3h-3z" class="ventanas"/></svg></span><span class="vagon vagon-4"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M6 2.5v4m6-4v4m6-4v4" class="divisiones"/></svg></span><span class="vagon vagon-5"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M5 3h4v3H5zm6 0h4v3h-4zm6 0h3v3h-3z" class="ventanas"/></svg></span><span class="vagon vagon-6"><svg viewBox="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="22" height="7" rx="1"/><rect x="0" y="8" width="24" height="1.2"/><circle cx="5" cy="10" r="1.7"/><circle cx="19" cy="10" r="1.7"/><path d="M6 2.5v4m6-4v4m6-4v4" class="divisiones"/></svg></span><span class="locomotora"><svg viewBox="0 0 26 12" aria-hidden="true"><rect x="0" y="1" width="7" height="7" rx="1"/><rect x="7" y="3" width="14" height="5" rx="2"/><rect x="16.5" y="0" width="3" height="3.5"/><polygon points="21,7 25.5,10.5 21,10.5"/><rect x="0" y="8" width="22" height="1.6"/><circle cx="3.5" cy="10.4" r="1.6"/><circle cx="9.5" cy="10.4" r="1.6"/><circle cx="15.5" cy="10.4" r="1.6"/></svg></span></span></span>`;
   const fotoDe = (o) => (o && (o.imgPortada || o.img || (o.galeria && o.galeria[0]))) || null;
-  // Actividades realizadas, de la más reciente a la más antigua; primero las que tienen foto.
-  const realizadas = () => { const p = pasadas(); return p.filter(fotoDe).concat(p.filter((a) => !fotoDe(a))); };
+  // En el Home, todo el historial publicado y visible participa sin prioridad por fecha.
+  // Guardamos únicamente el orden de IDs localmente para que cada entrada
+  // avance por el historial, incluso tras recargar, sin repetir el primer registro.
+  const realizadas = () => pasadas().filter(a => !a.ocultar_asifue);
+  function ordenAsiFue(lista, anterior = [], evitar = "", azar = Math.random) {
+    const porId = new Map(lista.map(a => [String(a.id), a]));
+    const ids = Array.from(porId.keys());
+    const previos = Array.isArray(anterior) ? [...new Set(anterior.map(String))].filter(id => porId.has(id)) : [];
+    let orden = previos.length ? previos.slice(1).concat(previos[0]) : [];
+    const nuevos = ids.filter(id => !orden.includes(id));
+    for (let i = nuevos.length - 1; i > 0; i--) {
+      const j = Math.floor(azar() * (i + 1));
+      [nuevos[i], nuevos[j]] = [nuevos[j], nuevos[i]];
+    }
+    orden = orden.concat(nuevos);
+    // No repetir el primer registro anterior ni el de la otra sección si hay alternativas.
+    const anteriorPrimero = previos[0];
+    const mejor = orden.findIndex(id => id !== anteriorPrimero && id !== evitar);
+    const alternativo = orden.findIndex(id => id !== anteriorPrimero);
+    const indice = mejor >= 0 ? mejor : alternativo;
+    if (indice > 0) orden = orden.slice(indice).concat(orden.slice(0, indice));
+    return orden.map(id => porId.get(id));
+  }
+  const ordenesAsiFue = {};
+  function seleccionarAsiFue(lista, bloque, evitar = "") {
+    const llave = "ccpm-asi-fue-orden-v1-" + bloque;
+    let anterior = ordenesAsiFue[bloque] || [];
+    try { const guardado = JSON.parse(localStorage.getItem(llave) || "null"); if (Array.isArray(guardado)) anterior = guardado; } catch (_) {}
+    const orden = ordenAsiFue(lista, anterior, evitar);
+    const ids = orden.map(a => String(a.id));
+    ordenesAsiFue[bloque] = ids;
+    try { localStorage.setItem(llave, JSON.stringify(ids)); } catch (_) {}
+    return orden;
+  }
   const proximasActs = () => ACTIVIDADES.slice().sort((a, b) => proximaFecha(a) - proximaFecha(b)).filter((a) => proximaFecha(a) >= HOY);
 
   const PAGINAS = {
@@ -198,8 +230,10 @@
           ${exclusiva && normal ? `<source media="(min-width: 901px)" srcset="${esc(exclusiva.url)}">` : ""}
           <img src="${esc(ft.url)}" alt="" loading="lazy"></picture>`;
       };
-      const archivo = realizadas().filter((a) => !a.ocultar_asifue);
-      const asiFue = archivo[0];
+      const historial = realizadas();
+      const archivoHero = seleccionarAsiFue(historial, "tren");
+      const archivo = seleccionarAsiFue(historial, "tarjetas", String(archivoHero[0]?.id || ""));
+      const asiFue = archivoHero[0];
       const expos = vig.length ? vig : EXPOS.filter((e) => e.futura);
       const dest = expos.find((e) => e.destacada) || expos[0];
 
@@ -209,7 +243,7 @@
         const fotos = elegidas.length ? elegidas : [fotoDe(a)].filter(Boolean);
         return fotos.filter((f,i,l) => f && f.url && l.findIndex(x => x && x.url === f.url) === i).slice(0,3);
       };
-      const diaposAsi = archivo.slice(0,6).map((a,i) => {
+      const diaposAsi = archivoHero.slice(0,6).map((a,i) => {
         const fs = fotosDe(a);
         return `<a class="tile f-sombra diapo${i ? "" : " activa"}" href="/actividad/${esc(a.id)}"${i ? ' tabindex="-1" aria-hidden="true"' : ""}>
           <div class="asi-fondos" aria-hidden="true">${fs.length ? fs.map((f,j) => `<img class="asi-foto${j ? "" : " visible"}" src="${esc(f.url)}" alt="" decoding="async">`).join("") : `<div class="fondo ${FONDOS[i % FONDOS.length]}"></div>`}</div>
@@ -263,7 +297,7 @@
       </div></section>` : ""}
       ${mostrarHome("exposiciones") && expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
       ${mostrarHome("actividades") && proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
-      ${mostrarHome("asi_fue") && archivo.length ? sec(seccion("Así fue", carruselHome(archivo.map((a, i) => tarjetaAct({...a, inscripcion: false, img: a.img || fotoDe(a)}, i)), "Así fue", 4), { clase: "gris", carrusel: true })) : ""}
+      ${mostrarHome("asi_fue") && archivo.length ? sec(seccion("Así fue", carruselHome(archivo.map((a, i) => tarjetaAct({...a, inscripcion: false, img: a.img || fotoDe(a)}, i)), "Así fue", 4, true), { clase: "gris", carrusel: true })) : ""}
       ${mostrarHome("educacion") && EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
       ${mostrarHome("noticias") && NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}`;
     },
@@ -527,12 +561,16 @@
   function iniciarCarruseles() {
     $$("[data-carrusel]", app).forEach((pista) => {
       const fichas = $$(".tarjeta", pista);
-      const controles = $$("[data-carrusel-dir]", pista.closest(".seccion"));
-      let pagina = 0;
+      const seccionPista = pista.closest(".seccion");
+      const controles = $$("[data-carrusel-dir]", seccionPista);
+      const auto = pista.hasAttribute("data-carrusel-auto");
+      let pagina = 0, pausaAuto = SIN_MOV, puntero = false;
+      let pausaBoton = null;
+      const totalPaginas = () => Math.max(1, Math.ceil(fichas.length / porPagina()));
       const porPagina = () => window.innerWidth <= 640 ? 1 : window.innerWidth <= 900 ? 2 : 4;
       const actualizar = () => {
         const cantidad = porPagina();
-        const total = Math.max(1, Math.ceil(fichas.length / cantidad));
+        const total = totalPaginas();
         pagina = Math.min(pagina, total - 1);
         fichas.forEach((ficha, i) => {
           const visible = i >= pagina * cantidad && i < (pagina + 1) * cantidad;
@@ -543,11 +581,37 @@
         controles.forEach((boton) => {
           boton.disabled = boton.dataset.carruselDir === "-1" ? pagina === 0 : pagina >= total - 1;
         });
+        if (pausaBoton) pausaBoton.hidden = total < 2;
+      };
+      const actualizarPausa = () => {
+        if (pausaBoton) {
+          pausaBoton.textContent = pausaAuto ? "▶" : "Ⅱ";
+          pausaBoton.setAttribute("aria-label", pausaAuto ? "Reanudar rotación de Así fue" : "Pausar rotación de Así fue");
+          pausaBoton.title = pausaBoton.getAttribute("aria-label");
+        }
       };
       controles.forEach((boton) => boton.addEventListener("click", () => {
+        if (auto) { pausaAuto = true; actualizarPausa(); }
         pagina += Number(boton.dataset.carruselDir);
         actualizar();
       }));
+      if (auto && fichas.length > 1) {
+        pausaBoton = document.createElement("button");
+        pausaBoton.type = "button"; pausaBoton.className = "carrusel-flecha carrusel-pausa";
+        $(".carrusel-controles", seccionPista).append(pausaBoton);
+        actualizarPausa();
+        pausaBoton.addEventListener("click", () => { pausaAuto = !pausaAuto; actualizarPausa(); });
+        seccionPista.addEventListener("mouseenter", () => { puntero = true; });
+        seccionPista.addEventListener("mouseleave", () => { puntero = false; });
+        pista.addEventListener("touchstart", () => { pausaAuto = true; actualizarPausa(); }, {passive:true});
+        rotaTimers.push(setInterval(() => {
+          if (pausaAuto || puntero || document.hidden || !pista.isConnected || seccionPista.contains(document.activeElement) || totalPaginas() < 2) return;
+          const rect = pista.getBoundingClientRect();
+          if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+          pagina = (pagina + 1) % totalPaginas();
+          actualizar();
+        }, Number(pista.dataset.carruselAuto) || 7000));
+      }
       pista.addEventListener("keydown", (e) => {
         if (e.target.closest("a,button,input,select,textarea")) return;
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
