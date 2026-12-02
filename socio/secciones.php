@@ -19,7 +19,7 @@ cabecera('Secciones del Home', 'secciones');
 ?>
 <div class="pageHeading"><div><div class="eyebrow">Configuración · acceso privado</div><h1>Secciones del Home</h1><p class="muted">Elige qué bloques aparecen en la portada pública y si se muestra El Andén.</p></div></div>
 <div class="panel">
-  <p class="muted">Ocultar un bloque no elimina ni archiva sus publicaciones. El menú, las páginas de detalle y los accesos directos siguen disponibles. Los bloques sin publicaciones no se muestran aunque estén habilitados. Al ocultar El Andén también se desactiva su apartado musical.</p>
+  <p class="muted">Al ocultar una categoría, sus publicaciones dejan de aparecer tanto en su sección del Home como en el carrusel principal. Esto no elimina ni archiva sus publicaciones. El menú, las páginas de detalle y los accesos directos siguen disponibles. Los bloques sin publicaciones no se muestran aunque estén habilitados. Al ocultar El Andén también se desactiva su apartado musical.</p>
   <form method="post" style="margin-top:20px">
     <?= campo_csrf() ?>
     <input type="hidden" name="accion" value="guardar">
