@@ -199,7 +199,17 @@ function validar_contenido_editorial(string $tipo, string $titulo, array $campos
     return [$nuevos, $errores];
 }
 
+function evento_vinculado_interno(PDO $pdo, int $id): bool {
+    if (!$id) return false;
+    $st = $pdo->prepare("SELECT 1 FROM evento_material em JOIN archivo_carpetas a ON a.id=em.carpeta_id JOIN agenda_solicitudes s ON s.id=a.solicitud_id WHERE em.contenido_id=? AND s.interna=1 LIMIT 1");
+    $st->execute([$id]);
+    return (bool)$st->fetchColumn();
+}
+
 function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, string $cuerpo, array $nuevos, ?int $imagenId, array $gal, string $destino, array $u, int $id = 0, ?string $slugSolicitado = null): int {
+        if ($destino === 'publicado' && evento_vinculado_interno($pdo, $id)) {
+            throw new DomainException('Esta publicación está vinculada a una solicitud interna. Desmarca Evento interno antes de publicarla.');
+        }
         if ($tipo === 'exposicion' && $nuevos['destacada'] && $destino === 'publicado') {
             // Solo una exposición destacada en la portada
             $pdo->prepare("UPDATE contenidos SET datos = JSON_SET(datos, '$.destacada', false) WHERE tipo = 'exposicion' AND id <> ?")->execute([$id]);
