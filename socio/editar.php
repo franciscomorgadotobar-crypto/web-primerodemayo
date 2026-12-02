@@ -44,6 +44,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->beginTransaction();
                     $pdo->prepare("DELETE em FROM evento_material em LEFT JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE em.carpeta_id=? AND co.id IS NULL")->execute([$cid]);
                     $pdo->prepare("INSERT INTO evento_material (carpeta_id, contenido_id) VALUES (?, ?)")->execute([$cid,$id]);
+                    if (evento_vinculado_interno($pdo, $id) && $c['estado'] === 'publicado') {
+                        $pdo->rollBack();
+                        aviso('Retira primero la publicación del sitio para vincular una solicitud interna.', 'error');
+                        redirigir("editar.php?id={$id}{$vistaQuery}");
+                    }
                     $pdo->commit();
                     aviso('Material vinculado a esta actividad.');
                 } catch (PDOException $e) {
@@ -149,6 +154,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (count($elegidas) > 3) $errores[] = 'Selecciona como máximo tres fotos de portada.';
     }
 
+    if ($destino === 'publicado' && evento_vinculado_interno($pdo, $id)) {
+        $errores[] = 'Esta publicación está vinculada a una solicitud interna. Desmarca Evento interno antes de publicarla.';
+    }
     if ($errores) {
         // Conserva lo escrito para corregir
         $datos = $nuevos; $galeria = $gal;
