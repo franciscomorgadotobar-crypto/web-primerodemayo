@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 15;
+const ESQUEMA_VERSION = 16;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -363,6 +363,11 @@ function migrar(PDO $pdo): void {
         $actualizar = $pdo->prepare("UPDATE anden_canciones SET titulo=?, artista=? WHERE youtube_id=? AND tipo='youtube' AND titulo=?");
         $actualizar->execute(['Más Allá (Natural Session)','CIRO & Los A PASO LENTO','me064JElUW8','Selección local 02']);
         $actualizar->execute(['Dirigible (ft. KeyJaybeats) · Eterno Vigor','FatKais','M_YxgOf60j8','Selección local 03']);
+    }
+    if ($v < 16) {
+        if (!$pdo->query("SHOW COLUMNS FROM agenda_solicitudes LIKE 'interna'")->fetch()) {
+            $pdo->exec("ALTER TABLE agenda_solicitudes ADD COLUMN interna TINYINT(1) NOT NULL DEFAULT 0");
+        }
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
