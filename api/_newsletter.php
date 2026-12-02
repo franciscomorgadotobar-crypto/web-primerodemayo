@@ -31,7 +31,15 @@ function news_asunto_cartelera(): string {
 function cartelera_datos(): array {
     $hoy = date('Y-m-d');
     $hasta = date('Y-m-d', strtotime('+' . NEWS_DIAS_CARTELERA . ' days'));
-    $filas = db()->query("SELECT tipo, slug, titulo, datos FROM contenidos WHERE estado = 'publicado' AND tipo IN ('evento','exposicion')")->fetchAll();
+    // La privacidad de la solicitud prevalece incluso si un contenido quedó publicado.
+    $filas = db()->query("SELECT p.tipo, p.slug, p.titulo, p.datos FROM contenidos p
+        WHERE p.estado = 'publicado' AND p.tipo IN ('evento','exposicion')
+        AND NOT EXISTS (
+            SELECT 1 FROM evento_material em
+            JOIN archivo_carpetas a ON a.id=em.carpeta_id
+            JOIN agenda_solicitudes s ON s.id=a.solicitud_id
+            WHERE em.contenido_id=p.id AND s.interna=1
+        )")->fetchAll();
     $r = ['eventos' => [], 'expos' => [], 'proximas' => []];
     foreach ($filas as $c) {
         $d = json_decode($c['datos'], true) ?: [];
@@ -201,6 +209,21 @@ function news_crear_cartelera(string $clave): ?int {
     return news_crear_envio($clave, news_asunto_cartelera(), cartelera_texto($c), news_html_cartelera($c));
 }
 
+/* Una cartelera en cola puede haberse generado antes de marcar una solicitud interna.
+   Revisar sus enlaces antes de enviar cada copia pendiente; no reenviar las ya enviadas. */
+function news_cartelera_contiene_interno(PDO $pdo, string $texto, ?string $html): bool {
+    $st = $pdo->query("SELECT DISTINCT p.tipo, p.slug FROM contenidos p
+        JOIN evento_material em ON em.contenido_id=p.id
+        JOIN archivo_carpetas a ON a.id=em.carpeta_id
+        JOIN agenda_solicitudes s ON s.id=a.solicitud_id
+        WHERE s.interna=1 AND p.tipo IN ('evento','exposicion')");
+    foreach ($st->fetchAll() as $p) {
+        $ruta = ($p['tipo'] === 'evento' ? '/actividad/' : '/exposicion/') . $p['slug'];
+        if (str_contains($texto, $ruta) || str_contains($html ?? '', $ruta)) return true;
+    }
+    return false;
+}
+
 /* Envía la siguiente tanda pendiente. Devuelve cuántos quedan. */
 function news_procesar_cola(int $max = NEWS_TANDA): int {
     $pdo = db();
@@ -208,6 +231,12 @@ function news_procesar_cola(int $max = NEWS_TANDA): int {
         JOIN newsletter n ON n.id = c.suscriptor_id JOIN newsletter_envios e ON e.id = c.envio_id
         WHERE c.enviado IS NULL ORDER BY c.envio_id, n.id LIMIT " . (int)$max);
     foreach ($q->fetchAll() as $r) {
+        if ($r['estado'] === 'activo' && news_cartelera_contiene_interno($pdo, $r['cuerpo'], $r['html'])) {
+            $actual = cartelera_datos();
+            $r['cuerpo'] = cartelera_texto($actual);
+            $r['html'] = news_html_cartelera($actual);
+            $r['asunto'] = news_asunto_cartelera();
+        }
         $ok = $r['estado'] === 'activo' ? news_enviar($r, $r['asunto'], $r['cuerpo'], $r['html']) : false;
         $pdo->prepare("UPDATE newsletter_cola SET enviado = NOW(), ok = ? WHERE envio_id = ? AND suscriptor_id = ?")->execute([$ok ? 1 : 0, $r['envio_id'], $r['id']]);
         $pdo->prepare("UPDATE newsletter_envios SET " . ($ok ? 'enviados = enviados + 1' : 'fallidos = fallidos + 1') . " WHERE id = ?")->execute([$r['envio_id']]);
