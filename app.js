@@ -231,12 +231,12 @@
           ${exclusiva && normal ? `<source media="(min-width: 901px)" srcset="${esc(exclusiva.url)}">` : ""}
           <img src="${esc(ft.url)}" alt="" loading="lazy"></picture>`;
       };
-      const historial = realizadas();
+      const historial = mostrarHome("asi_fue") ? realizadas() : [];
       const archivoHero = seleccionarAsiFue(historial, "tren");
       const archivo = seleccionarAsiFue(historial, "tarjetas", String(archivoHero[0]?.id || ""));
       const asiFue = archivoHero[0];
       const expos = vig.length ? vig : EXPOS.filter((e) => e.futura);
-      const dest = expos.find((e) => e.destacada) || expos[0];
+      const dest = mostrarHome("exposiciones") ? (expos.find((e) => e.destacada) || expos[0]) : null;
 
       // Una tarjeta por actividad, con texto fijo y hasta tres fondos seleccionados.
       const fotosDe = (a) => {
@@ -256,9 +256,9 @@
         : dest ? `<a class="tile f-sombra" href="/exposicion/${esc(dest.id)}">${fondoTile(dest, "f-via")}
             <span class="etiqueta">${dest.futura ? "Próxima exposición" : "Exposición destacada"}</span>
             <h2>${esc(dest.titulo)}</h2><p>Desde el ${fmt(d(dest.desde))} · ${esc(dest.sala)} · ${esc(dest.entrada)}</p></a>`
-        : `<a class="tile f-sombra" href="#/actividades"><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h2>Primero de Mayo</h2><p>Memoria del trabajo, los oficios y la vida comunitaria.</p></a>`;
+        : `<a class="tile f-sombra" href="#/centro"><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h2>Primero de Mayo</h2><p>Memoria del trabajo, los oficios y la vida comunitaria.</p></a>`;
 
-      // Cuadros chicos: van rotando entre categorías (exposición, actividad, noticia, así fue).
+      // Cuadros chicos: rotan solo entre las categorías habilitadas del Home.
       const cuadro = {
         expo: (e, franja = false) => `<a class="tile f-sombra" href="/exposicion/${esc(e.id)}">${fondoTile(e, "f-rojo", franja)}<span class="etiqueta" style="background:#0b0b0b">${e.futura ? "Próxima exposición" : "Exposición"}</span><h3>${esc(e.titulo)}</h3><p>${esc(e.sub || "")}</p></a>`,
         act: (a, franja = false) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-estrella", franja)}<span class="etiqueta">Próxima actividad</span><h3>${esc(a.titulo)}</h3><p>${esc(fechaHoraTxt(a))}</p></a>`,
@@ -267,10 +267,10 @@
         pasada: (a, franja = false) => `<a class="tile f-sombra" href="/actividad/${esc(a.id)}">${fondoTile(a, "f-gris", franja)}<span class="etiqueta" style="background:#0b0b0b">Así fue · ${esc(fmtCorto(d(a.dia)))}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.tipo || "")}</p></a>`
       };
       const listas = [
-        expos.map(e => franja => cuadro.expo(e, franja)),
-        proximasActs().slice(0, 4).map(a => franja => cuadro.act(a, franja)),
-        NOTICIAS.slice(0, 3).map(n => franja => cuadro.noticia(n, franja)),
-        EDUCACION.slice(0, 2).map(e => franja => cuadro.educa(e, franja))
+        mostrarHome("exposiciones") ? expos.map(e => franja => cuadro.expo(e, franja)) : [],
+        mostrarHome("actividades") ? proximasActs().slice(0, 4).map(a => franja => cuadro.act(a, franja)) : [],
+        mostrarHome("noticias") ? NOTICIAS.slice(0, 3).map(n => franja => cuadro.noticia(n, franja)) : [],
+        mostrarHome("educacion") ? EDUCACION.slice(0, 2).map(e => franja => cuadro.educa(e, franja)) : []
       ];
       const pool = [];
       for (let i = 0; listas.some((l) => l[i]); i++) listas.forEach((l) => l[i] && pool.push(l[i]));
@@ -278,13 +278,13 @@
       // Cada cuadro tiene alternativas de todas las categorías para evitar títulos simultáneos.
       const cuadros = [];
       const accesos = [
-        ["#/actividades", "Actividades y talleres", "Consulta nuestra programación"],
-        ["#/noticias", "Noticias del Centro Cultural", "Descubre las novedades"],
-        ["#/educacion", "Memoria y educación", "Explora nuestros contenidos"]
+        ["actividades", "#/actividades", "Actividades y talleres", "Consulta nuestra programación"],
+        ["noticias", "#/noticias", "Noticias del Centro Cultural", "Descubre las novedades"],
+        ["educacion", "#/educacion", "Memoria y educación", "Explora nuestros contenidos"]
       ];
       for (let k = 0; k < nCuadros; k++) {
         const diapos = pool.slice(k).concat(pool.slice(0, k)).map(render => render(k === 2));
-        const [ruta, titulo, texto] = accesos[k];
+        const [ruta, titulo, texto] = mostrarHome(accesos[k][0]) ? accesos[k].slice(1) : ["#/centro", "Centro Cultural Primero de Mayo", "Conoce nuestro espacio cultural"];
         const reserva = `<a class="tile f-sombra" href="${ruta}" data-rota-reserva><div class="fondo f-via"></div><span class="etiqueta">Centro Cultural</span><h3>${titulo}</h3><p>${texto}</p></a>`;
         cuadros.push(`<div class="hero-rota" data-rota="${k}" data-rota-sec>${diapos.concat(reserva).map((h, i) => h.replace('<a class="tile', `<a${i ? ' tabindex="-1" aria-hidden="true"' : ""} class="tile diapo${i ? "" : " activa"}`)).join("")}</div>`);
       }
