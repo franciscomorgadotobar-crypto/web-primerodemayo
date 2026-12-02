@@ -141,6 +141,17 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
   <p class="muted"><?= h(bloque_txt($s['bloque'])) ?> · <?= estado_badge($s['estado']) ?></p></div>
 </div>
 
+<div class="panel" style="margin-bottom:18px">
+  <h2>Visibilidad de la solicitud</h2>
+  <?php if (puede('gestionar')): ?>
+  <form method="post" action="solicitudes.php">
+    <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="visibilidad"><input type="hidden" name="volver_ficha" value="1">
+    <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" name="interna" value="1" <?= !empty($s['interna']) ? 'checked' : '' ?> onchange="this.form.submit()" style="width:22px;height:22px;accent-color:#e3000f"><strong>Evento interno</strong></label>
+    <noscript><button type="submit" class="btn btnline">Guardar</button></noscript>
+  </form>
+  <?php else: ?><p><?= !empty($s['interna']) ? 'Evento interno' : 'No marcado como interno' ?></p><?php endif; ?>
+  <p class="mini muted" style="margin-top:8px">Las publicaciones vinculadas quedan como borrador al marcar esta casilla y no podrán publicarse mientras esté activa. Si se aprueba la solicitud, el horario seguirá ocupado sin revelar los datos de la actividad. Desmarcar no publica automáticamente.</p>
+</div>
 <?php if ($materialSolicitud): ?>
 <div class="panel" style="margin-bottom:18px"><h2>Material de la actividad (interno)</h2>
 <p class="mini muted"><?= (int)$materialSolicitud['n'] ?> archivos recibidos · El enlace se envía con la aprobación y se puede reenviar desde la carpeta.</p>
