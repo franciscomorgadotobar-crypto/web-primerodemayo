@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-03-2356-flores-aniversario-borrador.json",
+  "procesada": "2026-12-04T02:58:19+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 18,
+    "tipo": "evento",
+    "slug": "aniversario-grupo-flores",
+    "titulo": "Flores: cuarto aniversario junto a Los Bekas",
+    "estado": "borrador",
+    "fecha": "2026-12-04",
+    "actualizado": "2026-12-04 02:58:20",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=18",
+    "url_publica": null,
+    "http": 200
+  },
+  "ok": true
+}
