@@ -151,8 +151,8 @@
     `<section class="seccion ${opts.clase || ""}"><div class="contenedor">
       <div class="seccion-cab"><h2 class="titulo">${esc(titulo)}</h2><div class="seccion-acciones">${opts.carrusel ? `<div class="carrusel-controles" aria-label="Navegación de ${esc(titulo)}"><button type="button" class="carrusel-flecha" data-carrusel-dir="-1" aria-label="Anterior en ${esc(titulo)}" disabled>‹</button><button type="button" class="carrusel-flecha" data-carrusel-dir="1" aria-label="Siguiente en ${esc(titulo)}">›</button></div>` : ""}${opts.link ? `<a class="ver-todo" href="${opts.link}">${opts.linkTxt || "Ver todos"}</a>` : ""}</div></div>
       ${contenido}</div></section>`;
-  const carruselHome = (tarjetas, nombre, columnas, auto = false) =>
-    `<div class="carrusel-home" data-carrusel data-columnas="${columnas}"${auto ? ' data-carrusel-auto="7000"' : ""} role="region" aria-label="${esc(nombre)}" tabindex="0">${tarjetas.join("")}</div>`;
+  const carruselHome = (tarjetas, nombre, columnas, id = "") =>
+    `<div class="carrusel-home" data-carrusel data-columnas="${columnas}"${id ? ' id="' + esc(id) + '"' : ""} role="region" aria-label="${esc(nombre)}" tabindex="0">${tarjetas.join("") || '<p class="vacio">No hay publicaciones en esta sección.</p>'}</div>`;
   const banner = (titulo, texto, fondo = "f-via", migas = "") =>
     `<section class="banner"><div class="fondo ${fondo} f-sombra"></div><div class="contenedor">
       <p class="migas"><a href="#/">Inicio</a> / ${migas || esc(titulo)}</p>
@@ -298,7 +298,7 @@
       </div></section>` : ""}
       ${mostrarHome("exposiciones") && expos.length ? sec(seccion(vig.length ? "Exposiciones" : "Próximas exposiciones", carruselHome(expos.map(tarjetaExpo), "Exposiciones", 3), { link: "#/exposiciones", linkTxt: "Ver todas", carrusel: true })) : ""}
       ${mostrarHome("actividades") && proximas.length ? sec(seccion("Actividades y talleres", carruselHome(proximas.map(tarjetaAct), "Actividades y talleres", 4), { link: "#/actividades", clase: "oscura", carrusel: true })) : ""}
-      ${mostrarHome("asi_fue") && archivo.length ? sec(seccion("Así fue", carruselHome(archivo.map((a, i) => tarjetaAct({...a, inscripcion: false, img: a.img || fotoDe(a)}, i)), "Así fue", 4, true), { clase: "gris", carrusel: true })) : ""}
+      ${mostrarHome("asi_fue") && archivo.length ? sec(seccion("Así fue", carruselHome(archivo.map((a, i) => tarjetaAct({...a, inscripcion: false, img: a.img || fotoDe(a)}, i)), "Así fue", 4), { clase: "gris", carrusel: true })) : ""}
       ${mostrarHome("educacion") && EDUCACION.length ? sec(seccion("Educación", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))), "Educación", 2), { link: "#/educacion", carrusel: true })) : ""}
       ${mostrarHome("noticias") && NOTICIAS.length ? sec(seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { link: "#/noticias", clase: "gris", carrusel: true })) : ""}`;
     },
@@ -334,9 +334,9 @@
 
     exposiciones() {
       return `${banner("Exposiciones", "Muestras sobre arte, trabajo, memoria y territorio.")}
-      ${seccion("En exhibición", `<div class="grilla g3">${vigentes().map(tarjetaExpo).join("")}</div>`)}
-      ${seccion("Futuras exposiciones", `<div class="grilla g3">${EXPOS.filter((e) => e.futura).map(tarjetaExpo).join("")}</div>`, { clase: "gris" })}
-      ${seccion("Exposiciones anteriores", `<div class="grilla g3">${EXPOS.filter((e) => e.anterior).map(tarjetaExpo).join("")}</div>`)}
+      ${seccion("En exhibición", carruselHome(vigentes().map(tarjetaExpo), "En exhibición", 3), { carrusel: true })}
+      ${seccion("Futuras exposiciones", carruselHome(EXPOS.filter((e) => e.futura).map(tarjetaExpo), "Futuras exposiciones", 3), { clase: "gris", carrusel: true })}
+      ${seccion("Exposiciones anteriores", carruselHome(EXPOS.filter((e) => e.anterior).map(tarjetaExpo), "Exposiciones anteriores", 3), { carrusel: true })}
       <section class="bloques">
         <a class="bloque" href="#/exposiciones"><h3>Exposiciones anteriores</h3><span>Ver todas →</span></a>
         <a class="bloque" href="#/exposiciones"><h3>Itinerancias</h3><span>Muestras que viajan por el país →</span></a>
@@ -350,14 +350,14 @@
       return `${banner("Actividades y talleres", "Conciertos, conferencias, aniversarios y encuentros de la comunidad.", "f-estrella")}
       ${seccion("Programación", `
         <div class="filtros" role="group" aria-label="Filtrar por categoría">${cats.map(([k, t], i) => `<button type="button" data-filtro="${k}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
-        <div class="grilla g4" id="gridActs">${proximasActs().map(tarjetaAct).join("")}</div>`)}
-      ${pasadas().length ? seccion("Actividades realizadas", `<div class="grilla g4">${pasadas().slice(0, 12).map(tarjetaAct).join("")}</div>`, { clase: "gris" }) : ""}
+        ${carruselHome(proximasActs().map(tarjetaAct), "Programación", 4, "gridActs")}`, { carrusel: true })}
+      ${pasadas().length ? seccion("Actividades realizadas", carruselHome(pasadas().map(tarjetaAct), "Actividades realizadas", 4), { clase: "gris", carrusel: true }) : ""}
       ${seccion("Espacio Comunitario", `<div class="prosa"><p>Un lugar de encuentro y estudio abierto a organizaciones sociales, sindicatos y agrupaciones del barrio. Solicita su uso escribiéndonos desde la página de <a href="#/contacto" style="color:var(--rojo);font-weight:700">contacto</a>.</p></div>`, { clase: "gris" })}`;
     },
 
     educacion() {
       return `${banner("Educación", "Recursos educativos, espacio lector, visitas mediadas y más.", "f-rojo")}
-      ${seccion("Materiales y programas", `<div class="grilla g3">${EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))).join("")}</div>`, { clase: "gris" })}`;
+      ${seccion("Materiales y programas", carruselHome(EDUCACION.map((e, i) => tarjetaSimple(e, i, e.tipo, rutaEducacion(e))), "Materiales y programas", 3), { clase: "gris", carrusel: true })}`;
     },
 
     centro() {
@@ -397,7 +397,7 @@
 
     noticias() {
       return `${banner("Noticias", "Lo último del Centro Cultural Primero de Mayo.", "f-gris")}
-      ${seccion("Noticias", `<div class="grilla g3">${NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)).join("")}</div>`)}`;
+      ${seccion("Noticias", carruselHome(NOTICIAS.map((n, i) => tarjetaSimple(n, i, "Noticia", `/noticia/${n.id}`)), "Noticias", 3), { carrusel: true })}`;
     },
 
     contacto() {
@@ -509,6 +509,19 @@
 
   // ---------- Router ----------
   const app = $("#app");
+  const rutaEntrada = location.pathname + location.search + location.hash;
+  const volverCategoria = {actividad:"#/actividades", exposicion:"#/exposiciones", noticia:"#/noticias", educacion:"#/educacion"};
+  function enlaceVolver(ruta, id) {
+    const destino = id ? (volverCategoria[ruta] || "#/") : "#/";
+    return `<div class="volver-barra"><div class="contenedor"><a class="volver-enlace" data-volver href="${destino}"><span aria-hidden="true">‹</span> Volver</a></div></div>`;
+  }
+  app.addEventListener("click", e => {
+    const enlace = e.target.closest("[data-volver]");
+    if (!enlace || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    let interna = location.pathname + location.search + location.hash !== rutaEntrada;
+    try { interna = interna || (!!document.referrer && new URL(document.referrer).origin === location.origin && document.referrer !== location.href); } catch (_) {}
+    if (interna && history.length > 1) { e.preventDefault(); history.back(); }
+  });
   function render() {
     const rutaHash = location.hash.replace(/^#\/?/, "");
     const rutaServidor = /^\/(actividad|noticia|exposicion|educacion)\/[a-z0-9-]+\/?$/.test(location.pathname) ? location.pathname.replace(/^\/|\/$/g, "") : "";
@@ -533,7 +546,7 @@
     detenerRota();
     if (typeof cerrarVisor === "function") cerrarVisor();
     window.CCPMAnden?.desmontar();
-    app.innerHTML = html;
+    app.innerHTML = (ruta ? enlaceVolver(ruta, id) : "") + html;
     if (ruta === "el-anden") window.CCPMAnden?.montar();
     iniciarCarruseles();
     iniciarGaleriaVisible();
@@ -547,7 +560,7 @@
   }
   // Con El Andén activo, las publicaciones internas navegan sin recargar el documento.
   document.addEventListener("click", e => {
-    if (!window.CCPMAnden?.activo() || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.target.closest("[data-volver]") || !window.CCPMAnden?.activo() || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest("a[href]");
     if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
     const u = new URL(a.href, location.href);
@@ -566,18 +579,16 @@
   // Carruseles manuales: controles por sección, teclado, desplazamiento táctil y estados accesibles.
   function iniciarCarruseles() {
     $$("[data-carrusel]", app).forEach((pista) => {
-      const fichas = $$(".tarjeta", pista);
+      if (pista.ccpmCarrusel) { pista.ccpmCarrusel(true); return; }
       const seccionPista = pista.closest(".seccion");
       const controles = $$("[data-carrusel-dir]", seccionPista);
-      const auto = pista.hasAttribute("data-carrusel-auto");
-      let pagina = 0, pausaAuto = SIN_MOV, puntero = false;
-      let pausaBoton = null;
-      const totalPaginas = () => Math.max(1, Math.ceil(fichas.length / porPagina()));
-      const porPagina = () => window.innerWidth <= 640 ? 1 : window.innerWidth <= 900 ? 2 : 4;
-      const actualizar = () => {
+      let pagina = 0, toque = null;
+      const porPagina = () => Math.min(Number(pista.dataset.columnas) || 4, window.innerWidth <= 640 ? 1 : window.innerWidth <= 900 ? 2 : 4);
+      const actualizar = (reiniciar = false) => {
+        const fichas = $$(".tarjeta", pista);
         const cantidad = porPagina();
-        const total = totalPaginas();
-        pagina = Math.min(pagina, total - 1);
+        const total = Math.max(1, Math.ceil(fichas.length / cantidad));
+        pagina = reiniciar ? 0 : Math.max(0, Math.min(pagina, total - 1));
         fichas.forEach((ficha, i) => {
           const visible = i >= pagina * cantidad && i < (pagina + 1) * cantidad;
           ficha.hidden = !visible;
@@ -587,47 +598,31 @@
         controles.forEach((boton) => {
           boton.disabled = boton.dataset.carruselDir === "-1" ? pagina === 0 : pagina >= total - 1;
         });
-        if (pausaBoton) pausaBoton.hidden = total < 2;
       };
-      const actualizarPausa = () => {
-        if (pausaBoton) {
-          pausaBoton.textContent = pausaAuto ? "▶" : "Ⅱ";
-          pausaBoton.setAttribute("aria-label", pausaAuto ? "Reanudar rotación de Así fue" : "Pausar rotación de Así fue");
-          pausaBoton.title = pausaBoton.getAttribute("aria-label");
-        }
-      };
-      controles.forEach((boton) => boton.addEventListener("click", () => {
-        if (auto) { pausaAuto = true; actualizarPausa(); }
-        pagina += Number(boton.dataset.carruselDir);
-        actualizar();
-      }));
-      if (auto && fichas.length > 1) {
-        pausaBoton = document.createElement("button");
-        pausaBoton.type = "button"; pausaBoton.className = "carrusel-flecha carrusel-pausa";
-        $(".carrusel-controles", seccionPista).append(pausaBoton);
-        actualizarPausa();
-        pausaBoton.addEventListener("click", () => { pausaAuto = !pausaAuto; actualizarPausa(); });
-        seccionPista.addEventListener("mouseenter", () => { puntero = true; });
-        seccionPista.addEventListener("mouseleave", () => { puntero = false; });
-        pista.addEventListener("touchstart", () => { pausaAuto = true; actualizarPausa(); }, {passive:true});
-        rotaTimers.push(setInterval(() => {
-          if (pausaAuto || puntero || document.hidden || !pista.isConnected || seccionPista.contains(document.activeElement) || totalPaginas() < 2) return;
-          const rect = pista.getBoundingClientRect();
-          if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
-          pagina = (pagina + 1) % totalPaginas();
-          actualizar();
-        }, Number(pista.dataset.carruselAuto) || 7000));
-      }
+      const avanzar = (dir) => { pagina += dir; actualizar(); };
+      controles.forEach((boton) => boton.addEventListener("click", () => avanzar(Number(boton.dataset.carruselDir))));
       pista.addEventListener("keydown", (e) => {
         if (e.target.closest("a,button,input,select,textarea")) return;
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        const boton = controles.find((b) => b.dataset.carruselDir === (e.key === "ArrowRight" ? "1" : "-1"));
-        if (boton && !boton.disabled) { e.preventDefault(); boton.click(); }
+        e.preventDefault(); avanzar(e.key === "ArrowRight" ? 1 : -1);
       });
-      window.addEventListener("resize", actualizar, { passive: true });
+      pista.addEventListener("touchstart", e => {
+        toque = e.touches.length === 1 ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : null;
+      }, {passive:true});
+      pista.addEventListener("touchcancel", () => { toque = null; }, {passive:true});
+      pista.addEventListener("touchend", e => {
+        if (!toque || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y;
+        toque = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) avanzar(dx < 0 ? 1 : -1);
+      }, {passive:true});
+      pista.ccpmCarrusel = actualizar;
       actualizar();
     });
   }
+  window.addEventListener("resize", () => {
+    $$("[data-carrusel]", app).forEach(pista => pista.ccpmCarrusel?.());
+  }, {passive:true});
 
   // ---------- Hero rotativo y aparición al bajar ----------
   const SIN_MOV = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -772,7 +767,9 @@
     const k = b.dataset.filtro;
     $$("[data-filtro]").forEach((x) => x.setAttribute("aria-pressed", x === b));
     const lista = proximasActs().filter((a) => k === "todas" || a.cat === k);
-    $("#gridActs").innerHTML = lista.map(tarjetaAct).join("") || `<p class="vacio">No hay actividades en esta categoría.</p>`;
+    const pista = $("#gridActs");
+    pista.innerHTML = lista.map(tarjetaAct).join("") || `<p class="vacio">No hay actividades en esta categoría.</p>`;
+    pista.ccpmCarrusel?.(true);
   });
 
   // El carrusel recorre toda la selección. La cuadrícula solo crea nodos en lotes de 30.

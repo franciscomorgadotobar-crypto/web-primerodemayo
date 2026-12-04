@@ -143,3 +143,6 @@ Si ya tienes diseños preparados, puedes suministrar los archivos individuales c
 ```
 
 El resultado indica el identificador de cada medio y su `formato`. Se usa el mismo token editorial y los mismos permisos, sin crear nuevas rutas públicas ni publicar el evento. La integración requiere que los bytes de las imágenes lleguen por alguno de los orígenes admitidos; una ruta local de ChatGPT o un identificador de adjunto no es una URL descargable por GitHub Actions.
+
+## Estilo editorial de publicaciones
+Para nuevas publicaciones utilizar `cuerpo` con el prefijo `[CCPM-FORMATO-1]\n` y HTML permitido (p, strong, em, h2, h3, ul, li, a, span.ccpm-rojo). Usar negritas selectivas para fechas, precios y nombres, y enlaces descriptivos como `<a href="https://…">Comprar entradas</a>`. Evitar URL largas como texto de enlace y párrafos enteros en negrita. Conservar los estados existentes al corregir estilo; nunca publicar un borrador sin instrucción.

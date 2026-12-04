@@ -71,7 +71,10 @@
       if (!val) { error.textContent = "Introduce un enlace válido que comience con https://, http:// o mailto:."; error.hidden = false; return; }
       restaurarSeleccion();
       const s = window.getSelection();
-      if (!s || s.isCollapsed) { document.execCommand("insertText", false, val); }
+      if (!s || s.isCollapsed) {
+        const a = document.createElement("a"); a.href = val; a.textContent = val;
+        document.execCommand("insertHTML", false, a.outerHTML);
+      }
       else { document.execCommand(cmd, false, val); }
     } else {
       document.execCommand("styleWithCSS", false, false);

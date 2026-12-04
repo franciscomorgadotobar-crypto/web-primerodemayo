@@ -53,7 +53,8 @@ test('Así fue alterna el inicio entre visitas y admite todo el historial sin pe
   assert.equal(ordenar([],['a']).length,0);
   assert.deepEqual(ids(ordenar([{id:'b'},{id:'c'}],['a','b'])).sort(),['b','c']);
   assert.match(source,/archivoHero\.slice\(0,6\)/);
-  assert.match(source,/"Así fue", 4, true\)/);
+  assert.match(source,/"Así fue", 4\)/);
+  assert.doesNotMatch(source,/data-carrusel-auto|carrusel-pausa/);
 });
 
 test('Las actividades sin hora muestran solo la fecha, sin texto de horario pendiente',()=>{
@@ -66,4 +67,13 @@ test('Las actividades sin hora muestran solo la fecha, sin texto de horario pend
   assert.equal(f.fechaHoraTxt({hora:'20:00',horaFin:'22:00'}),'13 de diciembre, 2026 · 20:00–22:00 h');
   assert.equal(f.horaTxt({hora:'20:00'}),'20:00 h');
   assert.doesNotMatch(source,/Horario por confirmar|Hora por confirmar/);
+});
+
+test('Las categorías tienen carruseles y el filtro reinicia la página',()=>{
+  for(const n of ['En exhibición','Futuras exposiciones','Exposiciones anteriores','Programación','Actividades realizadas','Materiales y programas','Noticias']) assert(source.includes('"' + n + '"'));
+  assert.match(source,/pista\.ccpmCarrusel\?\.\(true\)/);
+  assert.match(source,/Math\.min\(Number\(pista\.dataset\.columnas\)/);
+  assert.match(source,/touchend/);
+  assert.match(source,/data-volver/);
+  assert.match(source,/history\.back\(\)/);
 });

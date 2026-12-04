@@ -415,10 +415,14 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .carrusel-flecha:disabled{opacity:.3;cursor:default}
 .carrusel-flecha:focus-visible,.carrusel-home:focus-visible{outline:3px solid var(--rojo);outline-offset:3px}
 .carrusel-home{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;overflow:visible}
+.carrusel-home[data-columnas="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.carrusel-home[data-columnas="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.carrusel-home>.vacio{grid-column:1/-1}
+.carrusel-home{touch-action:pan-y}
 .carrusel-home>.tarjeta{min-width:0}
 .carrusel-home>.tarjeta[hidden]{display:none!important}
-@media(max-width:900px){.carrusel-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.carrusel-home{grid-template-columns:minmax(0,1fr);gap:16px}.seccion-acciones{width:100%;justify-content:space-between}}
+@media(max-width:900px){.carrusel-home,.carrusel-home[data-columnas]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.carrusel-home,.carrusel-home[data-columnas]{grid-template-columns:minmax(0,1fr);gap:16px}.seccion-acciones{width:100%;justify-content:space-between}}
 
 /* En móvil, cada carrusel ocupa la altura de su diapositiva más larga.
    Las diapositivas invisibles siguen aportando altura al grid, sin saltos al rotar. */
@@ -669,8 +673,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .anden-video iframe,.anden-video>div{position:absolute;inset:0;width:100%;height:100%;border:0}
 .anden-referencia>small{white-space:nowrap}
 
-.carrusel-pausa{font-size:1rem;font-weight:700}
-.carrusel-pausa[hidden]{display:none}
 
 /* Cabecera persistente: ambas franjas comparten el mismo contexto sticky. */
 .cabecera-conjunta{position:sticky;top:0;z-index:50;background:var(--blanco)}
@@ -745,3 +747,11 @@ body.menu-abierto .cabecera-conjunta .cabecera{z-index:auto}
   }
   .hero .tile-fila .fondo-franja{display:block;width:100%;height:100%}
 }
+
+/* Retorno visible en páginas interiores y enlaces editoriales. */
+.volver-barra{background:var(--blanco);border-bottom:1px solid #ddd}
+.volver-enlace{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:var(--negro);text-decoration:none}
+.volver-enlace span{font-size:1.8rem;line-height:1;color:var(--rojo)}
+.volver-enlace:hover,.volver-enlace:focus-visible{color:var(--rojo);text-decoration:underline}
+.ccpm-formato a{font-weight:650;text-underline-offset:.15em}
+.ccpm-formato strong{font-weight:750}
