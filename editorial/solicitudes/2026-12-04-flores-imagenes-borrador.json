@@ -1,0 +1,23 @@
+{
+  "accion": "guardar",
+  "id": 18,
+  "estado": "borrador",
+  "imagen": {
+    "archivo": "flores-2026-12-04-interior.jpg",
+    "alt": "Flores: cuarto aniversario junto a Los Bekas — interior"
+  },
+  "imagenes_formatos": {
+    "portada": {
+      "archivo": "flores-2026-12-04-portada.jpg",
+      "alt": "Flores: cuarto aniversario junto a Los Bekas — portada"
+    },
+    "miniatura": {
+      "archivo": "flores-2026-12-04-miniatura.jpg",
+      "alt": "Flores: cuarto aniversario junto a Los Bekas — miniatura"
+    },
+    "franja": {
+      "archivo": "flores-2026-12-04-franja.jpg",
+      "alt": "Flores: cuarto aniversario junto a Los Bekas — franja"
+    }
+  }
+}
