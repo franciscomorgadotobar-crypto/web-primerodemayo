@@ -21,7 +21,8 @@ restaurar() {
   return 0
 }
 trap restaurar EXIT
-EDITORIAL_HTTP_LOCAL=1 php -S 127.0.0.1:8090 -t "$RAIZ" >/tmp/editorial-php.log 2>&1 &
+# El fixture cambia credenciales desde otro proceso CLI; no comparte su caché de opcodes con el servidor.
+EDITORIAL_HTTP_LOCAL=1 php -d opcache.enable_cli=0 -d opcache.enable=0 -S 127.0.0.1:8090 -t "$RAIZ" >/tmp/editorial-php.log 2>&1 &
 PID=$!
 for i in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8090/ && break; sleep 0.3; done
 python3 tests/editorial_integracion.py
