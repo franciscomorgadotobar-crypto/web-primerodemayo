@@ -1,0 +1,52 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-04-jimmy-fest-6-borrador-formatos.json",
+  "procesada": "2026-12-04T09:43:42+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 164,
+      "url": "https://culturasanbernardo.cl/media/2026/12/14863716a67e59d0.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/14863716a67e59d0-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 165,
+      "url": "https://culturasanbernardo.cl/media/2026/12/3dc7e708db06f09c.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/3dc7e708db06f09c-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 166,
+      "url": "https://culturasanbernardo.cl/media/2026/12/5039b298885b5c01.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/5039b298885b5c01-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    },
+    {
+      "ok": true,
+      "imagen_id": 167,
+      "url": "https://culturasanbernardo.cl/media/2026/12/3cf6b36705920d00.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/3cf6b36705920d00-mini.webp",
+      "http": 201,
+      "formato": "franja"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 22,
+    "tipo": "evento",
+    "slug": "jimmy-fest",
+    "titulo": "Jimmy Fest 6",
+    "estado": "borrador",
+    "fecha": "2026-12-19",
+    "actualizado": "2026-12-04 09:43:49",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+    "url_publica": null,
+    "http": 200
+  },
+  "ok": true
+}
