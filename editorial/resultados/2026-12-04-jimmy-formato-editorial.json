@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-04-jimmy-formato-editorial.json",
+  "procesada": "2026-12-04T09:51:34+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 22,
+    "tipo": "evento",
+    "slug": "jimmy-fest",
+    "titulo": "Jimmy Fest 6",
+    "estado": "borrador",
+    "fecha": "2026-12-19",
+    "actualizado": "2026-12-04 09:51:35",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+    "url_publica": null,
+    "http": 200
+  },
+  "ok": true
+}
