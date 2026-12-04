@@ -1,0 +1,42 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-04-consulta-formato-flores.json",
+  "procesada": "2026-12-04T09:49:00+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 18,
+      "tipo": "evento",
+      "slug": "aniversario-grupo-flores",
+      "titulo": "Flores: cuarto aniversario junto a Los Bekas",
+      "estado": "publicado",
+      "fecha": "2026-12-04",
+      "actualizado": "2026-12-04 09:41:26",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=18",
+      "url_publica": "https://culturasanbernardo.cl/actividad/aniversario-grupo-flores",
+      "datos": {
+        "subtitulo": "Cuatro años de música, con Los Bekas como banda invitada",
+        "tipo": "Concierto",
+        "cat": "musica",
+        "dia": "2026-12-04",
+        "hora": "20:30",
+        "horaFin": "",
+        "externa": false,
+        "ocultar_asifue": false,
+        "lugar": "Centro Cultural Primero de Mayo · 1° de Mayo 147, San Bernardo",
+        "desc": "Flores celebra su cuarto aniversario con una noche de música en vivo junto a Los Bekas. Entradas: $3.000 individual o 2 por $5.000.",
+        "miniatura_id": 162,
+        "portada_id": 161,
+        "franja_id": 163,
+        "franja_x": 50,
+        "franja_y": 0,
+        "portada_fotos": []
+      },
+      "cuerpo": "Flores celebra cuatro años de trayectoria musical y nos invita a compartir una noche especial en el Centro Cultural Primero de Mayo, junto a Los Bekas como banda invitada.\r\n\r\nEntre sus hitos destaca el premio Vicente Bianchi 2025 de la Sociedad Chilena de Autores e Intérpretes Musicales (SCD), obtenido con su canción «Besos».\r\n\r\nViernes 4 de diciembre, 20:30 horas. Habrá post show y venta de alimentos y bebestibles.\r\n\r\nEntradas: $3.000 individual o 2 por $5.000.\r\nCompra de entradas: https://portaldisc.com/evento/flores4aniversario\r\n\r\nInstagram: @flores.grupo.oficial y @los.bekas.",
+      "imagen_id": 160,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}
