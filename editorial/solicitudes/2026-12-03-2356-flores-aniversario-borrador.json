@@ -1,0 +1,20 @@
+{
+  "accion": "guardar",
+  "editar": {
+    "tipo": "evento",
+    "slug": "aniversario-grupo-flores"
+  },
+  "titulo": "Flores: cuarto aniversario junto a Los Bekas",
+  "estado": "borrador",
+  "datos": {
+    "subtitulo": "Cuatro años de música, con Los Bekas como banda invitada",
+    "tipo": "Concierto",
+    "cat": "musica",
+    "dia": "2026-12-04",
+    "hora": "20:30",
+    "lugar": "Centro Cultural Primero de Mayo · 1° de Mayo 147, San Bernardo",
+    "externa": false,
+    "desc": "Flores celebra su cuarto aniversario con una noche de música en vivo junto a Los Bekas. Entradas: $3.000 individual o 2 por $5.000."
+  },
+  "cuerpo": "Flores celebra cuatro años de trayectoria musical y nos invita a compartir una noche especial en el Centro Cultural Primero de Mayo, junto a Los Bekas como banda invitada.\n\nEntre sus hitos destaca el premio Vicente Bianchi 2025 de la Sociedad Chilena de Autores e Intérpretes Musicales (SCD), obtenido con su canción «Besos».\n\nViernes 4 de diciembre, 20:30 horas. Habrá post show y venta de alimentos y bebestibles.\n\nEntradas: $3.000 individual o 2 por $5.000.\nCompra de entradas: https://portaldisc.com/evento/flores4aniversario\n\nInstagram: @flores.grupo.oficial y @los.bekas."
+}
