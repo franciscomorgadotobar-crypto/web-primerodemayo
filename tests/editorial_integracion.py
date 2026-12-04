@@ -179,6 +179,36 @@ check(res["ok"], "Agrega foto a la galería de un contenido existente")
 s, r = llamar("GET", f"?id={cid}")
 check(len(r["contenido"]["galeria"]) == 1 and r["contenido"]["estado"] == "publicado", "La galería se guardó y el estado publicado se mantuvo")
 
+# ---------- Formatos editoriales en una operación ----------
+res = puente(ed, "10-formatos-auto.json", {"accion": "guardar", "id": cid, "estado": "borrador",
+    "imagen": {"base64": imagen_png_b64(), "alt": "Afiche completo"}, "auto_formatos": True})
+check(res["ok"] and len(res["imagenes"]) == 4 and res["resultado"]["estado"] == "borrador",
+      "Una sola imagen genera cuatro formatos y conserva borrador")
+s, r = llamar("GET", f"?id={cid}")
+c = r["contenido"]
+ids = {x["formato"]: x["imagen_id"] for x in res["imagenes"]}
+check(c["imagen_id"] == ids["interior"] and all(c["datos"][k + "_id"] == ids[k] for k in ("miniatura", "portada", "franja"))
+      and c["url_publica"] is None, "Cada formato se asigna al campo correcto sin publicar")
+for nombre, ancho, alto in [("miniatura", 800, 400), ("portada", 1600, 800), ("franja", 1600, 400)]:
+    dim = php(f"echo db()->query('SELECT CONCAT(ancho,\":\",alto) FROM medios WHERE id={ids[nombre]}')->fetchColumn();")
+    check(dim == f"{ancho}:{alto}", f"Dimensiones correctas de {nombre}")
+res = puente(ed, "10-formatos-manual.json", {"accion": "guardar", "id": cid, "estado": "borrador",
+    "imagenes_formatos": {"portada": {"base64": imagen_png_b64((20, 40, 80))}, "franja": None}})
+check(res["ok"] and len(res["imagenes"]) == 1, "Permite sustituir una variante y quitar otra")
+s, r = llamar("GET", f"?id={cid}")
+c = r["contenido"]
+check(c["imagen_id"] == ids["interior"] and c["datos"]["miniatura_id"] == ids["miniatura"]
+      and c["datos"]["portada_id"] == res["imagenes"][0]["imagen_id"] and c["datos"]["franja_id"] is None,
+      "Edición parcial de formatos conserva los no modificados")
+res = puente(ed, "10-formatos-invalido.json", {"accion": "guardar", "id": cid,
+    "imagenes_formatos": {"desconocido": {"base64": imagen_png_b64()}}})
+check(not res["ok"], "Rechaza formatos desconocidos")
+res = puente(ed, "10-formatos-sin-origen.json", {"accion": "guardar", "id": cid, "auto_formatos": True})
+check(not res["ok"], "Rechaza formatos automáticos sin imagen de origen")
+# Restablecer el estado original para las pruebas siguientes.
+check(puente(ed, "10-formatos-restaurar.json", {"accion": "guardar", "id": cid, "estado": "publicado"})["ok"],
+      "Restaura estado para pruebas posteriores")
+
 # ---------- Consultas ----------
 res = puente(ed, "11-consultar.json", {"accion": "consultar", "tipo": "noticia", "q": "Maestranza"})
 check(res["ok"] and any(x["id"] == cid for x in res["resultado"]["contenidos"]), "Consulta de publicaciones existentes por texto")

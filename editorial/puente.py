@@ -124,6 +124,45 @@ def subir_imagen(spec, alt_defecto, nombre_base):
         os.unlink(ruta)
 
 
+# Las imágenes interiores conservan su proporción original. Las variantes
+# automáticas se ajustan completas, sin estirar ni recortar el afiche.
+FORMATOS = {
+    "miniatura": ("miniatura_id", (800, 400)),
+    "portada": ("portada_id", (1600, 800)),
+    "franja": ("franja_id", (1600, 400)),
+}
+
+
+def validar_formatos(req, imagen):
+    variantes = req.pop("imagenes_formatos", {})
+    automaticos = req.pop("auto_formatos", False)
+    if not isinstance(variantes, dict) or set(variantes) - set(FORMATOS):
+        raise Fallo("imagenes_formatos solo admite miniatura, portada y franja.")
+    if not isinstance(automaticos, bool):
+        raise Fallo("auto_formatos debe ser true o false.")
+    if automaticos and imagen is None:
+        raise Fallo("auto_formatos requiere la imagen interior como origen.")
+    for spec in variantes.values():
+        if spec is not None and not isinstance(spec, (dict, str)):
+            raise Fallo("Cada variante debe ser una imagen o null.")
+    return variantes, automaticos
+
+
+def subir_formato_automatico(ruta, nombre, alt, base):
+    from PIL import Image, ImageOps
+    _, tam = FORMATOS[nombre]
+    with Image.open(ruta) as fuente:
+        im = ImageOps.exif_transpose(fuente).convert("RGB")
+        # Fondo oscuro neutro: no inventa contenido ni altera el original.
+        ajustada = ImageOps.contain(im, tam, Image.Resampling.LANCZOS)
+        lienzo = Image.new("RGB", tam, (24, 24, 24))
+        lienzo.paste(ajustada, ((tam[0] - ajustada.width) // 2, (tam[1] - ajustada.height) // 2))
+        buf = io.BytesIO()
+        lienzo.save(buf, "JPEG", quality=90, optimize=True)
+    return subir_imagen({"base64": base64.b64encode(buf.getvalue()).decode("ascii"),
+                         "alt": (alt + " — " + nombre)[:250]}, alt, base + "-" + nombre)
+
+
 def leer(tipo=None, slug=None, cid=None):
     if cid:
         return api("GET", f"?id={int(cid)}")["contenido"]
@@ -176,10 +215,35 @@ def procesar(req, nombre):
 
     imagen = req.pop("imagen", None) or req.pop("archivo_imagen", None)
     galeria = req.pop("galeria_imagenes", None)
+    variantes, automaticos = validar_formatos(req, imagen)
     if imagen is not None:
-        r = subir_imagen(imagen, req.get("titulo"), base)
-        out["imagenes"].append(r)
-        req["imagen_id"] = r["imagen_id"]
+        if automaticos:
+            ruta, alt = preparar_imagen(imagen, base)
+            try:
+                alt = (alt or req.get("titulo") or "")[:250]
+                r = api("POST", archivo=ruta, meta={"accion": "medio", "alt": alt})
+                out["imagenes"].append({**r, "formato": "interior"})
+                req["imagen_id"] = r["imagen_id"]
+                for nombre, (campo, _) in FORMATOS.items():
+                    if nombre in variantes:
+                        continue
+                    r = subir_formato_automatico(ruta, nombre, alt, base)
+                    out["imagenes"].append({**r, "formato": nombre})
+                    req.setdefault("datos", {})[campo] = r["imagen_id"]
+            finally:
+                os.unlink(ruta)
+        else:
+            r = subir_imagen(imagen, req.get("titulo"), base)
+            out["imagenes"].append(r)
+            req["imagen_id"] = r["imagen_id"]
+    for nombre, spec in variantes.items():
+        campo, _ = FORMATOS[nombre]
+        if spec is None:
+            req.setdefault("datos", {})[campo] = None
+            continue
+        r = subir_imagen(spec, req.get("titulo"), base + "-" + nombre)
+        out["imagenes"].append({**r, "formato": nombre})
+        req.setdefault("datos", {})[campo] = r["imagen_id"]
     if galeria:
         if not isinstance(galeria, list) or len(galeria) > 20:
             raise Fallo("galeria_imagenes debe ser una lista (máximo 20).")

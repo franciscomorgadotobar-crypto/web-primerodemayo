@@ -121,3 +121,25 @@ Los eventos, noticias y recursos de educación admiten `datos.subtitulo` opciona
 Proporciones de imagen recomendadas: miniatura 2:1 (800 × 400 px), portada 2:1 (1600 × 800 px), interior horizontal 4:3 (1600 × 1200 px) o proporción original. Las tarjetas llenan su marco 2:1 mediante recorte centrado si hace falta, sin deformar la imagen. El editor muestra un aviso no bloqueante cuando miniatura o portada no coinciden con 2:1.
 
 La franja horizontal del Home admite `datos.franja_id` (ID de medio o null), `datos.franja_x` y `datos.franja_y` (enteros 0–100, centro 50). En escritorio se usa la imagen dedicada si existe, en móvil la portada normal; no afecta las demás vistas.
+
+
+### Carga de varios formatos en una sola solicitud
+
+Para usar una imagen original sin recortar el afiche, agrega `"auto_formatos": true` junto a `imagen`. El puente sube la imagen interior y genera miniatura (800 × 400), portada (1600 × 800) y franja (1600 × 400) con ajuste proporcional y fondo oscuro. No modifica el archivo original.
+
+Si ya tienes diseños preparados, puedes suministrar los archivos individuales con `imagenes_formatos`. Cada valor acepta las mismas fuentes que `imagen` (base64, archivo del repositorio o URL HTTPS); `null` elimina la asignación de ese formato y deja activo el respaldo automático. Los campos no incluidos se conservan. Con `auto_formatos` y `imagenes_formatos` juntos, las variantes explícitas tienen prioridad.
+
+```json
+{
+  "accion": "guardar",
+  "editar": {"tipo": "evento", "slug": "evento-existente"},
+  "estado": "borrador",
+  "imagen": {"archivo": "afiche.jpg", "alt": "Afiche original"},
+  "auto_formatos": true,
+  "imagenes_formatos": {
+    "portada": {"archivo": "portada-1600x800.jpg"}
+  }
+}
+```
+
+El resultado indica el identificador de cada medio y su `formato`. Se usa el mismo token editorial y los mismos permisos, sin crear nuevas rutas públicas ni publicar el evento. La integración requiere que los bytes de las imágenes lleguen por alguno de los orígenes admitidos; una ruta local de ChatGPT o un identificador de adjunto no es una URL descargable por GitHub Actions.
