@@ -43,11 +43,11 @@
     const origen = document.createElement("template");
     origen.innerHTML = String(html || "");
     const salida = document.createElement("div");
-    function copiar(n, padre, nivel) {
+    function copiar(n, padre, nivel, enEnlace = false) {
       if (nivel > 80) { padre.append(document.createTextNode(n.textContent || "")); return; }
       if (n.nodeType === 3) {
         // No anidar enlaces dentro de otro enlace.
-        if (padre.closest && padre.closest("a")) padre.append(document.createTextNode(n.nodeValue));
+        if (enEnlace) padre.append(document.createTextNode(n.nodeValue));
         else agregarEnlaces(padre, n.nodeValue);
         return;
       }
@@ -55,14 +55,14 @@
       let tag = n.localName.toLowerCase();
       if (omitir.has(tag)) return;
       if (!permitidos.has(tag)) {
-        for (const hijo of n.childNodes) copiar(hijo, padre, nivel + 1);
+        for (const hijo of n.childNodes) copiar(hijo, padre, nivel + 1, enEnlace);
         return;
       }
       if (tag === "b") tag = "strong";
       if (tag === "i") tag = "em";
       if (tag === "font") tag = "span";
-      if (tag === "a" && !enlaceSeguro(n.getAttribute("href"))) {
-        for (const hijo of n.childNodes) copiar(hijo, padre, nivel + 1);
+      if (tag === "a" && (enEnlace || !enlaceSeguro(n.getAttribute("href")))) {
+        for (const hijo of n.childNodes) copiar(hijo, padre, nivel + 1, enEnlace);
         return;
       }
       const e = document.createElement(tag);
@@ -77,7 +77,7 @@
       if (/^(?:bold|[6-9]00)$/i.test(n.style.fontWeight || "") && tag !== "strong") { const b = document.createElement("strong"); interior.append(b); interior = b; }
       if (n.style.fontStyle === "italic" && tag !== "em") { const i = document.createElement("em"); interior.append(i); interior = i; }
       if (/\bunderline\b/.test(n.style.textDecorationLine || n.style.textDecoration || "") && tag !== "u") { const u = document.createElement("u"); interior.append(u); interior = u; }
-      for (const hijo of n.childNodes) copiar(hijo, interior, nivel + 1);
+      for (const hijo of n.childNodes) copiar(hijo, interior, nivel + 1, enEnlace || tag === "a");
       padre.append(e);
     }
     for (const n of origen.content.childNodes) copiar(n, salida, 0);
