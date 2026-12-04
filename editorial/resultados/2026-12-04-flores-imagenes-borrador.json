@@ -1,0 +1,52 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-04-flores-imagenes-borrador.json",
+  "procesada": "2026-12-04T03:11:59+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 156,
+      "url": "https://culturasanbernardo.cl/media/2026/12/dee92f77eb65ecca.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/dee92f77eb65ecca-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 157,
+      "url": "https://culturasanbernardo.cl/media/2026/12/951bdb1c63adfd00.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/951bdb1c63adfd00-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 158,
+      "url": "https://culturasanbernardo.cl/media/2026/12/14f52b62644f2800.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/14f52b62644f2800-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    },
+    {
+      "ok": true,
+      "imagen_id": 159,
+      "url": "https://culturasanbernardo.cl/media/2026/12/0896c953036003ff.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/0896c953036003ff-mini.webp",
+      "http": 201,
+      "formato": "franja"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 18,
+    "tipo": "evento",
+    "slug": "aniversario-grupo-flores",
+    "titulo": "Flores: cuarto aniversario junto a Los Bekas",
+    "estado": "borrador",
+    "fecha": "2026-12-04",
+    "actualizado": "2026-12-04 03:12:05",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=18",
+    "url_publica": null,
+    "http": 200
+  },
+  "ok": true
+}
