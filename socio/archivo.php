@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$c || $c['estado'] !== 'abierta') { aviso('La carpeta no existe o está cerrada. Ábrela antes de enviar el enlace.', 'error'); redirigir($volver); }
         if (!filter_var($c['email'], FILTER_VALIDATE_EMAIL)) { aviso('Agrega un correo válido en la ficha o copia el enlace.', 'error'); redirigir($volver); }
         $enviado = archivo_enviar_enlace($c);
-        aviso($enviado ? 'Correo enviado a ' . $c['email'] . ' con el enlace y el kit de difusión.' : 'No se pudo enviar el correo. Puedes copiar el enlace y compartirlo manualmente.', $enviado ? 'ok' : 'error');
+        aviso($enviado ? 'Correo enviado a ' . $c['email'] . ' con el enlace de carga.' : 'No se pudo enviar el correo. Puedes copiar el enlace y compartirlo manualmente.', $enviado ? 'ok' : 'error');
         redirigir($volver);
     }
     $nombre = limpiar((string)($_POST['nombre'] ?? ''), 200);
@@ -107,7 +107,7 @@ cabecera('Archivo de actividades', 'archivo');
     <a class="btn btnline" href="carpeta.php?id=<?= (int)$c['id'] ?>">Ver material</a>
     <?php if (puede('gestionar') && $c['estado'] === 'abierta'): ?>
       <button class="btn btnline" type="button" data-copiar-enlace="<?= h(archivo_enlace($c)) ?>">Copiar enlace</button>
-      <form method="post" onsubmit="return confirm('¿Enviar el enlace de carga y el kit de difusión al contacto de esta actividad?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="enviar_enlace"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><button class="btn btnred" type="submit">Enviar / reenviar enlace</button></form>
+      <form method="post" onsubmit="return confirm('¿Enviar el enlace de carga al contacto de esta actividad?')"><?= campo_csrf() ?><input type="hidden" name="accion" value="enviar_enlace"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>"><button class="btn btnred" type="submit">Enviar / reenviar enlace</button></form>
     <?php elseif (puede('gestionar')): ?><span class="mini muted">Abre la carpeta para volver a enviar su enlace.</span><?php endif; ?>
   </div></td>
 </tr>
@@ -118,7 +118,7 @@ cabecera('Archivo de actividades', 'archivo');
 <?php if (puede('gestionar')): ?>
 <details class="panel" id="nueva-carpeta" style="max-width:720px" data-tour="arch-crear">
   <summary style="cursor:pointer;font-weight:700">Nueva carpeta de actividad</summary>
-  <p class="mini muted">Para actividades que no llegaron por «Solicitar un espacio» (esas reciben su carpeta al aprobarse). La persona recibe un correo con el kit de difusión y el enlace para subir su material.</p>
+  <p class="mini muted">Para actividades que no llegaron por «Solicitar un espacio» (esas reciben su carpeta al aprobarse). La persona recibe un correo con el enlace de carga para subir su material.</p>
   <form method="post"><?= campo_csrf() ?>
     <div class="dos">
       <div style="grid-column:1/-1"><label class="label" for="an">Nombre de la actividad</label><input class="field" id="an" name="nombre" required maxlength="200"></div>
@@ -127,7 +127,7 @@ cabecera('Archivo de actividades', 'archivo');
       <div><label class="label" for="ac">Persona de contacto</label><input class="field" id="ac" name="contacto" required maxlength="120"></div>
       <div><label class="label" for="ae">Correo</label><input class="field" id="ae" name="email" type="email" required maxlength="160"></div>
     </div>
-    <label class="check"><input type="checkbox" name="enviar" value="1" checked> Enviar ahora el correo con el kit de difusión y el enlace</label>
+    <label class="check"><input type="checkbox" name="enviar" value="1" checked> Enviar ahora el correo con el enlace de carga</label>
     <button class="btn btnred btnblock" type="submit">Crear carpeta</button>
   </form>
 </details>

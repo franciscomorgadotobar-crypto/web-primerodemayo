@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($c['estado'] !== 'abierta') { aviso('Abre la carpeta antes de enviar el enlace.', 'error'); redirigir("carpeta.php?id={$id}"); }
         if (!filter_var($c['email'], FILTER_VALIDATE_EMAIL)) { aviso('Agrega un correo válido antes de enviar o copia el enlace.', 'error'); redirigir("carpeta.php?id={$id}"); }
         $enviado = archivo_enviar_enlace($c);
-        aviso($enviado ? "Correo enviado a {$c['email']} con el enlace de carga y el kit de difusión." : 'No se pudo enviar el correo. Copia el enlace para compartirlo manualmente.', $enviado ? 'ok' : 'error');
+        aviso($enviado ? "Correo enviado a {$c['email']} con el enlace de carga." : 'No se pudo enviar el correo. Copia el enlace para compartirlo manualmente.', $enviado ? 'ok' : 'error');
     } elseif ($accion === 'estado') {
         $nuevo = $c['estado'] === 'abierta' ? 'cerrada' : 'abierta';
         $pdo->prepare("UPDATE archivo_carpetas SET estado = ? WHERE id = ?")->execute([$nuevo, $id]);
@@ -93,7 +93,7 @@ cabecera($c['nombre'], 'archivo');
         <input class="field" readonly value="<?= h($enlace) ?>" onclick="this.select()" aria-label="Enlace para subir material">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
           <button class="btn btnline" type="button" data-copiar-enlace="<?= h($enlace) ?>">Copiar enlace</button>
-          <form method="post" onsubmit="return confirm('¿Enviar el enlace y el kit de difusión al contacto indicado?')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btnred" name="accion" value="reenviar">Enviar / reenviar enlace</button></form>
+          <form method="post" onsubmit="return confirm('¿Enviar el enlace de carga al contacto indicado?')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btnred" name="accion" value="reenviar">Enviar / reenviar enlace</button></form>
         </div>
         <?php else: ?><p class="note">La carpeta está cerrada. Ábrela para que la organización pueda subir archivos y para volver a enviar el enlace.</p><?php endif; ?>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">

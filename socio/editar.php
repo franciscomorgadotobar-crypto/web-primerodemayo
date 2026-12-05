@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->prepare("UPDATE archivo_carpetas SET email=? WHERE id=?")->execute([$email,$cid]);
                 $carpeta['email'] = $email;
                 $ok = archivo_enviar_enlace($carpeta);
-                aviso($ok ? 'Correo enviado con el enlace y el kit de difusión.' : 'No se pudo enviar el correo. Puedes copiar el enlace.', $ok ? 'ok' : 'error');
+                aviso($ok ? 'Correo enviado con el enlace de carga.' : 'No se pudo enviar el correo. Puedes copiar el enlace.', $ok ? 'ok' : 'error');
             }
         }
         redirigir($volverMaterial);
@@ -273,7 +273,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         </div>
         <details style="margin-top:12px">
           <summary style="cursor:pointer;font-weight:600">Enviar enlace por correo</summary>
-          <form method="post" style="margin-top:10px" onsubmit="return confirm('¿Enviar el enlace de carga y el kit de difusión al correo indicado?')">
+          <form method="post" style="margin-top:10px" onsubmit="return confirm('¿Enviar el enlace de carga al correo indicado?')">
             <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>">
             <label class="label" for="materialEmail<?= (int)$m['id'] ?>">Correo de destino</label>
             <input class="field" id="materialEmail<?= (int)$m['id'] ?>" type="email" name="material_email" maxlength="160" required value="<?= h($m['email']) ?>">

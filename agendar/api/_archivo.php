@@ -126,9 +126,9 @@ function archivo_texto_enlace(array $c): string {
             : "Envíanos el afiche para difundir la actividad. Después podrás utilizar el mismo enlace para compartir fotografías y videos.") . "\n\n"
         . "Puedes subir los archivos directamente a tu carpeta privada, sin iniciar sesión ni crear un Drive. No se publicarán automáticamente.\n\n"
         . archivo_enlace($c) . "\n\n"
-        . "KIT DE DIFUSIÓN\n\n"
-        . "Encuentra nuestros logos, recursos de difusión y redes sociales en el kit. Recuerda etiquetarnos como " . INSTAGRAM_CENTRO . ".\n\n"
-        . url_base() . "/difusion/\n\n"
+        . ($pasada ? '' : "KIT DE DIFUSIÓN\n\n"
+            . "Encuentra nuestros logos, recursos de difusión y redes sociales en el kit. Recuerda etiquetarnos como " . INSTAGRAM_CENTRO . ".\n\n"
+            . url_base() . "/difusion/\n\n")
         . "Si tienes alguna duda, responde este correo.\n\nSaludos,\nCentro Cultural Primero de Mayo";
 }
 
