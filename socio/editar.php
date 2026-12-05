@@ -30,9 +30,46 @@ $publicado = ($c['estado'] ?? '') === 'publicado';
 $soloLectura = $publicado && !puede_publicar();
 $errores = [];
 
+// Responsable privado del evento. Sin datos propios, rescata solo una relación explícita.
+function responsable_evento(PDO $pdo, int $id, int $carpetaId = 0): array {
+    $vacio = ['nombre'=>'','email'=>'','organizacion'=>'','origen'=>''];
+    if (!$id) return $vacio;
+    $st = $pdo->prepare("SELECT nombre,email,organizacion FROM evento_responsable WHERE contenido_id=?");
+    $st->execute([$id]); $propio = $st->fetch();
+    if ($propio) return array_merge($propio, ['origen'=>'Responsable del evento']);
+    $sql = "SELECT COALESCE(NULLIF(s.nombre,''),NULLIF(a.contacto,'Organización'),'') nombre, COALESCE(NULLIF(s.email,''),a.email,'') email,a.organizacion,a.solicitud_id FROM evento_material em JOIN archivo_carpetas a ON a.id=em.carpeta_id LEFT JOIN agenda_solicitudes s ON s.id=a.solicitud_id WHERE em.contenido_id=?";
+    $params = [$id];
+    if ($carpetaId) { $sql .= " AND a.id=?"; $params[] = $carpetaId; }
+    $st = $pdo->prepare($sql . " LIMIT 2"); $st->execute($params); $filas = $st->fetchAll();
+    if (count($filas) !== 1) return $vacio;
+    $r = $filas[0];
+    return ['nombre'=>$r['nombre'],'email'=>$r['email'],'organizacion'=>$r['organizacion'],'origen'=>$r['solicitud_id'] ? 'Solicitud vinculada' : 'Carpeta vinculada'];
+}
+function guardar_responsable_evento(PDO $pdo, int $id, array $r): void {
+    $pdo->prepare("INSERT INTO evento_responsable (contenido_id,nombre,email,organizacion) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE nombre=VALUES(nombre),email=VALUES(email),organizacion=VALUES(organizacion)")
+        ->execute([$id,$r['nombre'],$r['email'],$r['organizacion']]);
+}
+function leer_responsable_evento(array $post): array {
+    return ['nombre'=>limpiar((string)($post['responsable_nombre'] ?? ''),120),
+        'email'=>mb_strtolower(limpiar((string)($post['responsable_email'] ?? ''),160)),
+        'organizacion'=>limpiar((string)($post['responsable_org'] ?? ''),160)];
+}
+$responsable = $tipo === 'evento' && puede_publicar() ? responsable_evento($pdo,$id) : [];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
     $accion = (string)($_POST['accion'] ?? 'borrador');
+
+    if ($accion === 'guardar_responsable') {
+        if (!$id || !$c || $tipo !== 'evento' || !puede_publicar()) { http_response_code(403); exit('Acceso no autorizado.'); }
+        $r = leer_responsable_evento($_POST);
+        if ($r['email'] !== '' && !filter_var($r['email'], FILTER_VALIDATE_EMAIL)) aviso('Introduce un correo válido.', 'error');
+        else {
+            guardar_responsable_evento($pdo,$id,$r);
+            aviso('Responsable del evento guardado. Se utilizará en la gestión de material.');
+        }
+        redirigir("editar.php?id={$id}{$vistaQuery}&material=1#material-recibido");
+    }
 
     // Operaciones de material independientes del formulario de edición editorial.
     if (in_array($accion, ['crear_material', 'enviar_material'], true)) {
@@ -58,7 +95,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $dEvento = json_decode($evento['datos'], true) ?: [];
                 $fecha = (string)($dEvento['dia'] ?? '');
                 if (!fecha_valida($fecha)) throw new DomainException('Guarda primero la fecha del evento.');
-                $nueva = archivo_crear($evento['titulo'], $fecha, $contacto ?: 'Organización', $email, $org, null, (int)$u['id']);
+                $r = responsable_evento($pdo,$id);
+                // El registro guardado tiene prioridad; si no existe se toma lo indicado en la creación.
+                if ($r['origen'] === '') {
+                    $r = ['nombre'=>$contacto,'email'=>$email,'organizacion'=>$org];
+                    if ($contacto !== '' || $email !== '' || $org !== '') guardar_responsable_evento($pdo,$id,$r);
+                }
+                $nueva = archivo_crear($evento['titulo'], $fecha, $r['nombre'] ?: 'Organización', $r['email'], $r['organizacion'], null, (int)$u['id']);
                 $pdo->prepare("INSERT INTO evento_material (carpeta_id, contenido_id) VALUES (?, ?)")->execute([(int)$nueva['id'], $id]);
                 $pdo->commit();
                 aviso('Carpeta creada y vinculada. Ya puedes copiar o compartir su enlace.');
@@ -75,7 +118,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$carpeta || $carpeta['estado'] !== 'abierta' || $email === '') {
                 aviso('Se necesita una carpeta abierta vinculada y un correo válido.', 'error');
             } else {
-                $pdo->prepare("UPDATE archivo_carpetas SET email=? WHERE id=?")->execute([$email,$cid]);
+                $r = responsable_evento($pdo,$id,$cid);
+                $nombreContacto = $r['nombre'] ?: $carpeta['contacto'];
+                $pdo->prepare("UPDATE archivo_carpetas SET contacto=?,email=? WHERE id=?")->execute([$nombreContacto,$email,$cid]);
+                $carpeta['contacto'] = $nombreContacto;
                 $carpeta['email'] = $email;
                 $ok = archivo_enviar_enlace($carpeta);
                 aviso($ok ? 'Correo enviado con el enlace de carga.' : 'No se pudo enviar el correo. Puedes copiar el enlace.', $ok ? 'ok' : 'error');
@@ -165,6 +211,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $destino = match ($accion) { 'publicar' => 'publicado', 'revision' => 'revision', default => ($publicado ? 'publicado' : 'borrador') };
     if ($destino === 'publicado' && !puede_publicar()) $destino = 'revision';
     [$nuevos, $errores] = validar_contenido_editorial($tipo, $titulo, $_POST['d'] ?? [], $destino);
+    if ($tipo === 'evento' && !$id && puede_publicar()) {
+        $responsable = leer_responsable_evento($_POST);
+        if ($responsable['email'] !== '' && !filter_var($responsable['email'], FILTER_VALIDATE_EMAIL)) $errores[] = 'El correo del responsable no es válido.';
+    }
     if ($asiFue && (empty($nuevos['dia']) || $nuevos['dia'] >= date('Y-m-d'))) {
         $errores[] = 'Para «Así fue», indica una fecha anterior a hoy.';
     }
@@ -212,7 +262,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $datos = $nuevos; $galeria = $gal;
         $c = array_merge($c ?? [], ['titulo' => $titulo, 'cuerpo' => $cuerpo, 'imagen_id' => $imagenId, 'estado' => $c['estado'] ?? 'borrador']);
     } else {
+        $nuevoEvento = !$id && $tipo === 'evento' && puede_publicar();
         $id = guardar_contenido_editorial($pdo, $tipo, $titulo, $cuerpo, $nuevos, $imagenId, $gal, $destino, $u, $id);
+        if ($nuevoEvento && ($responsable['nombre'] !== '' || $responsable['email'] !== '' || $responsable['organizacion'] !== '')) guardar_responsable_evento($pdo,$id,$responsable);
         if ($destino === 'revision') {
             enviar_correo(AVISO_EMAIL, "Contenido para revisar: {$titulo}",
                 "{$u['nombre']} envió a revisión un(a) {$mod['singular']}: «{$titulo}».\n\nRevísalo y publícalo en: " . url_base() . "/socio/editar.php?id={$id}\n");
@@ -259,13 +311,25 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 <details class="panel" id="material-recibido" style="margin-bottom:18px" data-tour="ed-material" <?= ($_GET['material'] ?? '') === '1' ? 'open' : '' ?>>
   <summary style="cursor:pointer;font-weight:700">Material recibido (interno) · <?= array_sum(array_column($material,'n')) ?> archivos</summary>
   <p class="mini muted" style="margin-top:10px">Afiches, fotografías, videos y documentos enviados por la organización. Se conservan en carpetas privadas y no se publican automáticamente.</p>
+  <?php if (puede_publicar()): ?>
+    <details style="margin-top:12px;margin-bottom:12px">
+      <summary style="cursor:pointer;font-weight:600">Responsable del evento<?= $responsable['nombre'] !== '' ? ' · ' . h($responsable['nombre']) : ' · Sin asignar' ?></summary>
+      <form method="post" style="margin-top:10px"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
+        <p class="mini muted">Datos privados. <?= $responsable['origen'] ? h('Origen: '.$responsable['origen'].'.') : 'Registra el contacto de la organización o vincula su solicitud.' ?></p>
+        <label class="label" for="responsableNombre">Nombre del responsable</label><input class="field" id="responsableNombre" name="responsable_nombre" maxlength="120" value="<?= h($responsable['nombre']) ?>">
+        <label class="label" for="responsableEmail">Correo del responsable (opcional)</label><input class="field" id="responsableEmail" name="responsable_email" type="email" maxlength="160" value="<?= h($responsable['email']) ?>">
+        <label class="label" for="responsableOrg">Organización (opcional)</label><input class="field" id="responsableOrg" name="responsable_org" maxlength="160" value="<?= h($responsable['organizacion']) ?>">
+        <button class="btn btnline" name="accion" value="guardar_responsable" style="margin-top:8px">Guardar responsable</button>
+      </form>
+    </details>
+  <?php endif; ?>
   <?php foreach ($material as $m): ?>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #eee">
       <div style="flex:1;min-width:160px"><b><?= h($m['nombre']) ?></b><br><span class="mini muted"><?= h($m['fecha']) ?> · <?= (int)$m['n'] ?> archivos · <?= $m['autoriza'] ? 'Uso autorizado' : 'Autorización pendiente' ?></span></div>
       <a class="btn btnline" href="carpeta.php?id=<?= (int)$m['id'] ?>">Ver material recibido (<?= (int)$m['n'] ?>)</a>
       <?php if (puede_publicar()): ?><form method="post" onsubmit="return confirm('¿Retirar solo el vínculo? Los archivos se conservan.')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>"><button class="btn btnline" name="accion" value="desvincular_material">Desvincular</button></form><?php endif; ?>
     </div>
-    <?php if (puede_publicar() && $m['estado'] === 'abierta'): $enlaceMaterial = archivo_enlace($m); ?>
+    <?php if (puede_publicar() && $m['estado'] === 'abierta'): $enlaceMaterial = archivo_enlace($m); $rMaterial = responsable_evento($pdo,$id,(int)$m['id']); ?>
       <div style="padding:12px 0 16px;border-bottom:1px solid #eee">
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button class="btn btnline" type="button" data-copiar-enlace="<?= h($enlaceMaterial) ?>">Copiar enlace de carga</button>
@@ -275,8 +339,9 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
           <summary style="cursor:pointer;font-weight:600">Enviar enlace por correo</summary>
           <form method="post" style="margin-top:10px" onsubmit="return confirm('¿Enviar el enlace de carga al correo indicado?')">
             <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>">
+            <p class="mini muted">Persona de contacto: <?= h($rMaterial['nombre'] ?: 'Sin responsable asignado') ?></p>
             <label class="label" for="materialEmail<?= (int)$m['id'] ?>">Correo de destino</label>
-            <input class="field" id="materialEmail<?= (int)$m['id'] ?>" type="email" name="material_email" maxlength="160" required value="<?= h($m['email']) ?>">
+            <input class="field" id="materialEmail<?= (int)$m['id'] ?>" type="email" name="material_email" maxlength="160" required value="<?= h($rMaterial['email'] ?: $m['email']) ?>">
             <button class="btn btnred" name="accion" value="enviar_material" style="margin-top:8px">Enviar enlace</button>
           </form>
         </details>
@@ -290,13 +355,13 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <summary style="cursor:pointer;font-weight:700">+ Crear carpeta de contenidos</summary>
         <form method="post" style="margin-top:10px">
           <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
-          <p class="mini muted">Se utilizarán el título y la fecha guardados del evento. El correo es opcional; no se envía nada al crear la carpeta.</p>
+          <p class="mini muted">Se utilizarán el título, fecha y responsable guardados del evento. No se envía nada al crear la carpeta. Si ya hay un responsable guardado, edítalo en el apartado anterior.</p>
           <label class="label" for="materialContacto">Persona de contacto (opcional)</label>
-          <input class="field" id="materialContacto" name="material_contacto" maxlength="120">
+          <input class="field" id="materialContacto" name="material_contacto" maxlength="120" value="<?= h($responsable['nombre']) ?>" <?= $responsable['origen'] !== '' ? 'readonly' : '' ?>>
           <label class="label" for="materialOrg">Organización (opcional)</label>
-          <input class="field" id="materialOrg" name="material_org" maxlength="160">
+          <input class="field" id="materialOrg" name="material_org" maxlength="160" value="<?= h($responsable['organizacion']) ?>" <?= $responsable['origen'] !== '' ? 'readonly' : '' ?>>
           <label class="label" for="materialEmailNuevo">Correo (opcional)</label>
-          <input class="field" id="materialEmailNuevo" name="material_email" type="email" maxlength="160">
+          <input class="field" id="materialEmailNuevo" name="material_email" type="email" maxlength="160" value="<?= h($responsable['email']) ?>" <?= $responsable['origen'] !== '' ? 'readonly' : '' ?>>
           <button class="btn btnblack" name="accion" value="crear_material" style="margin-top:8px">Crear carpeta y enlace</button>
         </form>
       </details>
@@ -332,6 +397,13 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         </div>
       <?php endforeach; ?>
       </div>
+      <?php if ($tipo === 'evento' && !$id && puede_publicar()): ?>
+        <details style="margin:12px 0"><summary style="cursor:pointer;font-weight:600">Responsable del evento (privado)</summary>
+          <label class="label" for="nuevoResponsable">Nombre</label><input class="field" id="nuevoResponsable" name="responsable_nombre" maxlength="120" value="<?= h($responsable['nombre']) ?>">
+          <label class="label" for="nuevoResponsableEmail">Correo (opcional)</label><input class="field" id="nuevoResponsableEmail" name="responsable_email" type="email" maxlength="160" value="<?= h($responsable['email']) ?>">
+          <label class="label" for="nuevoResponsableOrg">Organización (opcional)</label><input class="field" id="nuevoResponsableOrg" name="responsable_org" maxlength="160" value="<?= h($responsable['organizacion']) ?>">
+        </details>
+      <?php endif; ?>
       <label class="label" for="cuerpo"><?= $asiFue ? 'Reseña de la actividad (página de detalle)' : 'Texto completo (página de detalle)' ?></label>
       <textarea class="field" id="cuerpo" name="cuerpo" rows="10" placeholder="Deja una línea en blanco entre párrafos."><?= h($c['cuerpo'] ?? '') ?></textarea>
       <div id="editorFormato" class="editor-formato" hidden>

@@ -134,3 +134,5 @@ En socio/editar.php el bloque es plegable y cerrado al entrar; tras acciones de 
 El correo de enlace de material utiliza el cuerpo común `archivo_texto_enlace()` tanto para el envío real como para las vistas previas de actividad próxima y realizada en socio/correos.php. Mantener plantilla institucional y botones generados por `correo_desde_texto`; sin correo de prueba automático.
 
 Para actividades realizadas, `archivo_texto_enlace()` omite íntegramente el kit de difusión y su botón; para próximas actividades lo conserva. La vista previa usa la misma función.
+
+El responsable del evento se guarda en la tabla privada evento_responsable (v17, FK al contenido). Para material, se prefiere el responsable registrado; si no existe, se utiliza el contacto de la solicitud o carpeta vinculada explícitamente. Nunca inferir por coincidencia de fecha ni usar el autor editorial. No enviar correos al guardar responsable ni exponer esos datos en API editorial o pública.

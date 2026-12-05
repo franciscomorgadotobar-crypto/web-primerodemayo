@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 16;
+const ESQUEMA_VERSION = 17;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -368,6 +368,16 @@ function migrar(PDO $pdo): void {
         if (!$pdo->query("SHOW COLUMNS FROM agenda_solicitudes LIKE 'interna'")->fetch()) {
             $pdo->exec("ALTER TABLE agenda_solicitudes ADD COLUMN interna TINYINT(1) NOT NULL DEFAULT 0");
         }
+    }
+    if ($v < 17) {
+        // Contactos privados: nunca forman parte del JSON editorial ni de su API pública.
+        $pdo->exec("CREATE TABLE IF NOT EXISTS evento_responsable (
+            contenido_id INT UNSIGNED NOT NULL PRIMARY KEY,
+            nombre VARCHAR(120) NOT NULL DEFAULT '',
+            email VARCHAR(160) NOT NULL DEFAULT '',
+            organizacion VARCHAR(160) NOT NULL DEFAULT '',
+            FOREIGN KEY (contenido_id) REFERENCES contenidos(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
