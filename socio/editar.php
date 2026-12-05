@@ -308,72 +308,87 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 <?php if ($soloLectura): ?><div class="note" style="margin-bottom:16px">Este contenido está publicado. Tu rol puede verlo, pero solo un editor o administrador puede modificarlo.</div><?php endif; ?>
 
 <?php if ($tipo === 'evento' && $id): ?>
-<details class="panel" id="material-recibido" style="margin-bottom:18px" data-tour="ed-material" <?= ($_GET['material'] ?? '') === '1' ? 'open' : '' ?>>
-  <summary style="cursor:pointer;font-weight:700">Material recibido (interno) · <?= array_sum(array_column($material,'n')) ?> archivos</summary>
-  <p class="mini muted" style="margin-top:10px">Afiches, fotografías, videos y documentos enviados por la organización. Se conservan en carpetas privadas y no se publican automáticamente.</p>
-  <?php if (puede_publicar()): ?>
-    <details style="margin-top:12px;margin-bottom:12px">
-      <summary style="cursor:pointer;font-weight:600">Responsable del evento<?= $responsable['nombre'] !== '' ? ' · ' . h($responsable['nombre']) : ' · Sin asignar' ?></summary>
-      <form method="post" style="margin-top:10px"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
-        <p class="mini muted">Datos privados. <?= $responsable['origen'] ? h('Origen: '.$responsable['origen'].'.') : 'Registra el contacto de la organización o vincula su solicitud.' ?></p>
-        <label class="label" for="responsableNombre">Nombre del responsable</label><input class="field" id="responsableNombre" name="responsable_nombre" maxlength="120" value="<?= h($responsable['nombre']) ?>">
-        <label class="label" for="responsableEmail">Correo del responsable (opcional)</label><input class="field" id="responsableEmail" name="responsable_email" type="email" maxlength="160" value="<?= h($responsable['email']) ?>">
-        <label class="label" for="responsableOrg">Organización (opcional)</label><input class="field" id="responsableOrg" name="responsable_org" maxlength="160" value="<?= h($responsable['organizacion']) ?>">
-        <button class="btn btnline" name="accion" value="guardar_responsable" style="margin-top:8px">Guardar responsable</button>
-      </form>
-    </details>
-  <?php endif; ?>
-  <?php foreach ($material as $m): ?>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #eee">
-      <div style="flex:1;min-width:160px"><b><?= h($m['nombre']) ?></b><br><span class="mini muted"><?= h($m['fecha']) ?> · <?= (int)$m['n'] ?> archivos · <?= $m['autoriza'] ? 'Uso autorizado' : 'Autorización pendiente' ?></span></div>
-      <a class="btn btnline" href="carpeta.php?id=<?= (int)$m['id'] ?>">Ver material recibido (<?= (int)$m['n'] ?>)</a>
-      <?php if (puede_publicar()): ?><form method="post" onsubmit="return confirm('¿Retirar solo el vínculo? Los archivos se conservan.')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>"><button class="btn btnline" name="accion" value="desvincular_material">Desvincular</button></form><?php endif; ?>
-    </div>
-    <?php if (puede_publicar() && $m['estado'] === 'abierta'): $enlaceMaterial = archivo_enlace($m); $rMaterial = responsable_evento($pdo,$id,(int)$m['id']); ?>
-      <div style="padding:12px 0 16px;border-bottom:1px solid #eee">
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button class="btn btnline" type="button" data-copiar-enlace="<?= h($enlaceMaterial) ?>">Copiar enlace de carga</button>
-          <a class="btn btnline" href="<?= h('https://wa.me/?text=' . rawurlencode('Hola, te compartimos el enlace para subir el material de «'.$m['nombre'].'» al Centro Cultural Primero de Mayo: '.$enlaceMaterial)) ?>" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
-        </div>
-        <details style="margin-top:12px">
-          <summary style="cursor:pointer;font-weight:600">Enviar enlace por correo</summary>
-          <form method="post" style="margin-top:10px" onsubmit="return confirm('¿Enviar el enlace de carga al correo indicado?')">
-            <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>">
-            <p class="mini muted">Persona de contacto: <?= h($rMaterial['nombre'] ?: 'Sin responsable asignado') ?></p>
-            <label class="label" for="materialEmail<?= (int)$m['id'] ?>">Correo de destino</label>
-            <input class="field" id="materialEmail<?= (int)$m['id'] ?>" type="email" name="material_email" maxlength="160" required value="<?= h($rMaterial['email'] ?: $m['email']) ?>">
-            <button class="btn btnred" name="accion" value="enviar_material" style="margin-top:8px">Enviar enlace</button>
-          </form>
-        </details>
+<details class="panel material-panel" id="material-recibido" data-tour="ed-material" <?= ($_GET['material'] ?? '') === '1' ? 'open' : '' ?>>
+  <summary class="material-summary">Material recibido <span class="material-count"><?= array_sum(array_column($material,'n')) ?> archivos</span></summary>
+  <div class="material-body">
+    <?php if (puede_publicar()): ?>
+      <div class="material-contact">
+        <span class="mini muted">Responsable</span>
+        <strong><?= h($responsable['nombre'] ?: 'Sin asignar') ?></strong>
+        <?php if ($responsable['email'] !== ''): ?><span class="mini muted"><?= h($responsable['email']) ?></span><?php endif; ?>
       </div>
-    <?php elseif ($m['estado'] !== 'abierta'): ?><p class="mini muted">Carpeta cerrada. Ábrela desde Ver material recibido para recibir nuevos archivos.</p><?php endif; ?>
-  <?php endforeach; ?>
-  <?php if (!$material): ?>
-    <p class="mini muted">Todavía no hay una carpeta vinculada a este evento.</p>
-    <?php if (puede_publicar() && $c['estado'] !== 'archivado'): ?>
-      <details style="margin-top:12px">
-        <summary style="cursor:pointer;font-weight:700">+ Crear carpeta de contenidos</summary>
-        <form method="post" style="margin-top:10px">
-          <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
-          <p class="mini muted">Se utilizarán el título, fecha y responsable guardados del evento. No se envía nada al crear la carpeta. Si ya hay un responsable guardado, edítalo en el apartado anterior.</p>
-          <label class="label" for="materialContacto">Persona de contacto (opcional)</label>
-          <input class="field" id="materialContacto" name="material_contacto" maxlength="120" value="<?= h($responsable['nombre']) ?>" <?= $responsable['origen'] !== '' ? 'readonly' : '' ?>>
-          <label class="label" for="materialOrg">Organización (opcional)</label>
-          <input class="field" id="materialOrg" name="material_org" maxlength="160" value="<?= h($responsable['organizacion']) ?>" <?= $responsable['origen'] !== '' ? 'readonly' : '' ?>>
-          <label class="label" for="materialEmailNuevo">Correo (opcional)</label>
-          <input class="field" id="materialEmailNuevo" name="material_email" type="email" maxlength="160" value="<?= h($responsable['email']) ?>" <?= $responsable['origen'] !== '' ? 'readonly' : '' ?>>
-          <button class="btn btnblack" name="accion" value="crear_material" style="margin-top:8px">Crear carpeta y enlace</button>
+    <?php endif; ?>
+    <?php foreach ($material as $m): ?>
+      <div class="material-folder">
+        <?php if (count($material)>1): ?><strong><?= h($m['nombre']) ?></strong><?php endif; ?>
+        <div class="material-status mini muted"><?= (int)$m['n'] ?> archivos · <?= $m['autoriza'] ? 'Uso autorizado' : 'Autorización pendiente' ?><?= $m['estado'] !== 'abierta' ? ' · Carpeta cerrada' : '' ?></div>
+        <a class="btn btnblack material-view" href="carpeta.php?id=<?= (int)$m['id'] ?>">Ver archivos</a>
+        <?php if (puede_publicar() && $m['estado'] === 'abierta'):
+            $enlaceMaterial = archivo_enlace($m);
+            $rMaterial = responsable_evento($pdo,$id,(int)$m['id']);
+            $correoMaterial = $rMaterial['email'] ?: $m['email'];
+            $tieneCorreo = (bool)filter_var($correoMaterial,FILTER_VALIDATE_EMAIL);
+        ?>
+          <p class="mini muted material-share-title">Solicitar material · Compartir enlace</p>
+          <div class="material-share">
+            <button class="btn btnline" type="button" data-copiar-enlace="<?= h($enlaceMaterial) ?>">Copiar</button>
+            <a class="btn btnline" href="<?= h('https://wa.me/?text=' . rawurlencode('Hola, te compartimos el enlace para subir el material de «'.$m['nombre'].'» al Centro Cultural Primero de Mayo: '.$enlaceMaterial)) ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <?php if ($tieneCorreo): ?>
+              <form method="post" onsubmit="return confirm('¿Enviar el enlace al correo indicado del responsable?')">
+                <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>"><input type="hidden" name="material_email" value="<?= h($correoMaterial) ?>">
+                <button class="btn btnline" name="accion" value="enviar_material" title="<?= h('Enviar a '.$correoMaterial) ?>">Correo</button>
+              </form>
+            <?php else: ?>
+              <button class="btn btnline" type="button" onclick="document.getElementById('materialCorreo<?= (int)$m['id'] ?>').hidden=false;document.getElementById('materialEmail<?= (int)$m['id'] ?>').focus()">Correo</button>
+            <?php endif; ?>
+          </div>
+          <?php if (!$tieneCorreo): ?>
+            <form id="materialCorreo<?= (int)$m['id'] ?>" method="post" class="material-email" hidden onsubmit="return confirm('¿Enviar el enlace al correo indicado?')">
+              <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>">
+              <label class="label" for="materialEmail<?= (int)$m['id'] ?>">Correo de destino</label>
+              <input class="field" id="materialEmail<?= (int)$m['id'] ?>" type="email" name="material_email" maxlength="160" required>
+              <button class="btn btnred" name="accion" value="enviar_material">Enviar enlace</button>
+            </form>
+          <?php endif; ?>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+    <?php if (!$material): ?>
+      <p class="mini muted">Sin carpeta de contenidos. Genera un enlace privado para recibir archivos.</p>
+      <?php if (puede_publicar() && $c['estado'] !== 'archivado'): ?>
+        <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
+          <button class="btn btnblack material-view" name="accion" value="crear_material">Generar enlace de carga</button>
         </form>
+      <?php endif; ?>
+    <?php endif; ?>
+    <?php if (puede_publicar()): ?>
+      <details class="material-settings">
+        <summary>Configuración</summary>
+        <form method="post" class="material-settings-form"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
+          <strong>Responsable del evento</strong>
+          <p class="mini muted">Datos privados. <?= $responsable['origen'] ? h('Origen: '.$responsable['origen'].'.') : 'Registra el contacto de la organización.' ?></p>
+          <label class="label" for="responsableNombre">Nombre</label><input class="field" id="responsableNombre" name="responsable_nombre" maxlength="120" value="<?= h($responsable['nombre']) ?>">
+          <label class="label" for="responsableEmail">Correo (opcional)</label><input class="field" id="responsableEmail" name="responsable_email" type="email" maxlength="160" value="<?= h($responsable['email']) ?>">
+          <label class="label" for="responsableOrg">Organización (opcional)</label><input class="field" id="responsableOrg" name="responsable_org" maxlength="160" value="<?= h($responsable['organizacion']) ?>">
+          <button class="btn btnline" name="accion" value="guardar_responsable">Guardar responsable</button>
+        </form>
+        <?php if ($disponibles): ?>
+          <form method="post" class="material-settings-form"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
+            <label class="label" for="carpetaMaterial">Vincular carpeta existente</label>
+            <select class="field" id="carpetaMaterial" name="carpeta_id" required><option value="">Selecciona la carpeta…</option><?php foreach ($disponibles as $m): ?><option value="<?= (int)$m['id'] ?>"><?= h($m['fecha'].' · '.$m['nombre']) ?></option><?php endforeach; ?></select>
+            <button class="btn btnline" name="accion" value="vincular_material">Vincular</button>
+          </form>
+        <?php endif; ?>
+        <?php foreach ($material as $m): ?>
+          <form method="post" class="material-settings-form" onsubmit="return confirm('¿Retirar solo el vínculo? Los archivos se conservan.')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>">
+            <?php if (count($material)>1): ?><span class="mini muted"><?= h($m['nombre']) ?></span><?php endif; ?>
+            <button class="btn btnline" name="accion" value="desvincular_material">Desvincular carpeta</button>
+          </form>
+        <?php endforeach; ?>
+        <p class="mini muted">El material es privado y no se publica automáticamente. Desvincular no elimina archivos.</p>
       </details>
     <?php endif; ?>
-  <?php endif; ?>
-  <?php if (puede_publicar() && $disponibles): ?>
-    <form method="post" style="margin-top:12px"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
-      <label class="label" for="carpetaMaterial">Vincular material de una solicitud o actividad</label>
-      <select class="field" id="carpetaMaterial" name="carpeta_id" required><option value="">Selecciona la carpeta…</option><?php foreach ($disponibles as $m): ?><option value="<?= (int)$m['id'] ?>"><?= h($m['fecha'].' · '.$m['nombre']) ?></option><?php endforeach; ?></select>
-      <button class="btn btnblack" name="accion" value="vincular_material" style="margin-top:8px">Vincular carpeta</button>
-    </form>
-  <?php endif; ?>
+  </div>
 </details>
 <?php endif; ?>
 <form method="post" enctype="multipart/form-data" class="detalle" id="formEditar">

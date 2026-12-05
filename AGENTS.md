@@ -136,3 +136,5 @@ El correo de enlace de material utiliza el cuerpo común `archivo_texto_enlace()
 Para actividades realizadas, `archivo_texto_enlace()` omite íntegramente el kit de difusión y su botón; para próximas actividades lo conserva. La vista previa usa la misma función.
 
 El responsable del evento se guarda en la tabla privada evento_responsable (v17, FK al contenido). Para material, se prefiere el responsable registrado; si no existe, se utiliza el contacto de la solicitud o carpeta vinculada explícitamente. Nunca inferir por coincidencia de fecha ni usar el autor editorial. No enviar correos al guardar responsable ni exponer esos datos en API editorial o pública.
+
+La sección Material recibido del evento debe ser compacta: contacto y estado en una sola vista, Ver archivos y tres acciones de compartir (Copiar, WhatsApp, Correo); sin repetir el título del evento salvo varias carpetas. Crear enlace con los datos ya guardados. Guardar responsable, vincular y desvincular quedan bajo Configuración plegada. No perder las funciones, los vínculos ni el historial.
