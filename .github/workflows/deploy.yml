@@ -45,6 +45,7 @@ jobs:
           php -l socio/secciones.php
           php -l socio/editar.php
           php -l socio/archivo.php
+          php -l socio/correos.php
           php -l socio/carpeta.php
           php -l agendar/api/_archivo.php
           php -l api/tareas-cron.php

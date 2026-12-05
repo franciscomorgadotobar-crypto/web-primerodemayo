@@ -109,13 +109,32 @@ function archivo_correo(array $c, string $asunto, string $cuerpo): bool {
     return enviar_correo($c['email'], $asunto . ' · Centro Cultural Primero de Mayo', $cuerpo, AVISO_EMAIL);
 }
 
+/* Un único cuerpo para el correo real y su vista previa institucional. */
+function archivo_texto_enlace(array $c): string {
+    $pasada = $c['fecha'] < date('Y-m-d');
+    $saludo = ($c['contacto'] ?? '') === 'Organización' ? 'Hola:' : saludo_seguro((string)($c['contacto'] ?? ''));
+    return $saludo . "\n\n"
+        . ($pasada
+            ? "Gracias por realizar tu actividad en el Centro Cultural Primero de Mayo. Nos encantaría recibir el registro de este encuentro."
+            : "Queremos ayudarte a difundir tu actividad en el Centro Cultural Primero de Mayo.") . "\n\n"
+        . "Actividad: " . $c['nombre'] . "\n"
+        . "Fecha: " . fecha_txt($c['fecha']) . "\n"
+        . "Lugar: " . NOMBRE_ESPACIO . "\n\n"
+        . "COMPARTE TU MATERIAL\n\n"
+        . ($pasada
+            ? "Comparte las fotografías y videos de la jornada para conservar la memoria del centro y mostrar lo que hacemos juntos."
+            : "Envíanos el afiche para difundir la actividad. Después podrás utilizar el mismo enlace para compartir fotografías y videos.") . "\n\n"
+        . "Puedes subir los archivos directamente a tu carpeta privada, sin iniciar sesión ni crear un Drive. No se publicarán automáticamente.\n\n"
+        . archivo_enlace($c) . "\n\n"
+        . "KIT DE DIFUSIÓN\n\n"
+        . "Encuentra nuestros logos, recursos de difusión y redes sociales en el kit. Recuerda etiquetarnos como " . INSTAGRAM_CENTRO . ".\n\n"
+        . url_base() . "/difusion/\n\n"
+        . "Si tienes alguna duda, responde este correo.\n\nSaludos,\nCentro Cultural Primero de Mayo";
+}
+
 /* Correo de bienvenida a la carpeta (al crearla o al reenviar el enlace). */
 function archivo_enviar_enlace(array $c): bool {
-    $cuerpo = "Hola {$c['contacto']}:\n\n"
-        . "Te escribimos por «{$c['nombre']}» (" . fecha_txt($c['fecha']) . ").\n\n"
-        . archivo_kit_texto($c) . "\n\n"
-        . "Cualquier duda, responde este correo.\n\nSaludos,\nCentro Cultural Primero de Mayo\n" . url_base() . "\n";
-    return archivo_correo($c, 'Material para difundir tu actividad', $cuerpo);
+    return archivo_correo($c, 'Comparte el material de tu actividad', archivo_texto_enlace($c));
 }
 
 function archivo_borrar_carpeta_fisica(string $rel): void {

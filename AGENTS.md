@@ -130,3 +130,5 @@ Los carruseles de tarjetas de Home y páginas de categorías son manuales, con d
 
 ## Material recibido en la ficha de evento
 En socio/editar.php el bloque es plegable y cerrado al entrar; tras acciones de material se abre mediante material=1. Un editor/admin puede crear y vincular una carpeta privada usando título y fecha guardados, sin correo obligatorio ni envío automático. Se reutiliza el token de entrega; copiar, WhatsApp y correo explícito están disponibles en el bloque. El cron omite carpetas sin correo. No publicar ni cambiar estado editorial al gestionar material. Mantener comprobación CSRF, permisos, vínculo de carpeta y protección de solicitudes internas.
+
+El correo de enlace de material utiliza el cuerpo común `archivo_texto_enlace()` tanto para el envío real como para las vistas previas de actividad próxima y realizada en socio/correos.php. Mantener plantilla institucional y botones generados por `correo_desde_texto`; sin correo de prueba automático.

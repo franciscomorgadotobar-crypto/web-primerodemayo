@@ -17,9 +17,10 @@ $ejemplos = [
         "Nueva solicitud de agendamiento N° 12\n\nFecha:    sábado 12 de diciembre de 2026\nHorario:  Tarde (14:00 a 18:00 h)\nTipo:     Ensayo\n\nNombre:   Ana Pérez\nCorreo:   ana@ejemplo.cl\nTeléfono: +56 9 0000 0000\n\nMotivo:\nEnsayo de la banda para el aniversario.\n\nRevísala en el panel «Soy socio» (aprobar, proponer otra fecha, pedir información o rechazar):\n{$b}/socio/solicitud.php?id=12\n"],
     'Invitación a Soy socio' => ['Te invitamos al portal «Soy socio» · Centro Cultural Primero de Mayo',
         "Hola Ana Pérez:\n\nTe creamos una cuenta en «Soy socio», el portal privado del Centro Cultural Primero de Mayo.\n\nUsuario: ana@ejemplo.cl\nRol: Editor\n\nPara activarla, crea tu contraseña en este enlace (válido por 72 horas):\n{$b}/socio/activar.php?u=1&t=ejemplo\n\nSi no esperabas este correo, puedes ignorarlo.\n"],
-    'Carpeta y kit de difusión (a la organización)' => ['Material para difundir tu actividad · Centro Cultural Primero de Mayo',
-        "Hola Ana Pérez:\n\nTe escribimos por «Tocata solidaria» (" . fecha_txt(date('Y-m-d', strtotime('+20 days'))) . ").\n\n"
-        . archivo_kit_texto(['id' => 12, 'token' => str_repeat('0', 64), 'fecha' => date('Y-m-d', strtotime('+20 days'))]) . "\n\nCualquier duda, responde este correo.\n"],
+    'Carpeta y kit de difusión (actividad próxima)' => ['Comparte el material de tu actividad · Centro Cultural Primero de Mayo',
+        archivo_texto_enlace(['id' => 12, 'token' => str_repeat('0', 64), 'contacto' => 'Ana Pérez', 'nombre' => 'Tocata solidaria', 'fecha' => date('Y-m-d', strtotime('+20 days'))])],
+    'Carpeta y kit de difusión (actividad realizada)' => ['Comparte el material de tu actividad · Centro Cultural Primero de Mayo',
+        archivo_texto_enlace(['id' => 12, 'token' => str_repeat('0', 64), 'contacto' => 'Ana Pérez', 'nombre' => 'Tocata solidaria', 'fecha' => date('Y-m-d', strtotime('-2 days'))])],
     'Después de la actividad (a la organización)' => ['Gracias por «Tocata solidaria» · Centro Cultural Primero de Mayo',
         "Hola Ana Pérez:\n\nGracias por realizar «Tocata solidaria» en el centro. Si tienes fotos o videos, nos encantaría guardarlos en el archivo del centro. Puedes subirlos aquí:\n\n{$b}/entrega/?c=12&t=ejemplo\n\nSiempre mencionaremos a quien tomó las fotos.\n"],
     'Mensaje de contacto recibido (a la persona)' => ['Recibimos tu mensaje · Centro Cultural Primero de Mayo',
