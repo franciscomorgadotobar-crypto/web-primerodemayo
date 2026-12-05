@@ -44,6 +44,9 @@ jobs:
           php -l socio/anden.php
           php -l socio/secciones.php
           php -l socio/editar.php
+          php -l socio/material-pdf.php
+          php -l socio/_material_pdf.php
+          php tests/material-pdf.test.php
           php -l socio/archivo.php
           php -l socio/correos.php
           php -l socio/carpeta.php

@@ -341,6 +341,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
             <?php else: ?>
               <button class="btn btnline" type="button" onclick="document.getElementById('materialCorreo<?= (int)$m['id'] ?>').hidden=false;document.getElementById('materialEmail<?= (int)$m['id'] ?>').focus()">Correo</button>
             <?php endif; ?>
+            <a class="btn btnline" href="material-pdf.php?evento=<?= $id ?>&amp;carpeta=<?= (int)$m['id'] ?>" title="Descargar PDF con enlace de carga">PDF</a>
           </div>
           <?php if (!$tieneCorreo): ?>
             <form id="materialCorreo<?= (int)$m['id'] ?>" method="post" class="material-email" hidden onsubmit="return confirm('¿Enviar el enlace al correo indicado?')">
