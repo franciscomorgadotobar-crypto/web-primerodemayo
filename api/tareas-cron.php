@@ -17,7 +17,7 @@ $marcar = fn(string $col, int $id) => $pdo->prepare("UPDATE archivo_carpetas SET
 $firma = "\n\nSaludos,\nCentro Cultural Primero de Mayo\n" . url_base() . "\n";
 
 // 1) Antes: faltan entre 6 y 9 días y la carpeta está vacía.
-$st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta' AND c.rec_previo IS NULL
+$st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta' AND c.email <> '' AND c.rec_previo IS NULL
     AND c.fecha BETWEEN (CURDATE() + INTERVAL 6 DAY) AND (CURDATE() + INTERVAL 9 DAY)
     AND NOT EXISTS (SELECT 1 FROM archivo_archivos a WHERE a.carpeta_id = c.id)");
 foreach ($st->fetchAll() as $c) {
@@ -28,7 +28,7 @@ foreach ($st->fetchAll() as $c) {
 }
 
 // 2) Después: la actividad ya pasó y no hay archivos subidos desde ese día.
-$st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta' AND c.rec_post IS NULL
+$st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta' AND c.email <> '' AND c.rec_post IS NULL
     AND c.fecha < CURDATE() AND c.fecha >= (CURDATE() - INTERVAL 30 DAY)
     AND NOT EXISTS (SELECT 1 FROM archivo_archivos a WHERE a.carpeta_id = c.id AND DATE(a.subido) >= c.fecha)");
 foreach ($st->fetchAll() as $c) {
@@ -39,7 +39,7 @@ foreach ($st->fetchAll() as $c) {
 }
 
 // 3) Último recordatorio: 7 días después del anterior y aún sin material posterior.
-$st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta' AND c.rec_post IS NOT NULL AND c.rec_post2 IS NULL
+$st = $pdo->query("SELECT c.* FROM archivo_carpetas c WHERE c.estado = 'abierta' AND c.email <> '' AND c.rec_post IS NOT NULL AND c.rec_post2 IS NULL
     AND c.rec_post < (NOW() - INTERVAL 7 DAY)
     AND NOT EXISTS (SELECT 1 FROM archivo_archivos a WHERE a.carpeta_id = c.id AND DATE(a.subido) >= c.fecha)");
 foreach ($st->fetchAll() as $c) {

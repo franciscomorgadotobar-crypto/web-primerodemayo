@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$gestor) { aviso('Tu rol permite ver y descargar el material, no modificarlo.', 'error'); redirigir("carpeta.php?id={$id}"); }
     if ($accion === 'reenviar') {
         if ($c['estado'] !== 'abierta') { aviso('Abre la carpeta antes de enviar el enlace.', 'error'); redirigir("carpeta.php?id={$id}"); }
+        if (!filter_var($c['email'], FILTER_VALIDATE_EMAIL)) { aviso('Agrega un correo válido antes de enviar o copia el enlace.', 'error'); redirigir("carpeta.php?id={$id}"); }
         $enviado = archivo_enviar_enlace($c);
         aviso($enviado ? "Correo enviado a {$c['email']} con el enlace de carga y el kit de difusión." : 'No se pudo enviar el correo. Copia el enlace para compartirlo manualmente.', $enviado ? 'ok' : 'error');
     } elseif ($accion === 'estado') {
@@ -28,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nombre = limpiar((string)($_POST['nombre'] ?? ''), 200);
         $fecha = (string)($_POST['fecha'] ?? '');
         $email = mb_strtolower(limpiar((string)($_POST['email'] ?? ''), 160));
-        if (mb_strlen($nombre) < 3 || !fecha_valida($fecha) || !filter_var($email, FILTER_VALIDATE_EMAIL)) aviso('Revisa los datos.', 'error');
+        if (mb_strlen($nombre) < 3 || !fecha_valida($fecha) || ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL))) aviso('Revisa los datos.', 'error');
         else {
             $pdo->prepare("UPDATE archivo_carpetas SET nombre = ?, fecha = ?, organizacion = ?, contacto = ?, email = ? WHERE id = ?")
                 ->execute([$nombre, $fecha, limpiar((string)($_POST['organizacion'] ?? ''), 160), limpiar((string)($_POST['contacto'] ?? ''), 120), $email, $id]);
@@ -154,7 +155,7 @@ cabecera($c['nombre'], 'archivo');
           <div><label class="label" for="ef">Fecha</label><input class="field" id="ef" type="date" name="fecha" value="<?= h($c['fecha']) ?>" required></div>
           <div><label class="label" for="eo">Organización</label><input class="field" id="eo" name="organizacion" value="<?= h($c['organizacion']) ?>"></div>
           <div><label class="label" for="ec">Contacto</label><input class="field" id="ec" name="contacto" value="<?= h($c['contacto']) ?>"></div>
-          <div><label class="label" for="ee">Correo</label><input class="field" id="ee" type="email" name="email" value="<?= h($c['email']) ?>" required></div>
+          <div><label class="label" for="ee">Correo</label><input class="field" id="ee" type="email" name="email" value="<?= h($c['email']) ?>"></div>
         </div>
         <button class="btn btnblack btnblock">Guardar</button>
       </form>

@@ -105,6 +105,7 @@ function archivo_kit_texto(array $c): string {
 }
 
 function archivo_correo(array $c, string $asunto, string $cuerpo): bool {
+    if (!filter_var($c['email'] ?? '', FILTER_VALIDATE_EMAIL)) return false;
     return enviar_correo($c['email'], $asunto . ' · Centro Cultural Primero de Mayo', $cuerpo, AVISO_EMAIL);
 }
 

@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $c = archivo_carpeta((int)($_POST['id'] ?? 0));
         $volver = 'archivo.php?' . http_build_query(['f' => (string)($_GET['f'] ?? 'todas'), 'q' => (string)($_GET['q'] ?? '')]);
         if (!$c || $c['estado'] !== 'abierta') { aviso('La carpeta no existe o está cerrada. Ábrela antes de enviar el enlace.', 'error'); redirigir($volver); }
+        if (!filter_var($c['email'], FILTER_VALIDATE_EMAIL)) { aviso('Agrega un correo válido en la ficha o copia el enlace.', 'error'); redirigir($volver); }
         $enviado = archivo_enviar_enlace($c);
         aviso($enviado ? 'Correo enviado a ' . $c['email'] . ' con el enlace y el kit de difusión.' : 'No se pudo enviar el correo. Puedes copiar el enlace y compartirlo manualmente.', $enviado ? 'ok' : 'error');
         redirigir($volver);

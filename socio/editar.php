@@ -34,6 +34,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
     $accion = (string)($_POST['accion'] ?? 'borrador');
 
+    // Operaciones de material independientes del formulario de edición editorial.
+    if (in_array($accion, ['crear_material', 'enviar_material'], true)) {
+        if (!$id || !$c || $tipo !== 'evento' || !puede_publicar()) { http_response_code(403); exit('Acceso no autorizado.'); }
+        $volverMaterial = "editar.php?id={$id}{$vistaQuery}&material=1#material-recibido";
+        $email = mb_strtolower(limpiar((string)($_POST['material_email'] ?? ''), 160));
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            aviso('Introduce un correo válido o déjalo vacío para compartir por WhatsApp.', 'error');
+            redirigir($volverMaterial);
+        }
+        if ($accion === 'crear_material') {
+            $contacto = limpiar((string)($_POST['material_contacto'] ?? ''), 120);
+            $org = limpiar((string)($_POST['material_org'] ?? ''), 160);
+            $nueva = null;
+            try {
+                $pdo->beginTransaction();
+                $st = $pdo->prepare("SELECT * FROM contenidos WHERE id=? AND tipo='evento' FOR UPDATE");
+                $st->execute([$id]); $evento = $st->fetch();
+                if (!$evento || $evento['estado'] === 'archivado') throw new DomainException('El evento no está disponible.');
+                $st = $pdo->prepare("SELECT carpeta_id FROM evento_material WHERE contenido_id=? LIMIT 1");
+                $st->execute([$id]);
+                if ($st->fetchColumn()) throw new DomainException('Ya existe una carpeta vinculada. Usa su enlace.');
+                $dEvento = json_decode($evento['datos'], true) ?: [];
+                $fecha = (string)($dEvento['dia'] ?? '');
+                if (!fecha_valida($fecha)) throw new DomainException('Guarda primero la fecha del evento.');
+                $nueva = archivo_crear($evento['titulo'], $fecha, $contacto ?: 'Organización', $email, $org, null, (int)$u['id']);
+                $pdo->prepare("INSERT INTO evento_material (carpeta_id, contenido_id) VALUES (?, ?)")->execute([(int)$nueva['id'], $id]);
+                $pdo->commit();
+                aviso('Carpeta creada y vinculada. Ya puedes copiar o compartir su enlace.');
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                if ($nueva && !empty($nueva['carpeta'])) archivo_borrar_carpeta_fisica($nueva['carpeta']);
+                if (!($e instanceof DomainException)) error_log('material-evento: ' . get_class($e));
+                aviso($e instanceof DomainException ? $e->getMessage() : 'No se pudo crear la carpeta.', 'error');
+            }
+        } else {
+            $cid = (int)($_POST['carpeta_id'] ?? 0);
+            $st = $pdo->prepare("SELECT a.* FROM evento_material em JOIN archivo_carpetas a ON a.id=em.carpeta_id WHERE em.contenido_id=? AND em.carpeta_id=?");
+            $st->execute([$id,$cid]); $carpeta = $st->fetch();
+            if (!$carpeta || $carpeta['estado'] !== 'abierta' || $email === '') {
+                aviso('Se necesita una carpeta abierta vinculada y un correo válido.', 'error');
+            } else {
+                $pdo->prepare("UPDATE archivo_carpetas SET email=? WHERE id=?")->execute([$email,$cid]);
+                $carpeta['email'] = $email;
+                $ok = archivo_enviar_enlace($carpeta);
+                aviso($ok ? 'Correo enviado con el enlace y el kit de difusión.' : 'No se pudo enviar el correo. Puedes copiar el enlace.', $ok ? 'ok' : 'error');
+            }
+        }
+        redirigir($volverMaterial);
+    }
+
     if ($accion === 'vincular_material' || $accion === 'desvincular_material') {
         if (!$id || !$c || $tipo !== 'evento' || !puede_publicar()) { http_response_code(403); exit('Acceso no autorizado.'); }
         $cid = (int)($_POST['carpeta_id'] ?? 0);
@@ -61,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("DELETE FROM evento_material WHERE carpeta_id = ? AND contenido_id = ?")->execute([$cid,$id]);
             aviso('Vínculo retirado. Los archivos y el enlace original se conservan.');
         }
-        redirigir("editar.php?id={$id}{$vistaQuery}");
+        redirigir("editar.php?id={$id}{$vistaQuery}&material=1#material-recibido");
     }
 
     // Operaciones sobre la versión guardada, con permisos de editor/administrador.
@@ -185,7 +235,7 @@ $hist = [];
 if ($id) { $q = $pdo->prepare("SELECT * FROM contenido_historial WHERE contenido_id = ? ORDER BY creada DESC, id DESC LIMIT 30"); $q->execute([$id]); $hist = $q->fetchAll(); }
 $material = []; $disponibles = [];
 if ($id && $tipo === 'evento') {
-    $st = $pdo->prepare("SELECT a.id,a.nombre,a.fecha,a.estado,a.autoriza,(SELECT COUNT(*) FROM archivo_archivos x WHERE x.carpeta_id=a.id) n FROM evento_material em JOIN archivo_carpetas a ON a.id=em.carpeta_id WHERE em.contenido_id=? ORDER BY a.fecha DESC,a.id DESC");
+    $st = $pdo->prepare("SELECT a.id,a.nombre,a.fecha,a.estado,a.autoriza,a.email,a.token,(SELECT COUNT(*) FROM archivo_archivos x WHERE x.carpeta_id=a.id) n FROM evento_material em JOIN archivo_carpetas a ON a.id=em.carpeta_id WHERE em.contenido_id=? ORDER BY a.fecha DESC,a.id DESC");
     $st->execute([$id]); $material=$st->fetchAll();
     if (puede_publicar()) {
         $st=$pdo->query("SELECT a.id,a.nombre,a.fecha FROM archivo_carpetas a LEFT JOIN evento_material em ON em.carpeta_id=a.id LEFT JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE co.id IS NULL ORDER BY a.fecha DESC,a.id DESC LIMIT 500");
@@ -206,17 +256,52 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 <?php if ($soloLectura): ?><div class="note" style="margin-bottom:16px">Este contenido está publicado. Tu rol puede verlo, pero solo un editor o administrador puede modificarlo.</div><?php endif; ?>
 
 <?php if ($tipo === 'evento' && $id): ?>
-<details class="panel" style="margin-bottom:18px" data-tour="ed-material" <?= $material ? 'open' : '' ?>>
+<details class="panel" id="material-recibido" style="margin-bottom:18px" data-tour="ed-material" <?= ($_GET['material'] ?? '') === '1' ? 'open' : '' ?>>
   <summary style="cursor:pointer;font-weight:700">Material recibido (interno) · <?= array_sum(array_column($material,'n')) ?> archivos</summary>
   <p class="mini muted" style="margin-top:10px">Afiches, fotografías, videos y documentos enviados por la organización. Se conservan en carpetas privadas y no se publican automáticamente.</p>
   <?php foreach ($material as $m): ?>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #eee">
       <div style="flex:1;min-width:160px"><b><?= h($m['nombre']) ?></b><br><span class="mini muted"><?= h($m['fecha']) ?> · <?= (int)$m['n'] ?> archivos · <?= $m['autoriza'] ? 'Uso autorizado' : 'Autorización pendiente' ?></span></div>
-      <a class="btn btnline" href="carpeta.php?id=<?= (int)$m['id'] ?>">Ver material y enlace</a>
+      <a class="btn btnline" href="carpeta.php?id=<?= (int)$m['id'] ?>">Ver material recibido (<?= (int)$m['n'] ?>)</a>
       <?php if (puede_publicar()): ?><form method="post" onsubmit="return confirm('¿Retirar solo el vínculo? Los archivos se conservan.')"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>"><button class="btn btnline" name="accion" value="desvincular_material">Desvincular</button></form><?php endif; ?>
     </div>
+    <?php if (puede_publicar() && $m['estado'] === 'abierta'): $enlaceMaterial = archivo_enlace($m); ?>
+      <div style="padding:12px 0 16px;border-bottom:1px solid #eee">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn btnline" type="button" data-copiar-enlace="<?= h($enlaceMaterial) ?>">Copiar enlace de carga</button>
+          <a class="btn btnline" href="<?= h('https://wa.me/?text=' . rawurlencode('Hola, te compartimos el enlace para subir el material de «'.$m['nombre'].'» al Centro Cultural Primero de Mayo: '.$enlaceMaterial)) ?>" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
+        </div>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:600">Enviar enlace por correo</summary>
+          <form method="post" style="margin-top:10px" onsubmit="return confirm('¿Enviar el enlace de carga y el kit de difusión al correo indicado?')">
+            <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="carpeta_id" value="<?= (int)$m['id'] ?>">
+            <label class="label" for="materialEmail<?= (int)$m['id'] ?>">Correo de destino</label>
+            <input class="field" id="materialEmail<?= (int)$m['id'] ?>" type="email" name="material_email" maxlength="160" required value="<?= h($m['email']) ?>">
+            <button class="btn btnred" name="accion" value="enviar_material" style="margin-top:8px">Enviar enlace</button>
+          </form>
+        </details>
+      </div>
+    <?php elseif ($m['estado'] !== 'abierta'): ?><p class="mini muted">Carpeta cerrada. Ábrela desde Ver material recibido para recibir nuevos archivos.</p><?php endif; ?>
   <?php endforeach; ?>
-  <?php if (!$material): ?><p class="mini muted">Todavía no hay una carpeta vinculada a este evento.</p><?php endif; ?>
+  <?php if (!$material): ?>
+    <p class="mini muted">Todavía no hay una carpeta vinculada a este evento.</p>
+    <?php if (puede_publicar() && $c['estado'] !== 'archivado'): ?>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:700">+ Crear carpeta de contenidos</summary>
+        <form method="post" style="margin-top:10px">
+          <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
+          <p class="mini muted">Se utilizarán el título y la fecha guardados del evento. El correo es opcional; no se envía nada al crear la carpeta.</p>
+          <label class="label" for="materialContacto">Persona de contacto (opcional)</label>
+          <input class="field" id="materialContacto" name="material_contacto" maxlength="120">
+          <label class="label" for="materialOrg">Organización (opcional)</label>
+          <input class="field" id="materialOrg" name="material_org" maxlength="160">
+          <label class="label" for="materialEmailNuevo">Correo (opcional)</label>
+          <input class="field" id="materialEmailNuevo" name="material_email" type="email" maxlength="160">
+          <button class="btn btnblack" name="accion" value="crear_material" style="margin-top:8px">Crear carpeta y enlace</button>
+        </form>
+      </details>
+    <?php endif; ?>
+  <?php endif; ?>
   <?php if (puede_publicar() && $disponibles): ?>
     <form method="post" style="margin-top:12px"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>">
       <label class="label" for="carpetaMaterial">Vincular material de una solicitud o actividad</label>
@@ -667,4 +752,5 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 </script>
 <script src="../formato-editorial.js?v=<?= (int)@filemtime(dirname(__DIR__) . '/formato-editorial.js') ?>"></script>
 <script src="editor-formato.js?v=<?= (int)@filemtime(__DIR__ . '/editor-formato.js') ?>"></script>
+<script src="archivo-enlace.js?v=<?= (int)@filemtime(__DIR__ . '/archivo-enlace.js') ?>" defer></script>
 <?php pie();
