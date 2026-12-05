@@ -33,6 +33,17 @@ $pasada = $c && $c['fecha'] < date('Y-m-d');
 ?><!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Material de tu actividad · Centro Cultural Primero de Mayo</title>
+<!-- Vista previa genérica al compartir: no incluye nombres ni credenciales privadas. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Material de tu actividad · Centro Cultural Primero de Mayo">
+<meta property="og:description" content="Comparte las fotografías, videos y otros contenidos de tu actividad.">
+<meta property="og:image" content="<?= e(url_base()) ?>/img/entrega-compartir-v2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Centro Cultural Primero de Mayo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="<?= e(url_base()) ?>/img/entrega-compartir-v2.jpg">
 <link rel="icon" href="/img/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=<?= (int)@filemtime(__DIR__ . '/../styles.css') ?>">

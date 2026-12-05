@@ -17,3 +17,13 @@ for filename, size, ratio in [
     canvas.convert("RGB").save(path, optimize=True)
     with Image.open(path) as check:
         assert check.size == (size, size) and check.format == "PNG"
+
+# Miniatura horizontal de enlaces de material: logo original centrado, con aire.
+# Se genera solo esta imagen de compartir; no cambia el logo del sitio.
+preview = Image.new("RGBA", (1200, 630), "white")
+brand = ImageOps.contain(src, (440, 440), Image.Resampling.LANCZOS)
+preview.alpha_composite(brand, ((1200 - brand.width)//2, (630 - brand.height)//2))
+preview_path = root / "img" / "entrega-compartir-v2.jpg"
+preview.convert("RGB").save(preview_path, quality=92, optimize=True)
+with Image.open(preview_path) as check:
+    assert check.size == (1200, 630) and check.format == "JPEG"
