@@ -535,7 +535,7 @@ function correo_plantilla(string $titulo, string $subtitulo, string $cuerpo, str
 /* Texto de un botón según el destino del enlace. */
 function correo_texto_boton(string $url): string {
     return match (true) {
-        str_contains($url, '/entrega/') => 'Subir material',
+        (str_contains($url, '/entrega/') || str_contains($url, '/m/')) => 'Subir material',
         str_contains($url, '/difusion/manual') => 'Descargar el manual de difusión',
         str_contains($url, '/difusion/') => 'Ver kit de difusión',
         str_contains($url, '/socio/activar.php') => 'Crear mi contraseña',

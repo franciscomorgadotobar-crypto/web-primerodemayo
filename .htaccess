@@ -4,6 +4,10 @@ AddType application/manifest+json .webmanifest
 
 # Rutas públicas de publicaciones (sin fragmentos). No afecta /socio ni /agendar.
 RewriteEngine On
+# Entrega privada: el directorio tiene index.php, no index.html.
+RewriteRule ^entrega/?$ entrega/index.php [L]
+# Enlace público de capacidad; el código se valida en PHP.
+RewriteRule ^m/([A-Za-z0-9_-]{22})/?$ entrega/index.php?codigo=$1 [L]
 RewriteRule ^(actividad|noticia|exposicion|educacion)/[a-z0-9-]+/?$ publicacion.php [L]
 RewriteRule ^(actividad|noticia|exposicion|educacion)/[a-z0-9-]+/imagen-[0-9]+\.jpg$ publicacion.php [L]
 

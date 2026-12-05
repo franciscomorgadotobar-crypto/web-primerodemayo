@@ -22,7 +22,7 @@ $ejemplos = [
     'Carpeta y kit de difusión (actividad realizada)' => ['Comparte el material de tu actividad · Centro Cultural Primero de Mayo',
         archivo_texto_enlace(['id' => 12, 'token' => str_repeat('0', 64), 'contacto' => 'Ana Pérez', 'nombre' => 'Tocata solidaria', 'fecha' => date('Y-m-d', strtotime('-2 days'))])],
     'Después de la actividad (a la organización)' => ['Gracias por «Tocata solidaria» · Centro Cultural Primero de Mayo',
-        "Hola Ana Pérez:\n\nGracias por realizar «Tocata solidaria» en el centro. Si tienes fotos o videos, nos encantaría guardarlos en el archivo del centro. Puedes subirlos aquí:\n\n{$b}/entrega/?c=12&t=ejemplo\n\nSiempre mencionaremos a quien tomó las fotos.\n"],
+        "Hola Ana Pérez:\n\nGracias por realizar «Tocata solidaria» en el centro. Si tienes fotos o videos, nos encantaría guardarlos en el archivo del centro. Puedes subirlos aquí:\n\n{$b}/m/AAAAAAAAAAAAAAAAAAAAAA\n\nSiempre mencionaremos a quien tomó las fotos.\n"],
     'Mensaje de contacto recibido (a la persona)' => ['Recibimos tu mensaje · Centro Cultural Primero de Mayo',
         "Hola Ana Pérez:\n\nGracias por escribirnos. Recibimos tu mensaje y te responderemos a este correo a la brevedad.\n\nMientras tanto, revisa la agenda del centro:\n{$b}/#/actividades\n"],
 ];

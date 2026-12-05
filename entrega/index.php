@@ -6,19 +6,25 @@ require __DIR__ . '/../agendar/api/_archivo.php';
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Frame-Options: DENY');
 header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 
+// En los enlaces cortos, el código de la ruta es la única credencial de entrada.
+$codigo = (string)($_GET['codigo'] ?? '');
+if (preg_match('~^/m/([^/?]+)/?$~', parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', $m)) $codigo = $m[1];
 $id = (int)($_REQUEST['c'] ?? 0);
 $t = (string)($_REQUEST['t'] ?? '');
-$c = archivo_por_enlace($id, $t);
+$c = $codigo !== '' ? archivo_por_codigo($codigo) : archivo_por_enlace($id, $t);
+if ($c) { $id = (int)$c['id']; $t = $c['token']; }
+if (!$c) http_response_code(404);
 $mensaje = '';
 
-if ($c && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'autorizar') {
+if ($c && $c['estado'] === 'abierta' && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'autorizar') {
     $creditos = limpiar((string)($_POST['creditos'] ?? ''), 300);
     if (empty($_POST['autoriza'])) { $mensaje = 'Para subir material necesitamos tu autorización de uso.'; }
     else {
         db()->prepare("UPDATE archivo_carpetas SET autoriza = 1, autoriza_fecha = COALESCE(autoriza_fecha, NOW()), creditos = ? WHERE id = ?")->execute([$creditos, $c['id']]);
-        header("Location: ./?c={$c['id']}&t={$t}#subir");
+        header('Location: ' . archivo_enlace($c) . '#subir', true, 303);
         exit;
     }
 }
@@ -27,9 +33,9 @@ $pasada = $c && $c['fecha'] < date('Y-m-d');
 ?><!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Material de tu actividad · Centro Cultural Primero de Mayo</title>
-<link rel="icon" href="../img/logo.webp">
+<link rel="icon" href="/img/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=<?= (int)@filemtime(__DIR__ . '/../styles.css') ?>">
+<link rel="stylesheet" href="/styles.css?v=<?= (int)@filemtime(__DIR__ . '/../styles.css') ?>">
 <style>
 .ent{max-width:820px;display:grid;gap:22px}
 .ent .panel-r{border:1px solid var(--gris-2);border-top:6px solid var(--rojo);border-radius:var(--radio);padding:26px;display:grid;gap:12px;background:#fff}
@@ -54,7 +60,7 @@ $pasada = $c && $c['fecha'] < date('Y-m-d');
 @media(max-width:700px){.ent .dos{grid-template-columns:1fr}}
 </style>
 </head><body>
-<header class="cabecera"><div class="contenedor"><a href="../#/" class="marca"><img src="../img/logo.webp" alt="Logo Centro Cultural Primero de Mayo"><span>Centro Cultural<small>Primero de Mayo</small></span></a></div></header>
+<header class="cabecera"><div class="contenedor"><a href="/#/" class="marca"><img src="/img/logo.webp" alt="Logo Centro Cultural Primero de Mayo"><span>Centro Cultural<small>Primero de Mayo</small></span></a></div></header>
 <main class="seccion"><div class="contenedor ent">
 <?php if (!$c): ?>
   <div class="panel-r"><h1>Enlace no válido</h1><p>El enlace está incompleto o ya no corresponde a una carpeta. Si necesitas ayuda, responde el correo que te enviamos o escríbenos a <a href="mailto:<?= e(REMITENTE) ?>"><?= e(REMITENTE) ?></a>.</p></div>
@@ -78,7 +84,7 @@ $pasada = $c && $c['fecha'] < date('Y-m-d');
   <div class="panel-r" id="subir">
     <h2>Autorización de uso</h2>
     <?php if ($mensaje): ?><div class="err" role="alert"><?= e($mensaje) ?></div><?php endif; ?>
-    <form method="post" style="display:grid;gap:12px">
+    <form method="post" action="<?= e(archivo_enlace($c)) ?>" style="display:grid;gap:12px">
       <input type="hidden" name="c" value="<?= (int)$c['id'] ?>"><input type="hidden" name="t" value="<?= e($t) ?>"><input type="hidden" name="accion" value="autorizar">
       <label class="chk"><input type="checkbox" name="autoriza" value="1" <?= $c['autoriza'] ? 'checked' : '' ?> required>
         <span>Autorizo al Centro Cultural Primero de Mayo a reutilizar este material en su difusión, archivo histórico y promoción cultural, respetando los créditos de autoría. Declaro contar con los permisos de las personas que aparecen.</span></label>
@@ -109,7 +115,7 @@ $pasada = $c && $c['fecha'] < date('Y-m-d');
     <?php endforeach; ?>
     </tbody></table><?php endif; ?>
   </div>
-  <a href="../difusion/" class="btn btn-negro" style="justify-self:start">Kit de difusión del centro</a>
+  <?php if (!$pasada): ?><a href="/difusion/" class="btn btn-negro" style="justify-self:start">Kit de difusión del centro</a><?php endif; ?>
 <?php endif; ?>
 </div></main>
 <?php if ($c): ?>
@@ -120,7 +126,7 @@ $pasada = $c && $c['fecha'] < date('Y-m-d');
   function post(datos) {
     var fd = new FormData(); fd.append('c', C); fd.append('t', T);
     Object.keys(datos).forEach(function (k) { fd.append(k, datos[k]); });
-    return fetch('subir.php', { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Respuesta inválida del servidor.', reintentar: true }; }); });
+    return fetch('/entrega/subir.php', { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'Respuesta inválida del servidor.', reintentar: true }; }); });
   }
   function tam(b) { var u = ['B', 'KB', 'MB', 'GB'], i = 0; while (b >= 1024 && i < 3) { b /= 1024; i++; } return (i ? b.toFixed(b < 10 ? 1 : 0) : b) + ' ' + u[i]; }
   function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }

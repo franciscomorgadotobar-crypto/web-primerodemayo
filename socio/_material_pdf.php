@@ -107,7 +107,7 @@ function material_pdf(string $texto, string $base, ?string $logoPath = null): st
         }elseif($kind==='section'){
             $txt($value,$left,$y+3*$s,12*$s,true,$red);
         }elseif($kind==='button'){
-            $primary=str_contains($value,'/entrega/');$label=$primary?'SUBIR MATERIAL':(str_contains($value,'/difusion/')?'VER KIT DE DIFUSIÓN':'ABRIR ENLACE');
+            $primary=str_contains($value,'/entrega/') || str_contains($value,'/m/');$label=$primary?'SUBIR MATERIAL':(str_contains($value,'/difusion/')?'VER KIT DE DIFUSIÓN':'ABRIR ENLACE');
             $bh=42*$s;$rect($left,$y,$cw,$bh,$primary?$red:$black);
             $sz=15*$s;$txt($label,$left+($cw-$width($label,$sz,true))/2,$y+($bh-$sz)/2-2,$sz,true,'1 1 1');
             $links[]=['rect'=>[$left,$H-$y-$bh,$right,$H-$y],'url'=>$value];

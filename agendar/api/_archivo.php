@@ -35,7 +35,31 @@ function archivo_por_enlace(int $id, string $token): ?array {
     return $c && hash_equals($c['token'], $token) ? $c : null;
 }
 
-function archivo_enlace(array $c): string { return url_base() . "/entrega/?c={$c['id']}&t={$c['token']}"; }
+/* Código compacto de 128 bits, derivado del token aleatorio de la carpeta.
+   El enlace antiguo de 256 bits continúa siendo válido; no se regeneran tokens. */
+function archivo_codigo_corto(string $token): string {
+    if (!preg_match('/^[a-f0-9]{64}$/D', $token)) return '';
+    return rtrim(strtr(base64_encode(hex2bin(substr($token,0,32))), '+/', '-_'), '=');
+}
+function archivo_prefijo_codigo(string $codigo): ?string {
+    if (!preg_match('/^[A-Za-z0-9_-]{22}$/D', $codigo)) return null;
+    $bin = base64_decode(strtr($codigo, '-_', '+/') . '==', true);
+    if ($bin === false || strlen($bin) !== 16) return null;
+    if (!hash_equals(rtrim(strtr(base64_encode($bin), '+/', '-_'), '='), $codigo)) return null;
+    return bin2hex($bin);
+}
+function archivo_por_codigo(string $codigo): ?array {
+    $prefijo = archivo_prefijo_codigo($codigo);
+    if ($prefijo === null) return null;
+    $st = db()->prepare("SELECT * FROM archivo_carpetas WHERE token LIKE ? LIMIT 2");
+    $st->execute([$prefijo . '%']); $filas = $st->fetchAll();
+    // No resolver si hubiera una colisión, ni revelar la identidad de una carpeta.
+    return count($filas) === 1 && hash_equals(archivo_codigo_corto($filas[0]['token']), $codigo) ? $filas[0] : null;
+}
+function archivo_enlace(array $c): string {
+    $codigo = archivo_codigo_corto($c['token']);
+    return $codigo !== '' ? url_base() . '/m/' . $codigo : url_base() . "/entrega/index.php?c={$c['id']}&t={$c['token']}";
+}
 
 /* Crea la carpeta (registro + directorio). Devuelve la fila. */
 function archivo_crear(string $nombre, string $fecha, string $contacto, string $email, string $organizacion = '', ?int $solicitudId = null, ?int $usuarioId = null): array {
