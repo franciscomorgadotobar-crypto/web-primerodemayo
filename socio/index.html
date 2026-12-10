@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Prototipo | Soy socio — Centro Cultural Primero de Mayo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e3000f;--ink:#151515;--dark:#0b0b0b;--muted:#71717a;--soft:#f5f5f5;--edge:#e5e5e5;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fafafa;font-size:14px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e3000f88;outline-offset:2px}
+h1,h2,h3,p{margin-top:0}h1,h2,h3,.brand,.logo,.number{font-family:"Barlow Condensed",Impact,sans-serif}h1{font-size:38px;line-height:1.05;letter-spacing:.01em}h2{font-size:27px}h3{font-size:19px}
+.tagdemo{background:#fff3cc;border-bottom:1px solid #e8ca65;padding:9px 20px;text-align:center;font-size:12px;color:#614700}
+.login{min-height:calc(100vh - 38px);display:grid;grid-template-columns:minmax(260px,1fr) minmax(340px,520px)}
+.loginArt{background:#151515;color:#fff;display:flex;align-items:center;justify-content:center;padding:56px;position:relative;overflow:hidden}
+.loginArt:before{content:"";position:absolute;width:480px;height:480px;border:80px solid #e3000f1f;border-radius:50%;bottom:-310px;left:-210px}
+.loginArt:after{content:"";position:absolute;width:500px;height:2px;background:#e3000f;top:22%;left:-10%;transform:rotate(-25deg)}
+.loginArt .within{position:relative;max-width:520px}.logo{font-size:22px;text-transform:uppercase;letter-spacing:.03em}.logo small{display:block;color:var(--red);font-size:18px;letter-spacing:.15em}
+.loginArt h1{font-size:clamp(50px,7vw,91px);line-height:.96;margin:54px 0 20px;text-transform:uppercase}
+.loginArt p{color:#c9c9c9;line-height:1.8;font-size:15px;max-width:440px}
+.loginPanel{background:#fff;display:flex;flex-direction:column;justify-content:center;padding:56px clamp(24px,6vw,80px)}
+.loginPanel h2{text-transform:uppercase;font-size:36px;margin-bottom:7px}
+.muted{color:var(--muted)}.label{display:block;font-weight:700;font-size:12px;margin:18px 0 7px}
+.field{width:100%;padding:13px 14px;border:1px solid #cfcfcf;border-radius:7px;background:#fff;color:#171717}
+.field:focus{border-color:var(--red)}textarea.field{min-height:108px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:7px;background:#fff;padding:11px 15px;font-weight:700;color:var(--ink);white-space:normal}
+.btnred{background:var(--red);color:#fff}.btnred:hover{background:#b70009}.btnblack{background:#181818;color:#fff}.btnline{border-color:#d9d9d9}.btnline:hover{border-color:#555}.btnsubtle{color:#555;background:#f4f4f4}.btn:disabled{opacity:.45;cursor:not-allowed}
+.line{height:1px;background:var(--edge);margin:23px 0}.mini{font-size:12px}.note{padding:13px;border-radius:7px;background:#f7f7f7;color:#555;font-size:12px;line-height:1.6}
+.workspace{display:none;min-height:calc(100vh - 38px)}
+.sidebar{background:#131313;color:#dadada;width:248px;position:fixed;top:38px;bottom:0;overflow:auto;padding:28px 12px;z-index:10}
+.sidebar .brand{color:#fff;font-size:19px;text-transform:uppercase;line-height:1;padding:3px 12px 22px;border-bottom:1px solid #343434}
+.sidebar .brand b{display:block;color:var(--red);font-size:16px;letter-spacing:.14em}
+.sideLabel{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#868686;padding:25px 12px 8px}
+.navitem{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:6px;background:transparent;color:#dedede;margin:2px 0;font-size:12px;font-weight:600}
+.navitem:hover{background:#282828;color:#fff}.navitem.active{background:var(--red);color:#fff}
+.sideBottom{padding:22px 12px;color:#888;font-size:11px;line-height:1.6}
+.main{margin-left:248px;min-width:0}.top{background:#fff;border-bottom:1px solid var(--edge);height:76px;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 32px;position:sticky;top:0;z-index:4}
+.topTitle{font-weight:700;font-size:13px}.topRight{display:flex;align-items:center;gap:9px}.top select{padding:8px;border:1px solid var(--edge);border-radius:6px;background:#fff;font-size:12px}
+.mainContent{max-width:1400px;margin:auto;padding:34px 34px 90px}
+.eyebrow{color:var(--red);text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800}
+.pageHeading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px;flex-wrap:wrap}.pageHeading h1{margin:5px 0 6px;text-transform:uppercase}
+.grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat,.panel,.item{border:1px solid var(--edge);background:#fff;border-radius:9px}.stat{padding:19px 20px}.stat small{color:#666}.stat .number{font-size:39px;display:block;margin:9px 0 1px}.panel{padding:24px}.twocol{grid-template-columns:1.55fr 1fr;margin-top:19px}.sectionTitle{font-size:22px;text-transform:uppercase;margin-bottom:16px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 20px}
+.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;text-align:left}.table th{color:#777;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#fafafa}.table th,.table td{padding:14px 12px;border-bottom:1px solid #eee}.table tr:last-child td{border-bottom:0}
+.status{font-size:11px;font-weight:700;border-radius:20px;padding:5px 10px;white-space:nowrap;background:#f0f0f0;color:#555}
+.status.publicado{background:#e6f6e7;color:#236d2e}.status.borrador{background:#f2f2f2;color:#555}.status.revision{background:#fff2d5;color:#9b5b00}
+.rowActions{display:flex;gap:7px;flex-wrap:wrap}.rowActions button{border:1px solid #ddd;border-radius:5px;padding:6px 9px;background:#fff;font-size:12px;font-weight:700}
+.rowActions button:hover{border-color:var(--red);color:var(--red)}
+.quick{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #eee;padding:15px 0}.quick:last-child{border:0}.quick i{width:8px;height:8px;background:var(--red);margin:6px 5px 0 0;border-radius:50%;flex-shrink:0}
+.viewFlow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0}.flowStep{border:1px solid var(--edge);background:#fff;border-radius:6px;padding:15px 9px;text-align:center;font-size:11px;font-weight:700}.flowStep b{display:block;font-family:"Barlow Condensed";font-size:20px;color:var(--red);margin-bottom:5px}
+.editorBackdrop{position:fixed;inset:0;background:#05050588;z-index:30;display:none;justify-content:flex-end}
+.editor{background:#fff;width:min(690px,100%);height:100%;overflow:auto;box-shadow:-5px 0 40px #0002}
+.editorTop{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--edge);z-index:2;padding:22px 28px;display:flex;justify-content:space-between;align-items:center}
+.editorBody{padding:26px 28px}.editorFooter{padding:18px 28px;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--edge);display:flex;gap:8px;flex-wrap:wrap}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.wide{grid-column:span 2}.editor label{display:block;font-weight:700;font-size:12px;margin:13px 0 6px}
+.preview{border:1px solid #ddd;background:#f7f7f7;border-radius:7px;padding:18px;margin-top:18px}
+.preview .cardMock{background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;max-width:400px}
+.mockImg{height:100px;background:linear-gradient(120deg,#222 0 40%,#e3000f 40% 60%,#dedede 60%)}
+.cardMock .body{padding:15px}.smallBadge{font-size:10px;color:var(--red);text-transform:uppercase;font-weight:700}
+.toast{position:fixed;right:26px;bottom:25px;z-index:40;background:#1c1c1c;color:#fff;padding:15px 18px;border-radius:8px;box-shadow:0 10px 32px #0004;max-width:380px;display:none}
+.ghost{color:var(--muted);font-size:12px}.cards3{grid-template-columns:repeat(3,minmax(0,1fr))}.simpleCard{padding:20px}.simpleCard h3{text-transform:uppercase;margin:9px 0}.pill{display:inline-flex;border:1px solid #ddd;padding:5px 9px;border-radius:20px;font-size:11px}.btnsm{padding:7px 10px;font-size:11px}
+@media(max-width:1020px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.twocol{grid-template-columns:1fr}.cards3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:730px){.login{grid-template-columns:1fr}.loginArt{display:none}.loginPanel{padding:36px 24px;min-height:85vh}.sidebar{width:100%;position:static;max-height:none;padding:10px 8px;display:flex;gap:6px;overflow-x:auto}.sidebar .brand,.sideLabel,.sideBottom{display:none}.navitem{width:auto;flex-shrink:0;white-space:nowrap;margin:0}.main{margin-left:0}.top{height:auto;padding:12px 16px}.top .topTitle{display:none}.topRight{flex-wrap:wrap;justify-content:flex-end}.mainContent{padding:25px 15px 90px}.stats,.cards3{grid-template-columns:1fr 1fr}.formGrid{grid-template-columns:1fr}.wide{grid-column:span 1}.viewFlow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:450px){.stats,.cards3{grid-template-columns:1fr}.editorTop,.editorBody,.editorFooter{padding-left:15px;padding-right:15px}}
+</style>
+</head>
+<body>
+<div class="tagdemo"><strong>PROTOTIPO EN REVISIÓN</strong> · Sin autenticación real, sin base de datos y sin publicación en el sitio</div>
+<section class="login" id="login">
+  <div class="loginArt"><div class="within"><div class="logo">Centro Cultural<small>Primero de Mayo</small></div><h1>La cultura se construye en comunidad.</h1><p>Un espacio para organizar actividades, compartir memoria y mantener al día la programación del centro.</p><p class="mini" style="border-left:3px solid var(--red);padding-left:16px;margin-top:40px">Área privada · Acceso exclusivo para personas autorizadas</p></div></div>
+  <div class="loginPanel">
+    <div class="eyebrow">Portal privado</div><h2>Soy socio</h2><p class="muted">Ingresa con tus credenciales para administrar o consultar el contenido del centro.</p>
+    <form id="formLogin">
+      <label class="label" for="correo">Usuario o correo electrónico</label><input id="correo" class="field" type="text" autocomplete="username" placeholder="usuario@dominio.cl">
+      <label class="label" for="clave">Contraseña</label><input id="clave" class="field" type="password" autocomplete="current-password" placeholder="••••••••••">
+      <div style="text-align:right;margin:14px 0 19px"><button type="button" id="recovery" style="border:0;background:none;color:var(--red);font-size:12px;font-weight:700">¿Olvidaste tu contraseña?</button></div>
+      <button class="btn btnblack" style="width:100%" type="submit">Iniciar sesión</button>
+    </form>
+    <div class="line"></div>
+    <div class="note">Esta es una maqueta. La entrada con usuario y contraseña estará habilitada únicamente cuando exista una autenticación de servidor validada. No ingreses claves reales aquí.</div>
+    <button class="btn btnred" style="width:100%;margin-top:18px" id="demo">Explorar panel de demostración</button>
+    <p class="mini muted" style="margin-top:22px"><a href="../index.html">← Volver al sitio público</a></p>
+  </div>
+</section>
+<div class="workspace" id="workspace">
+  <aside class="sidebar">
+    <div class="brand">Centro Cultural<b>Primero de Mayo</b><span style="display:block;color:#aaa;font:600 10px Inter;margin-top:12px">GESTOR DEL SITIO · DEMO</span></div>
+    <div class="sideLabel">Contenido</div>
+    <button class="navitem active" data-page="inicio">⌂ &nbsp; Inicio</button>
+    <button class="navitem" data-page="actividades">▦ &nbsp; Agenda y actividades</button>
+    <button class="navitem" data-page="exposiciones">◫ &nbsp; Exposiciones</button>
+    <button class="navitem" data-page="noticias">▤ &nbsp; Noticias</button>
+    <button class="navitem" data-page="educacion">▱ &nbsp; Educación</button>
+    <button class="navitem" data-page="paginas">▣ &nbsp; Páginas del sitio</button>
+    <button class="navitem" data-page="tienda">◇ &nbsp; Tienda</button>
+    <div class="sideLabel">Administración</div>
+    <button class="navitem" data-page="medios">▧ &nbsp; Biblioteca multimedia</button>
+    <button class="navitem" data-page="contactos">✉ &nbsp; Contactos y newsletter</button>
+    <button class="navitem" data-page="usuarios">♙ &nbsp; Usuarios y permisos</button>
+    <button class="navitem" data-page="ajustes">⚙ &nbsp; Configuración</button>
+    <button class="navitem" data-page="auditoria">≡ &nbsp; Auditoría</button>
+    <div class="sideBottom">Versión de diseño 0.1<br>El sitio público no recibe cambios desde esta maqueta.</div>
+  </aside>
+  <main class="main">
+    <header class="top"><div><div class="topTitle">Centro Cultural Primero de Mayo</div><div class="ghost">Panel de gestión · entorno de demostración</div></div>
+      <div class="topRight"><label class="mini muted" for="rol">Ver como</label><select id="rol"><option value="administrador">Administrador</option><option value="editor">Editor</option><option value="colaborador">Socio colaborador</option></select><button id="logout" class="btn btnline btnsm">Salir</button></div>
+    </header>
+    <div class="mainContent" id="mainContent"></div>
+  </main>
+</div>
+<div class="editorBackdrop" id="editorBackdrop" role="dialog" aria-modal="true" aria-label="Editor de contenido">
+  <div class="editor">
+    <div class="editorTop"><div><div class="eyebrow">Gestión de contenido · simulación</div><h2 id="editHeading" style="margin:2px 0 0">Nuevo contenido</h2></div><button class="btn btnline btnsm" id="closeEdit">✕ Cerrar</button></div>
+    <form id="editForm">
+      <div class="editorBody">
+        <div class="formGrid"><div class="wide"><label for="eTitle">Título *</label><input id="eTitle" class="field" required maxlength="160"></div>
+          <div><label for="eDate">Fecha</label><input id="eDate" class="field" type="date"></div>
+          <div><label for="eType">Tipo / categoría</label><input id="eType" class="field" placeholder="Actividad cultural"></div>
+          <div class="wide"><label for="eDesc">Descripción</label><textarea id="eDesc" class="field" placeholder="Describe el contenido que se mostrará en el sitio"></textarea></div>
+          <div class="wide"><label for="eImage">Imagen de portada</label><input id="eImage" class="field" placeholder="Seleccionar desde Biblioteca multimedia (futura integración)" disabled></div>
+        </div>
+        <p class="mini muted">Campos y estructura final según el módulo. En producción se agregarán horarios, sala, archivos adjuntos, accesibilidad, SEO y metadatos.</p>
+        <div class="preview" id="previewBox"><b>Vista previa en la web</b><div class="cardMock" style="margin-top:12px"><div class="mockImg"></div><div class="body"><span class="smallBadge" id="pType">Actividad cultural</span><h3 id="pTitle" style="margin:6px 0">Título del contenido</h3><p class="mini muted" id="pDesc" style="margin:0">Descripción de ejemplo</p></div></div></div>
+      </div>
+      <div class="editorFooter"><button class="btn btnline" type="submit">Guardar borrador</button><button class="btn btnblack" type="button" id="sendReview">Enviar a revisión</button><button class="btn btnred" type="button" id="simPublish">Simular publicación</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" role="status" aria-live="polite" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var modules={inicio:"Inicio",actividades:"Agenda y actividades",exposiciones:"Exposiciones",noticias:"Noticias",educacion:"Educación",paginas:"Páginas del sitio",tienda:"Tienda",medios:"Biblioteca multimedia",contactos:"Contactos y newsletter",usuarios:"Usuarios y permisos",ajustes:"Configuración",auditoria:"Auditoría"};
+var data={
+ actividades:[{id:1,title:"Jornada musical MF Producciones",date:"2026-11-27",type:"Música",desc:"Jornada musical organizada por MF Producciones.",status:"Publicado"},{id:2,title:"Ensamble Maestranza",date:"2026-11-28",type:"Concierto",desc:"Concierto de Ensamble Maestranza.",status:"Publicado"},{id:3,title:"Aniversario Rehue 10",date:"2026-12-12",type:"Aniversario",desc:"Actividad cultural organizada por AUCAS.",status:"Borrador"}],
+ exposiciones:[{id:4,title:"Rieles de la memoria",date:"2026-11-05",type:"Exposición",desc:"Historia ferroviaria y movimiento obrero.",status:"Publicado"},{id:5,title:"Estación de oficios",date:"2026-10-15",type:"Exposición",desc:"Muestra de oficios tradicionales.",status:"Publicado"}],
+ noticias:[{id:6,title:"Convocatoria abierta para talleristas",date:"2026-11-01",type:"Convocatoria",desc:"Propuestas de talleres en oficios, artes y memoria.",status:"Publicado"}],
+ educacion:[{id:7,title:"Recorridos para comunidades",date:"",type:"Visitas mediadas",desc:"Visitas mediadas para organizaciones y colegios.",status:"Publicado"},{id:8,title:"Espacio Lector",date:"",type:"Espacio",desc:"Biblioteca de trabajo, arte y territorio.",status:"Publicado"}],
+ paginas:[{id:9,title:"Inicio",date:"",type:"Página",desc:"Banners, bloques destacados y secciones.",status:"Publicado"},{id:10,title:"El Centro",date:"",type:"Página",desc:"Historia, servicios y horarios.",status:"Publicado"},{id:11,title:"Contacto",date:"",type:"Página",desc:"Datos y formulario de contacto.",status:"Publicado"},{id:12,title:"Transparencia",date:"",type:"Página",desc:"Información institucional.",status:"Publicado"}],
+ tienda:[{id:13,title:"La Tienda",date:"",type:"Tienda",desc:"Diseño, libros y gráfica.",status:"Publicado"},{id:14,title:"Artesanías del territorio",date:"",type:"Tienda",desc:"Objetos hechos a mano por artesanos de la región.",status:"Publicado"}]
+};
+var log=[{action:"Apertura del prototipo",who:"Administrador demo",date:"Sesión actual"}],settings={nombre:"Centro Cultural Primero de Mayo",correo:"contacto@primerodemayo.cl",horario:"Martes a domingo, 10:00 – 19:00 h"};
+var page="inicio",editId=null,nextId=20;
+var $=function(id){return document.getElementById(id)};
+var safe=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var role=function(){return $("rol").value},canPublish=function(){return role()!=="colaborador"},canSettings=function(){return role()==="administrador"};
+function flash(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(flash.timer);flash.timer=setTimeout(function(){$("toast").style.display="none"},3600)}
+function loginDemo(){$("login").style.display="none";$("workspace").style.display="block";render("inicio")}
+$("formLogin").addEventListener("submit",function(e){e.preventDefault();flash("El acceso real se habilitará al integrar autenticación segura. Usa el recorrido de demostración.")});
+$("recovery").addEventListener("click",function(){flash("La recuperación de contraseña se conectará al servicio de autenticación.")});
+$("demo").addEventListener("click",loginDemo);
+$("logout").addEventListener("click",function(){$("workspace").style.display="none";$("login").style.display="grid";$("formLogin").reset()});
+$("rol").addEventListener("change",function(){render(page);flash("Vista de permisos de: "+role()+". Simulación, sin cuentas reales.")});
+document.querySelectorAll("[data-page]").forEach(function(b){b.addEventListener("click",function(){render(b.dataset.page)})});
+function heading(title,desc,button){return '<div class="pageHeading"><div><span class="eyebrow">Gestor del sitio · Prototipo</span><h1>'+safe(title)+'</h1><div class="muted">'+safe(desc)+'</div></div>'+(button?'<button class="btn btnred" data-new="'+safe(page)+'">+ Nuevo contenido</button>':"")+'</div>'}
+function stat(label,value,sub){return '<div class="stat"><small>'+safe(label)+'</small><strong class="number">'+safe(value)+'</strong><small>'+safe(sub)+'</small></div>'}
+function statusTag(s){return '<span class="status '+(s==="Publicado"?"publicado":s==="En revisión"?"revision":"borrador")+'">'+safe(s)+'</span>'}
+function tableOf(key,rows){return '<div class="panel"><div class="toolbar"><span class="pill">Todos: '+rows.length+'</span><span class="pill">Publicado: '+rows.filter(function(r){return r.status==="Publicado"}).length+'</span><span class="pill">Borrador: '+rows.filter(function(r){return r.status==="Borrador"}).length+'</span></div><div class="tablewrap"><table class="table"><thead><tr><th>Título</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><b>'+safe(r.title)+'</b><div class="ghost">'+safe(r.type)+'</div></td><td>'+safe(r.date||"—")+'</td><td>'+statusTag(r.status)+'</td><td><div class="rowActions"><button data-edit="'+r.id+'" data-group="'+key+'">Editar</button></div></td></tr>'}).join("")+'</tbody></table></div></div>'}
+function render(next){
+page=next;document.querySelectorAll(".navitem").forEach(function(b){b.classList.toggle("active",b.dataset.page===page)});
+var main=$("mainContent");
+if(page==="inicio"){
+var count=Object.values(data).reduce(function(a,x){return a+x.length},0);
+main.innerHTML=heading("Centro de control","Vista general de publicaciones y gestión.",false)+'<div class="grid stats">'+stat("Contenidos",count,"Registrados en el prototipo")+stat("Publicados",Object.values(data).flat().filter(function(x){return x.status==="Publicado"}).length,"Visibles en la simulación")+stat("Borradores",Object.values(data).flat().filter(function(x){return x.status==="Borrador"}).length,"Pendientes de edición")+stat("Por revisar",Object.values(data).flat().filter(function(x){return x.status==="En revisión"}).length,"Esperan aprobación")+'</div><div class="grid twocol"><section class="panel"><h2 class="sectionTitle">Próximas actividades</h2>'+data.actividades.map(function(a){return '<div class="quick"><i></i><div style="flex:1"><b>'+safe(a.title)+'</b><div class="ghost">'+safe(a.date)+' · '+safe(a.type)+'</div></div>'+statusTag(a.status)+'</div>'}).join("")+'<button class="btn btnline" style="margin-top:20px" data-go="actividades">Administrar agenda</button></section><section class="panel"><h2 class="sectionTitle">Flujo de publicación</h2><p class="muted">Nada cambia en la página pública hasta aprobar y publicar un contenido.</p><div class="viewFlow"><div class="flowStep"><b>01</b>Crear</div><div class="flowStep"><b>02</b>Borrador</div><div class="flowStep"><b>03</b>Revisión</div><div class="flowStep"><b>04</b>Publicar</div><div class="flowStep"><b>05</b>Archivar</div></div><div class="note">En esta demostración, «publicar» solo cambia el estado de la maqueta. No afecta al sitio web.</div></section></div>';
+} else if(data[page]){
+main.innerHTML=heading(modules[page],"Crear, editar, revisar y publicar contenido del módulo.",true)+tableOf(page,data[page]);
+} else if(page==="medios"){
+main.innerHTML=heading(modules[page],"Repositorio de portadas, fotografías de eventos y documentos.",false)+'<div class="grid cards3"><div class="panel simpleCard"><span class="pill">Imágenes</span><h3>Portadas y galerías</h3><p class="muted">Subir, describir y asociar imágenes a actividades.</p><button class="btn btnline btnsm" data-demo="Biblioteca de medios">Ver flujo</button></div><div class="panel simpleCard"><span class="pill">Documentos</span><h3>Archivos adjuntos</h3><p class="muted">PDF y materiales educativos descargables.</p><button class="btn btnline btnsm" data-demo="Gestión documental">Ver flujo</button></div><div class="panel simpleCard"><span class="pill">Accesibilidad</span><h3>Texto alternativo</h3><p class="muted">Título, descripción y texto alternativo obligatorio.</p><button class="btn btnline btnsm" data-demo="Metadatos multimedia">Ver flujo</button></div></div><p class="note" style="margin-top:16px">No hay subida real de archivos. Se conectará a un almacenamiento privado/público con permisos en la etapa de implementación.</p>';
+} else if(page==="contactos"){
+main.innerHTML=heading(modules[page],"Bandeja de mensajes y suscripciones recibidos desde formularios reales.",false)+'<div class="panel"><h2 class="sectionTitle">Pendiente de integración</h2><p>Actualmente los formularios del sitio solo muestran confirmaciones en el navegador. Aquí se propone un buzón con estado «nuevo / en gestión / cerrado», responsable, notas y exportación restringida.</p><div class="note">No se han cargado datos ficticios de personas ni direcciones de correo. El consentimiento, privacidad, antispam y bajas del newsletter deberán implementarse antes de recibir mensajes.</div></div>';
+} else if(page==="usuarios"){
+main.innerHTML=heading(modules[page],"Accesos individuales por invitación y permisos por rol.",false)+'<div class="grid cards3">'+[["Administrador","Acceso completo, configuración y publicación."],["Editor","Edición, aprobación y publicación de contenido."],["Socio colaborador","Consulta y creación de borradores; sin publicación."]].map(function(r){return '<div class="panel simpleCard"><span class="pill">Rol de ejemplo</span><h3>'+r[0]+'</h3><p class="muted">'+r[1]+'</p></div>'}).join("")+'</div><div class="panel" style="margin-top:20px"><h2 class="sectionTitle">Gestión de cuentas</h2><p>En la versión definitiva: invitar usuario, asignar rol, activar/desactivar, recuperar acceso y consultar actividad. No se crean cuentas en este prototipo.</p><button class="btn btnline" data-demo="Invitación de usuario">Simular invitación</button></div>';
+} else if(page==="ajustes"){
+main.innerHTML=heading(modules[page],"Identidad, navegación, horarios, redes y datos institucionales.",false)+'<div class="panel" style="max-width:680px"><h2 class="sectionTitle">Datos generales</h2><form id="settingsForm"><label class="label">Nombre público</label><input class="field" name="nombre" value="'+safe(settings.nombre)+'" '+(canSettings()?"":"disabled")+'><label class="label">Correo visible</label><input class="field" name="correo" value="'+safe(settings.correo)+'" '+(canSettings()?"":"disabled")+'><label class="label">Horario de visitas</label><input class="field" name="horario" value="'+safe(settings.horario)+'" '+(canSettings()?"":"disabled")+'><button type="submit" class="btn btnred" style="margin-top:20px" '+(canSettings()?"":"disabled")+'>Guardar cambios de prueba</button></form><p class="ghost">La navegación, logos, SEO y el pie de página serán secciones adicionales de este módulo.</p></div>';
+} else if(page==="auditoria"){
+main.innerHTML=heading(modules[page],"Historial de acciones y versiones.",false)+'<div class="panel"><div class="tablewrap"><table class="table"><thead><tr><th>Acción</th><th>Usuario</th><th>Momento</th></tr></thead><tbody>'+log.slice().reverse().map(function(x){return '<tr><td>'+safe(x.action)+'</td><td>'+safe(x.who)+'</td><td>'+safe(x.date)+'</td></tr>'}).join("")+'</tbody></table></div><p class="ghost">Registros solo de esta sesión de demostración. En producción serán permanentes.</p></div>';
+}
+}
+$("mainContent").addEventListener("click",function(e){
+var b=e.target.closest("[data-new],[data-edit],[data-go],[data-demo]");
+if(!b)return;
+if(b.dataset.go){render(b.dataset.go);return}
+if(b.dataset.demo){flash("Flujo propuesto: "+b.dataset.demo+". La integración real llegará después de la revisión.");return}
+if(b.dataset.new){openEditor(page,null);return}
+if(b.dataset.edit){openEditor(b.dataset.group,Number(b.dataset.edit))}
+});
+$("mainContent").addEventListener("submit",function(e){
+if(e.target.id!=="settingsForm")return;e.preventDefault();
+if(!canSettings()){flash("Permiso insuficiente");return}
+var f=new FormData(e.target);settings={nombre:f.get("nombre"),correo:f.get("correo"),horario:f.get("horario")};record("Configuración editada");flash("Ajustes guardados en la demostración (no en el sitio).")
+});
+var editGroup=null;
+function openEditor(group,id){
+editGroup=group;editId=id;var item=id?data[group].find(function(x){return x.id===id}):null;
+$("editHeading").textContent=item?"Editar: "+item.title:"Nuevo: "+modules[group];
+$("eTitle").value=item?item.title:"";$("eDate").value=item?item.date:"";$("eType").value=item?item.type:"";$("eDesc").value=item?item.desc:"";
+$("sendReview").disabled=!canPublish()&&!!(item&&item.status==="Publicado");
+$("simPublish").disabled=!canPublish();
+$("editorBackdrop").style.display="flex";document.body.style.overflow="hidden";preview();
+}
+function closeEditor(){$("editorBackdrop").style.display="none";document.body.style.overflow=""}
+$("closeEdit").addEventListener("click",closeEditor);
+$("editorBackdrop").addEventListener("click",function(e){if(e.target===$("editorBackdrop"))closeEditor()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeEditor()});
+["eTitle","eDate","eType","eDesc"].forEach(function(id){$(id).addEventListener("input",preview)});
+function preview(){$("pTitle").textContent=$("eTitle").value||"Título del contenido";$("pType").textContent=$("eType").value||modules[editGroup]||"Actividad cultural";$("pDesc").textContent=$("eDesc").value||"Descripción de ejemplo"}
+function record(action){log.push({action:action,who:"Rol demo: "+role(),date:new Date().toLocaleString("es-CL")})}
+function persist(status){
+var t=$("eTitle").value.trim();if(!t){flash("El título es obligatorio.");$("eTitle").focus();return}
+if(status==="Publicado"&&!canPublish()){flash("Solo el administrador o editor puede publicar.");return}
+var list=data[editGroup],item=editId?list.find(function(x){return x.id===editId}):null;
+if(item){item.title=t;item.date=$("eDate").value;item.type=$("eType").value;item.desc=$("eDesc").value;item.status=status}
+else{editId=nextId++;list.push({id:editId,title:t,date:$("eDate").value,type:$("eType").value,desc:$("eDesc").value,status:status})}
+record(status+": "+t);closeEditor();render(editGroup);flash(status==="Publicado"?"Publicación SIMULADA. No se modificó la web.":status+" guardado en la maqueta. Sin cambios públicos.")
+}
+$("editForm").addEventListener("submit",function(e){e.preventDefault();persist("Borrador")});
+$("sendReview").addEventListener("click",function(){persist("En revisión")});
+$("simPublish").addEventListener("click",function(){persist("Publicado")});
+})();
+</script>
+</body>
+</html>
