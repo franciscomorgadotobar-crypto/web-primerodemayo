@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const fixture = process.argv[2];
+const capturas = process.argv[3];
 let tourPosts = 0;
 const files = {
   '/socio/socio.css': ['socio/socio.css', 'text/css; charset=utf-8'],
@@ -60,6 +61,7 @@ try {
     await page.getByRole('heading',{name:'Tu trabajo de hoy'}).waitFor();
     await verificaAncho();
     assert.equal(await page.locator('#tourTitulo').count(),0,'El tutorial largo no debe aparecer automáticamente.');
+    if(capturas) await page.screenshot({path:join(capturas,'inicio-'+width+'.png'),fullPage:true});
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),'Ir al contenido');
     await page.keyboard.press('Enter');

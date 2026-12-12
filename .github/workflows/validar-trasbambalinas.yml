@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   portal:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Sintaxis y rutas autenticadas con usuarios ficticios
@@ -24,4 +24,11 @@ jobs:
           fixture="$(mktemp -d)"
           trap 'rm -rf "$fixture"' EXIT
           php tests/trasbambalinas.test.php --exportar-ui "$fixture"
-          node tests/trasbambalinas-ui.mjs "$fixture"
+          mkdir -p "$RUNNER_TEMP/trasbambalinas-capturas"
+          node tests/trasbambalinas-ui.mjs "$fixture" "$RUNNER_TEMP/trasbambalinas-capturas"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trasbambalinas-capturas-sinteticas
+          path: ${{ runner.temp }}/trasbambalinas-capturas
+          if-no-files-found: ignore
