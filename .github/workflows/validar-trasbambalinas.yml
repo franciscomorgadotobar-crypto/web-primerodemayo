@@ -1,0 +1,19 @@
+name: Validar Trasbambalinas sin desplegar
+on:
+  pull_request:
+    paths:
+      - 'socio/**'
+      - 'tests/trasbambalinas.test.php'
+      - '.github/workflows/validar-trasbambalinas.yml'
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxis y rutas autenticadas con usuarios ficticios
+        run: |
+          for f in socio/_panel.php socio/_base.php socio/inicio.php socio/index.php; do php -l "$f" || exit 1; done
+          php tests/trasbambalinas.test.php
+          node --check socio/tour.js

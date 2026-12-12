@@ -16,19 +16,19 @@
      dyn + desde = página que se abre siguiendo el primer enlace que calce con «desde» (p. ej. la primera solicitud). */
   var RECORRIDO = {
     inicio: [
-      { p: 'solicitudes.php', t: 'Te damos la bienvenida a «Soy socio»',
-        x: 'Este es el panel privado del Centro Cultural Primero de Mayo. En pocos minutos te mostramos cada sección.<br><br>Usa <b>Siguiente</b> o las flechas del teclado. Puedes salir cuando quieras y retomarlo desde <b>Tutorial guiado</b> en el menú.' },
-      { p: 'solicitudes.php', s: '.sidebar', t: 'El menú',
+      { p: 'inicio.php', t: 'Te damos la bienvenida a Trasbambalinas',
+        x: 'Este es Trasbambalinas, el panel privado del Centro Cultural Primero de Mayo. Puedes salir cuando quieras y volver a este recorrido desde <b>Ayuda</b>.' },
+      { p: 'inicio.php', s: '.sidebar', t: 'El menú',
         x: 'Desde aquí llegas a todas las secciones. Solo aparecen las que tu rol permite usar.' },
-      { p: 'solicitudes.php', s: '.sideBottom', t: 'Tu nombre y tu rol',
+      { p: 'inicio.php', s: '.sideBottom', t: 'Tu nombre y tu rol',
         x: 'Abajo del menú ves con qué cuenta entraste y su rol: <b>Administrador</b>, <b>Editor</b> o <b>Socio colaborador</b>. El rol define lo que puedes hacer en cada sección.' },
-      { p: 'solicitudes.php', s: '.top .btnline', t: 'Ver el sitio público',
+      { p: 'inicio.php', s: '.tb-publico', t: 'Ver el sitio público',
         x: 'Abre culturasanbernardo.cl en otra pestaña para revisar cómo se ve lo publicado.' },
-      { p: 'solicitudes.php', s: '[data-tour="ayuda"]', t: 'Ayuda siempre a mano',
+      { p: 'inicio.php?vista=ayuda', s: '[data-tour="ayuda"]', t: 'Ayuda siempre a mano',
         x: '<b>Tutorial guiado</b> repite este recorrido completo o solo la parte que elijas. <b>Manual en PDF</b> abre la guía completa para leer o imprimir.' },
-      { p: 'solicitudes.php', s: '.sidebar a[href="cuenta.php"]', t: 'Mi cuenta',
+      { p: 'inicio.php', s: '.sidebar a[href="inicio.php?vista=cuenta"]', t: 'Mi cuenta',
         x: 'Aquí cambias tu contraseña. Si la olvidas, usa «¿Olvidaste tu contraseña?» en la pantalla de ingreso y te llegará un enlace por correo.' },
-      { p: 'solicitudes.php', s: '.sidebar form button', t: 'Cerrar sesión',
+      { p: 'inicio.php', s: '.sidebar form button', t: 'Cerrar sesión',
         x: 'Cierra la sesión al terminar, sobre todo en computadores compartidos. Si pasas 2 horas sin actividad, se cierra sola.' }
     ],
     solicitudes: [
@@ -36,8 +36,8 @@
         x: 'Aquí llega lo que las personas piden desde <b>culturasanbernardo.cl/agendar</b>. Solo las solicitudes <b>aprobadas</b> ocupan el horario en la web; las pendientes no lo bloquean.' },
       { p: 'solicitudes.php', s: '.stats', t: 'Resumen',
         x: 'Cuántas hay pendientes de revisar, cuántas esperan respuesta de la persona, las aprobadas próximas y el total recibido.' },
-      { p: 'solicitudes.php', s: '.sidebar a[href="solicitudes.php"]', t: 'Aviso en el menú',
-        x: 'El número junto a «Solicitudes de espacios» indica cuántas pendientes hay. Lo ves desde cualquier página del panel.' },
+      { p: 'solicitudes.php', s: '[aria-label="Menú del panel"] a[href="inicio.php?vista=actividades"]', t: 'Acceso desde Actividades',
+        x: 'El menú Actividades te lleva a las solicitudes y a la agenda. Si puedes gestionar solicitudes, Inicio muestra cuántas están pendientes.' },
       { p: 'solicitudes.php', s: '.filtros', t: 'Filtros por estado',
         x: '<b>Por resolver</b> junta las pendientes, las que esperan información y las que tienen otra fecha propuesta. Usa <b>Todas</b> para buscar en el historial completo.' },
       { p: 'solicitudes.php', s: '.tablewrap, .mainContent .note', t: 'Listado',
@@ -297,12 +297,6 @@
   }
   function lista(ids) { return '<ul class="tour-lista">' + ids.map(function (id) { return '<li>' + nombreParte(id) + '</li>'; }).join('') + '</ul>'; }
 
-  function ofrecerAsignado(ids) {
-    abrirModal('Tienes un tutorial pendiente',
-      '<p>Te preparamos un recorrido por el panel. Toma unos minutos e incluye:</p>' + lista(ids),
-      [['Más tarde', 'btnline', function () { try { sessionStorage.setItem(CLAVE + 'Luego', '1'); } catch (e) {} cerrarModal(); }],
-       ['Comenzar', 'btnred', function () { comenzar(ids, true); }]]);
-  }
   function elegirPartes() {
     var pend = (B.dataset.tour || '').split(',').filter(Boolean);
     var html = '<p>Elige qué quieres recorrer:</p><div class="tour-opciones">' + PARTES.map(function (p) {
@@ -321,9 +315,9 @@
   var boton = document.getElementById('abrirTour');
   if (boton) boton.addEventListener('click', function () { if (estado) { guardar(null); estado = null; desmontar(); } elegirPartes(); });
 
-  // Al cerrar sesión se olvida el «Más tarde», para que el aviso vuelva en el próximo ingreso.
-  var salir = document.querySelector('form[action="salir.php"]');
-  if (salir) salir.addEventListener('submit', function () { guardar(null); try { sessionStorage.removeItem(CLAVE + 'Luego'); } catch (e) {} });
+  document.querySelectorAll('form[action="salir.php"]').forEach(function (salir) {
+    salir.addEventListener('submit', function () { guardar(null); });
+  });
 
   var previo = leer();
   if (previo && previo.partes) {
@@ -335,7 +329,6 @@
     else ir(estado.i, 1);
     return;
   }
-  var pendientes = permitidas((B.dataset.tour || '').split(',').filter(Boolean));
-  var luego = false; try { luego = sessionStorage.getItem(CLAVE + 'Luego') === '1'; } catch (e) {}
-  if (pendientes.length && !luego) ofrecerAsignado(pendientes);
+  // El recorrido nuevo no se abre automáticamente. Las asignaciones quedan
+  // disponibles desde Ayuda y se registran al recorrerlas explícitamente.
 })();

@@ -1,6 +1,7 @@
 <?php
 /* Base del portal privado «Soy socio»: sesión, permisos, CSRF y plantilla. */
 require dirname(__DIR__) . '/agendar/api/_comun.php';
+require_once __DIR__ . '/_panel.php';
 
 const ROLES = ['admin' => 'Administrador', 'editor' => 'Editor', 'socio' => 'Socio colaborador'];
 const SESION_MAX_INACTIVA = 7200; // 2 horas
@@ -21,7 +22,7 @@ function mostrar_error_fatal(string $msg): void {
     echo '<div style="font-family:system-ui;max-width:720px;margin:40px auto;padding:20px;border-left:5px solid #e3000f;background:#fff">'
         . '<h2 style="margin-top:0">Ocurrió un error</h2><p>No se pudo completar la acción. Vuelve atrás e inténtalo de nuevo.</p>'
         . ($esAdmin ? '<pre style="white-space:pre-wrap;background:#f4f4f4;padding:12px;font-size:12px">' . htmlspecialchars($msg) . '</pre>' : '')
-        . '<p><a href="solicitudes.php">Volver al panel</a></p></div>';
+        . '<p><a href="inicio.php">Volver al panel</a></p></div>';
 }
 set_exception_handler(function (Throwable $e) {
     mostrar_error_fatal(get_class($e) . ': ' . $e->getMessage() . ' en ' . basename($e->getFile()) . ':' . $e->getLine());
@@ -146,14 +147,17 @@ function enviar_enlace_clave(array $usr, string $tipo): bool {
 function aviso(string $texto, string $tipo = 'ok'): void { $_SESSION['aviso'] = [$tipo, $texto]; }
 function redirigir(string $url): void { header("Location: {$url}"); exit; }
 
+function panel_pendientes_solicitudes(): int {
+    static $pendientes = null;
+    return $pendientes ??= (int)db()->query("SELECT COUNT(*) FROM agenda_solicitudes WHERE estado = 'pendiente'")->fetchColumn();
+}
+
 function cabecera(string $titulo, string $activo = ''): void {
     $u = usuario();
     $aviso = $_SESSION['aviso'] ?? null; unset($_SESSION['aviso']);
-    $pend = 0;
-    if ($u) $pend = (int)db()->query("SELECT COUNT(*) FROM agenda_solicitudes WHERE estado IN ('pendiente')")->fetchColumn();
-    $nav = function (string $href, string $txt, string $clave, string $extra = '') use ($activo) {
-        return '<a class="navitem' . ($activo === $clave ? ' active' : '') . "\" href=\"{$href}\">{$txt}{$extra}</a>";
-    };
+    $grupo = panel_categoria($activo);
+    $ruta = basename((string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    [$regreso, $regresoTexto] = panel_regreso($activo, $ruta);
     ?><!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title><?= h($titulo) ?> · Soy socio</title>
@@ -173,37 +177,36 @@ function cabecera(string $titulo, string $activo = ''): void {
 <script src="tour.js?v=<?= (int)@filemtime(__DIR__ . '/tour.js') ?>" defer></script>
 <?php else: ?><body><?php endif; ?>
 <?php if ($u): ?>
-<aside class="sidebar">
-  <a class="brand" href="solicitudes.php">Soy socio<b>Primero de Mayo</b></a>
-  <div class="sideLabel">Gestión</div>
-  <?= $nav('solicitudes.php', 'Solicitudes de espacios', 'solicitudes', $pend ? " <span class=\"contador\">{$pend}</span>" : '') ?>
-  <div class="sideLabel">Contenido del sitio</div>
-  <?= $nav('contenidos.php?tipo=evento', 'Agenda y actividades', 'mod-evento') ?>
-  <?= $nav('contenidos.php?tipo=evento&vista=asi-fue', 'Así fue', 'mod-asi-fue') ?>
-  <?= $nav('contenidos.php?tipo=exposicion', 'Exposiciones', 'mod-exposicion') ?>
-  <?= $nav('contenidos.php?tipo=noticia', 'Noticias', 'mod-noticia') ?>
-  <?= $nav('contenidos.php?tipo=educacion', 'Educación', 'mod-educacion') ?>
-  <?= $nav('medios.php', 'Biblioteca de fotos', 'medios') ?>
-  <?php if (puede_ver_visitas() && puede('gestionar')) echo $nav('anden.php', 'El Andén · Música', 'anden'); ?>
-  <?php if (in_array($u['rol'], ['admin', 'editor'], true)): ?><div class="sideLabel">Comunicación</div><?= $nav('newsletter.php', 'Newsletter', 'newsletter') ?><?php if ($u['rol'] === 'admin') echo $nav('correos.php', 'Correos automáticos', 'correos'); ?><?php endif; ?>
-  <?php if (puede_ver_visitas()): ?><div class="sideLabel">Analítica</div><?= $nav('visitas.php', 'Estadísticas web', 'visitas') ?><?php endif; ?>
-  <?php if (puede_ver_visitas()): ?><div class="sideLabel">Configuración</div><?= $nav('secciones.php', 'Secciones del Home', 'secciones') ?><?php endif; ?>
-  <div class="sideLabel">Ayuda</div>
-  <button class="navitem" type="button" data-pwa-install hidden>Instalar app</button>
-  <div data-tour="ayuda"><button class="navitem" type="button" id="abrirTour">Tutorial guiado</button><a class="navitem" href="manual.php" target="_blank" rel="noopener">Manual en PDF</a></div>
-  <div class="sideLabel">Cuenta</div>
-  <?php if (puede('usuarios')) echo $nav('usuarios.php', 'Usuarios y permisos', 'usuarios'); ?>
-  <?php if ($u['rol'] === 'admin' && is_file(dirname(__DIR__) . '/agendar/api/_editorial.php')) { require_once dirname(__DIR__) . '/agendar/api/_editorial.php'; if (editorial_puede_administrar($u)) echo $nav('editorial.php', 'Integración editorial', 'editorial'); } ?>
-  <?= $nav('cuenta.php', 'Mi cuenta', 'cuenta') ?>
-  <form method="post" action="salir.php"><?= campo_csrf() ?><button class="navitem" type="submit">Cerrar sesión</button></form>
-  <div class="sideBottom"><?= h($u['nombre']) ?><br><?= h(ROLES[$u['rol']]) ?></div>
+<a class="tb-saltar" href="#contenido">Ir al contenido</a>
+<header class="tb-topbar">
+  <a class="tb-brand" href="inicio.php"><img src="../img/logo.webp" width="44" height="44" alt=""><span><strong>Trasbambalinas</strong><small>Centro Cultural Primero de Mayo</small></span></a>
+  <div class="tb-topbar-links">
+    <a class="tb-ayuda<?= $grupo === 'ayuda' ? ' active' : '' ?>" href="inicio.php?vista=ayuda"<?= $grupo === 'ayuda' ? ' aria-current="page"' : '' ?>>Ayuda</a>
+    <a class="tb-publico" aria-label="Ver sitio público" href="../" target="_blank" rel="noopener">Ver sitio público <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<aside class="sidebar" aria-label="Navegación privada">
+  <nav class="tb-nav" aria-label="Menú del panel">
+    <?php foreach (panel_menu(puede('gestionar')) as $id => [$href, $texto]): ?>
+    <a class="navitem<?= $grupo === $id ? ' active' : '' ?>" href="<?= h($href) ?>"<?= $grupo === $id ? ($activo === $id ? ' aria-current="page"' : ' aria-current="location"') : '' ?>><?= h($texto) ?></a>
+    <?php endforeach; ?>
+  </nav>
+  <div class="tb-utilidades">
+    <button class="navitem" type="button" data-pwa-install hidden>Instalar app</button>
+    <form method="post" action="salir.php"><?= campo_csrf() ?><button class="navitem" type="submit">Cerrar sesión</button></form>
+    <div class="sideBottom"><?= h($u['nombre']) ?><br><?= h(ROLES[$u['rol']]) ?></div>
+  </div>
 </aside>
-<main class="main"><div class="top"><span class="topTitle"><?= h($titulo) ?></span><a class="btn btnline" href="../" target="_blank" rel="noopener">Ver sitio público ↗</a></div>
+<main class="main" id="contenido" tabindex="-1">
 <div class="mainContent">
+<?php if ($activo !== 'inicio'): ?><div class="tb-subnav"><a href="<?= h($regreso) ?>">← <?= h($regresoTexto) ?></a></div><?php endif; ?>
 <?php else: ?>
 <main class="solo"><div class="mainContent">
 <?php endif; ?>
-<?php if ($aviso): ?><div class="flash <?= h($aviso[0]) ?>" role="status"><?= h($aviso[1]) ?></div><?php endif;
+<?php if ($aviso): ?><div class="flash <?= h($aviso[0]) ?>" role="status"><?= h($aviso[1]) ?></div><?php endif; ?>
+<?php if ($u && ($ayuda = panel_ayuda($activo, puede('gestionar')))): ?>
+<details class="tb-ayuda-contextual"><summary>Ayuda de esta pantalla</summary><p><?= h($ayuda) ?></p><a href="inicio.php?vista=ayuda">Más ayuda</a></details>
+<?php endif;
 }
 
 function pie(): void { echo "</div></main></body></html>"; }
