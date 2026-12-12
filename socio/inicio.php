@@ -120,7 +120,7 @@ cabecera($titulos[$vista], $vista);
     </div>
 </section>
 <?php elseif ($vista === 'cuenta'): ?>
-<section class="tb-card tb-recurso"><h2>Sesión</h2><p>Cierra la sesión al terminar, sobre todo si usas un computador compartido.</p>
+<section class="tb-card tb-recurso"><h2>Sesión</h2><p><strong><?= h($u['nombre']) ?></strong> · <?= h(ROLES[$u['rol']]) ?></p><p>Cierra la sesión al terminar, sobre todo si usas un computador compartido.</p>
     <form action="salir.php" method="post"><?= campo_csrf() ?><button class="btn btnline" type="submit">Cerrar sesión</button></form>
 </section>
 <?php endif; ?>

@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'socio/**'
-      - 'tests/trasbambalinas.test.php'
+      - 'tests/trasbambalinas*'
       - '.github/workflows/validar-trasbambalinas.yml'
 permissions:
   contents: read
@@ -17,3 +17,11 @@ jobs:
           for f in socio/_panel.php socio/_base.php socio/inicio.php socio/index.php; do php -l "$f" || exit 1; done
           php tests/trasbambalinas.test.php
           node --check socio/tour.js
+      - name: Navegación y ancho móvil en Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          php tests/trasbambalinas.test.php --exportar-ui "$fixture"
+          node tests/trasbambalinas-ui.mjs "$fixture"

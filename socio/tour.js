@@ -28,8 +28,8 @@
         x: '<b>Tutorial guiado</b> repite este recorrido completo o solo la parte que elijas. <b>Manual en PDF</b> abre la guía completa para leer o imprimir.' },
       { p: 'inicio.php', s: '.sidebar a[href="inicio.php?vista=cuenta"]', t: 'Mi cuenta',
         x: 'Aquí cambias tu contraseña. Si la olvidas, usa «¿Olvidaste tu contraseña?» en la pantalla de ingreso y te llegará un enlace por correo.' },
-      { p: 'inicio.php', s: '.sidebar form button', t: 'Cerrar sesión',
-        x: 'Cierra la sesión al terminar, sobre todo en computadores compartidos. Si pasas 2 horas sin actividad, se cierra sola.' }
+      { p: 'inicio.php', s: '.sidebar a[href="inicio.php?vista=cuenta"]', t: 'Cerrar sesión',
+        x: 'Puedes cerrar la sesión desde Mi cuenta, sobre todo si usas un computador compartido. Si pasas 2 horas sin actividad, se cierra sola.' }
     ],
     solicitudes: [
       { p: 'solicitudes.php', s: '.pageHeading', t: 'Solicitudes de espacios',
@@ -131,6 +131,7 @@
   function enPagina(p) {
     if (!p) return true;
     var partes = p.split('?'), q = new URLSearchParams(location.search), ok = partes[0] === archivoActual();
+    if (ok && partes[0] === 'inicio.php' && !partes[1]) ok = !q.has('vista') || q.get('vista') === 'inicio';
     if (ok && partes[1]) new URLSearchParams(partes[1]).forEach(function (v, k) { if (q.get(k) !== v) ok = false; });
     return ok;
   }
@@ -269,7 +270,7 @@
     var p = pasos[estado.i]; if (p && p.fin) return terminar('completo');
     globo.innerHTML = '';
     var t = el('h3', null, '¿Saltar el tutorial?'); t.id = 'tourTitulo'; globo.appendChild(t);
-    globo.appendChild(el('p', null, 'Podrás verlo cuando quieras desde <b>Tutorial guiado</b> en el menú.'));
+    globo.appendChild(el('p', null, 'Podrás verlo cuando quieras desde <b>Ayuda</b> → <b>Tutorial por módulos</b>.'));
     var bot = el('div', 'tour-botones'), der = el('span');
     var seguir = el('button', 'btn btnline', 'Seguir el tutorial'); seguir.type = 'button'; seguir.onclick = function () { mostrar(pasos[estado.i]); };
     var si = el('button', 'btn btnblack', 'Sí, saltar'); si.type = 'button'; si.onclick = function () { terminar('omitido'); };

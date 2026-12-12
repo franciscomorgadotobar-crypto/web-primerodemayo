@@ -84,6 +84,18 @@ PHP_RUTA);
     $ayuda = $ruta('socio', 'vista=ayuda');
     comprobar(str_contains($ayuda, 'id="abrirTour"') && str_contains($ayuda, 'href="manual.php"'), 'Hay tutorial y manual bajo demanda.');
     comprobar(str_contains($ruta('socio', 'vista[]=invalida'), 'Tu trabajo de hoy'), 'Query inválida cae de forma segura en Inicio.');
+    if (($argv[1] ?? '') === '--exportar-ui') {
+        $salida = $argv[2] ?? '';
+        if (!is_dir($salida)) throw new RuntimeException('Falta el directorio de salida sintético.');
+        foreach (['socio', 'editor', 'admin'] as $rol) {
+            foreach (['inicio', 'actividades', 'publicaciones', 'comunicaciones', 'cuenta', 'ayuda'] as $vista) {
+                file_put_contents("$salida/$rol-$vista.html", $ruta($rol, $vista === 'inicio' ? '' : "vista=$vista"));
+            }
+            foreach ([1,2,3] as $p) file_put_contents("$salida/$rol-bienvenida-$p.html", $ruta($rol, "vista=bienvenida&paso=$p"));
+        }
+        file_put_contents("$salida/socio-publicaciones-nueva.html", $publicaciones);
+        file_put_contents("$salida/anon-login.html", $login);
+    }
     fwrite(STDOUT, "Trasbambalinas: rutas sintéticas y permisos verificados.\n");
 } finally {
     limpiar($tmp);
