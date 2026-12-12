@@ -144,3 +144,9 @@ Material recibido: acción PDF descarga una versión institucional del mismo cue
 Entrega de contenidos: conservar enlaces antiguos /entrega/?c=...&t=... (DirectoryIndex PHP y rewrite explícito); los enlaces compartidos usan /m/<código base64url de 22 caracteres, 128 bits del token aleatorio>. No publicar tokens reales ni códigos de carpetas en GitHub o pruebas. La ruta corta valida código canónico, resuelve una única carpeta y conserva la autorización y el estado. El correo, PDF, WhatsApp y copia utilizan archivo_enlace(). Los recursos y API de subida usan rutas absolutas.
 
 La miniatura de enlaces de material usa Open Graph genérico (sin datos de carpeta) y la imagen horizontal entrega-compartir-v2.jpg generada en el despliegue a partir del logo oficial, centrado en 440×440 dentro de 1200×630. No modificar el logo del sitio ni los enlaces privados para ajustar la vista previa.
+
+### Trasbambalinas: Inicio y navegación privada
+
+- `socio/inicio.php` es la entrada autenticada de Trasbambalinas. Inicio, Actividades, Publicaciones, Comunicaciones, Biblioteca y Mi cuenta agrupan los módulos existentes. Mantener enlaces profundos y los mismos controles de sesión, rol, titular y CSRF de cada módulo.
+- Bienvenida breve de tres pasos en Ayuda: solo navegación GET. No llamar el punto de «saltar» del tutorial anterior ni borrar asignaciones. El recorrido largo y el manual siguen disponibles bajo demanda.
+- No duplicar registros, formularios ni copias de material privado en los accesos de Inicio. `php tests/trasbambalinas.test.php` verifica las rutas con usuarios ficticios, sin tocar producción.

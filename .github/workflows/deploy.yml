@@ -32,6 +32,10 @@ jobs:
           node --test tests/pwa.test.cjs
           php -l socio/_base.php
           php -l socio/index.php
+          php -l socio/_panel.php
+          php -l socio/inicio.php
+          php tests/trasbambalinas.test.php
+          node --check socio/tour.js
           python -m json.tool manifest.webmanifest > /dev/null
           node --check formato-editorial.js
           node --check socio/editor-formato.js

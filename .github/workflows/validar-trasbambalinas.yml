@@ -1,0 +1,34 @@
+name: Validar Trasbambalinas sin desplegar
+on:
+  pull_request:
+    paths:
+      - 'socio/**'
+      - 'tests/trasbambalinas*'
+      - '.github/workflows/validar-trasbambalinas.yml'
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxis y rutas autenticadas con usuarios ficticios
+        run: |
+          for f in socio/_panel.php socio/_base.php socio/inicio.php socio/index.php; do php -l "$f" || exit 1; done
+          php tests/trasbambalinas.test.php
+          node --check socio/tour.js
+      - name: Navegación y ancho móvil en Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          php tests/trasbambalinas.test.php --exportar-ui "$fixture"
+          mkdir -p "$RUNNER_TEMP/trasbambalinas-capturas"
+          node tests/trasbambalinas-ui.mjs "$fixture" "$RUNNER_TEMP/trasbambalinas-capturas"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trasbambalinas-capturas-sinteticas
+          path: ${{ runner.temp }}/trasbambalinas-capturas
+          if-no-files-found: ignore

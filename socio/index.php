@@ -2,7 +2,7 @@
 /* Inicio de sesión del portal «Soy socio». */
 require __DIR__ . '/_base.php';
 
-if (usuario()) redirigir('solicitudes.php');
+if (usuario()) redirigir('inicio.php');
 
 $pdo = db();
 if ((int)$pdo->query("SELECT COUNT(*) FROM socio_usuarios")->fetchColumn() === 0) redirigir('instalar.php');
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $volver = (string)($_SESSION['volver'] ?? '');
             unset($_SESSION['volver']);
-            redirigir(preg_match('#^/socio/[a-z]+\.php(\?[\w=&]*)?$#', $volver) ? $volver : 'solicitudes.php');
+            redirigir(preg_match('#^/socio/[a-z]+\.php(\?[\w=&]*)?$#', $volver) ? $volver : 'inicio.php');
         }
         $pdo->prepare("INSERT INTO socio_intentos (ip_hash, creada) VALUES (?, NOW())")->execute([$ipHash]);
         $error = 'Correo o contraseña incorrectos.';
@@ -44,23 +44,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="robots" content="noindex,nofollow"><title>Soy socio · Centro Cultural Primero de Mayo</title>
 <link rel="icon" href="../img/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="socio.css"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<meta name="theme-color" content="#0b0b0b">
+<link rel="stylesheet" href="socio.css?v=<?= (int)@filemtime(__DIR__ . '/socio.css') ?>"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#f5f4f0">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Soy socio">
 <script src="/pwa.js" defer></script>
-</head><body>
+</head><body class="tb-login">
 <section class="login">
-  <div class="loginArt"><div>
-    <div class="logo">Centro Cultural<small>Primero de Mayo</small></div>
-    <h1>La cultura se construye en comunidad.</h1>
-  </div></div>
   <div class="loginPanel">
     <img src="../img/logo.webp" alt="Logo Centro Cultural Primero de Mayo">
-    <div class="eyebrow">Portal privado</div>
-    <h1>Soy socio</h1>
+    <div class="eyebrow">Soy socio</div>
+    <h1>Trasbambalinas</h1>
     <p class="muted">Ingresa con tu correo y contraseña.</p>
     <?php if ($error): ?><div class="flash error" role="alert"><?= h($error) ?></div><?php endif; ?>
     <form method="post" autocomplete="on">
