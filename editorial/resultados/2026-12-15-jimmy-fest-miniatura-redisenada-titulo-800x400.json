@@ -1,0 +1,29 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-15-jimmy-fest-miniatura-redisenada-titulo-800x400.json",
+  "procesada": "2026-12-16T02:30:16+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 224,
+      "url": "https://culturasanbernardo.cl/media/2026/12/9610dea9b7396dd6.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/9610dea9b7396dd6-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 22,
+    "tipo": "evento",
+    "slug": "jimmy-fest",
+    "titulo": "Jimmy Fest 6",
+    "estado": "publicado",
+    "fecha": "2026-12-19",
+    "actualizado": "2026-12-16 02:30:18",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+    "url_publica": "https://culturasanbernardo.cl/actividad/jimmy-fest",
+    "http": 200
+  },
+  "ok": true
+}
