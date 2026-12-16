@@ -1,0 +1,28 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-15-jimmy-fest-interior-panoramico-2x1.json",
+  "procesada": "2026-12-16T02:25:52+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 222,
+      "url": "https://culturasanbernardo.cl/media/2026/12/5f94031af016c23f.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/5f94031af016c23f-mini.webp",
+      "http": 201
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 22,
+    "tipo": "evento",
+    "slug": "jimmy-fest",
+    "titulo": "Jimmy Fest 6",
+    "estado": "publicado",
+    "fecha": "2026-12-19",
+    "actualizado": "2026-12-16 02:25:55",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+    "url_publica": "https://culturasanbernardo.cl/actividad/jimmy-fest",
+    "http": 200
+  },
+  "ok": true
+}
