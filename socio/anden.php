@@ -3,7 +3,7 @@ require __DIR__ . '/_base.php';
 require_once dirname(__DIR__) . '/api/_anden.php';
 $u=requiere_login();
 header('Cache-Control: private, no-store');
-if (!puede_ver_visitas() || !puede('gestionar')) { http_response_code(403); exit('Acceso no autorizado.'); }
+if (!puede_configurar_sitio() || !puede('gestionar')) { http_response_code(403); exit('Acceso no autorizado.'); }
 $pdo=db();
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     verificar_csrf();

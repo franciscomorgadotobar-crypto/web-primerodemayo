@@ -1,5 +1,5 @@
 <?php
-/* Prueba de rutas en PHP con sesión y datos ficticios. Nunca contacta MySQL. */
+/* Rutas PHP reales con sesiones y tráfico sintéticos: sin MySQL ni red externa. */
 function comprobar(bool $ok, string $mensaje): void {
     if (!$ok) throw new RuntimeException($mensaje);
 }
@@ -13,30 +13,47 @@ function limpiar(string $dir): void {
 $tmp = sys_get_temp_dir() . '/ccpm-panel-' . bin2hex(random_bytes(6));
 mkdir($tmp . '/socio', 0700, true);
 mkdir($tmp . '/agendar/api', 0700, true);
+mkdir($tmp . '/api', 0700, true);
+$server = null;
 try {
-    foreach (['_base.php', '_panel.php', 'inicio.php', 'index.php', 'socio.css', 'tour.js'] as $archivo) {
+    foreach (['_base.php', '_panel.php', 'inicio.php', 'index.php', 'visitas.php', 'anden.php', 'secciones.php'] as $archivo) {
         copy(dirname(__DIR__) . '/socio/' . $archivo, $tmp . '/socio/' . $archivo);
     }
+    foreach (['_anden.php','_secciones.php'] as $archivo) file_put_contents($tmp . '/api/' . $archivo, '<?php // entorno de prueba');
     file_put_contents($tmp . '/agendar/api/_comun.php', <<<'PHP_COMUN'
 <?php
-class DatosFicticiosPanel {
+class DatosFicticiosPanel implements IteratorAggregate {
     function prepare(string $sql): self { return $this; }
-    function execute(array $params): bool { return $params === [1]; }
+    function execute(array $params): bool { return true; }
     function fetch(): array {
-        return ['id'=>1, 'nombre'=>'Prueba <Equipo>', 'email'=>'prueba@example.invalid', 'activo'=>1,
+        return ['id'=>1, 'nombre'=>'Prueba <Equipo>', 'email'=>'prueba@example.invalid',
+                'activo'=>(int)($GLOBALS['rol'] !== 'inactivo'),
                 'rol'=>$GLOBALS['rol'], 'tour_modulos'=>'auto', 'tour_visto'=>null, 'tour_resultado'=>null];
     }
     function query(string $sql): self {
-        if (!str_contains($sql, 'SELECT COUNT(*)')) throw new RuntimeException('Consulta ajena a la prueba');
+        if (!str_contains($sql, 'SELECT COUNT(*)') && !str_contains($sql, 'SELECT MIN(fecha)')) {
+            throw new RuntimeException('Consulta ajena a la prueba');
+        }
         return $this;
     }
     function fetchColumn(): int { return 3; }
+    function getIterator(): Traversable {
+        yield ['fecha'=>date('Y-m-d'),'ruta'=>'/enlaces','origen'=>'Instagram','evento'=>'vista','cantidad'=>42];
+    }
 }
 function db(): DatosFicticiosPanel { return new DatosFicticiosPanel(); }
 PHP_COMUN);
+    file_put_contents($tmp . '/socio/portada-prueba.php', <<<'PHP_PORTADA'
+<?php
+require __DIR__ . '/_base.php';
+requiere_login();
+cabecera('Solicitudes de espacios', 'solicitudes');
+echo '<div class="pageHeading"><h1>Solicitudes de espacios</h1></div>';
+pie();
+PHP_PORTADA);
     file_put_contents($tmp . '/ruta.php', <<<'PHP_RUTA'
 <?php
-[$script, $rol, $pagina, $query] = $argv;
+$rol = $_SERVER['HTTP_X_FIXTURE_ROLE'] ?? 'anon';
 session_save_path(__DIR__);
 session_name('ccpm_socio');
 session_id(bin2hex(random_bytes(8)));
@@ -45,58 +62,80 @@ if ($rol !== 'anon') {
     $_SESSION = ['uid'=>1, 'visto'=>time()];
     session_write_close();
 }
-$_SERVER['REQUEST_METHOD'] = 'GET';
-$_SERVER['SCRIPT_NAME'] = '/socio/' . $pagina;
-$_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'] . '?' . $query;
-parse_str($query, $_GET);
-require __DIR__ . '/socio/' . $pagina;
+$pagina = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if (!preg_match('#^/socio/[a-z-]+\.php$#', $pagina)) { http_response_code(404); exit; }
+require __DIR__ . $pagina;
 PHP_RUTA);
-    $ruta = static function(string $rol, string $query = '', string $archivo = 'inicio.php') use ($tmp): string {
-        $cmd = implode(' ', array_map('escapeshellarg', [PHP_BINARY, '-d', 'display_errors=1', "$tmp/ruta.php", $rol, $archivo, $query]));
-        exec($cmd . ' 2>&1', $lineas, $status);
-        $salida = implode("\n", $lineas);
-        comprobar($status === 0 && !preg_match('/Fatal error|Parse error|Ocurrió un error|Warning:/i', $salida), $salida);
-        return $salida;
+    $sock = stream_socket_server('tcp://127.0.0.1:0');
+    $addr = stream_socket_get_name($sock, false);
+    fclose($sock);
+    $server = proc_open([PHP_BINARY, '-d', 'display_errors=1', '-S', $addr, "$tmp/ruta.php"],
+        [0=>['pipe','r'], 1=>['file', "$tmp/php.log", 'a'], 2=>['file', "$tmp/php.log", 'a']], $pipes, $tmp);
+    if (!is_resource($server)) throw new RuntimeException('No se pudo iniciar PHP de pruebas.');
+    fclose($pipes[0]);
+    for ($i=0; $i<100; $i++) {
+        $ready = @stream_socket_client("tcp://$addr", $errno, $errstr, 0.2);
+        if ($ready) { fclose($ready); break; }
+        usleep(20000);
+    }
+    $ruta = static function(string $rol, string $ruta) use ($addr): array {
+        $context = stream_context_create(['http'=>[
+            'header'=>"X-Fixture-Role: $rol\r\n",
+            'ignore_errors'=>true, 'follow_location'=>0, 'timeout'=>3,
+        ]]);
+        $html = file_get_contents("http://$addr/socio/$ruta", false, $context);
+        $http = function_exists('http_get_last_response_headers') ? http_get_last_response_headers() : $http_response_header;
+        comprobar(is_string($html) && !preg_match('/Fatal error|Parse error|Ocurrió un error|Warning:/i', $html), 'Respuesta PHP inválida: '.$html);
+        return [(int)explode(' ', $http[0])[1], $html, implode("\n", $http)];
     };
-    $ids = static fn(string $html): string => substr($html, strpos($html, '<nav class="tb-nav"'), strpos($html, '</nav>') - strpos($html, '<nav class="tb-nav"'));
-    comprobar($ruta('anon') === '', 'La entrada no autenticada no debe mostrar el panel.');
-    $login = $ruta('anon', '', 'index.php');
-    comprobar(str_contains($login, 'Trasbambalinas') && str_contains($login, 'type="password"') && str_contains($login, 'name="csrf"'), 'La entrada conserva contraseña y CSRF.');
-    $socio = $ruta('socio');
-    comprobar(str_contains($socio, 'Tu trabajo de hoy') && str_contains($socio, 'Prueba &lt;Equipo&gt;'), 'Inicio autenticado escapa el nombre.');
-    comprobar(substr_count($ids($socio), '<a class="navitem') === 5, 'Socio: cinco destinos principales.');
-    comprobar($ruta('socio', 'vista=comunicaciones') === 'Acceso no autorizado.', 'Socio no puede abrir Comunicaciones.');
-    comprobar($ruta('socio', 'vista=ajustes') === 'Acceso no autorizado.', 'Socio no puede abrir ajustes.');
-    $editor = $ruta('editor', 'vista=comunicaciones');
-    comprobar(substr_count($ids($editor), '<a class="navitem') === 6, 'Editor: seis destinos principales.');
-    comprobar(str_contains($editor, 'newsletter.php') && !str_contains($editor, 'correos.php') && !str_contains($editor, 'anden.php'), 'Editor sin acceso ampliado solo ve Cartelera.');
-    comprobar(str_contains($ruta('admin', 'vista=comunicaciones'), 'correos.php'), 'Admin ve plantillas institucionales.');
-    comprobar(!str_contains($ruta('editor', 'vista=cuenta'), 'usuarios.php') && str_contains($ruta('admin', 'vista=cuenta'), 'usuarios.php'), 'Usuarios y permisos solo aparece para Admin.');
-    comprobar(str_contains($ruta('admin'), '3 pendientes'), 'Inicio muestra el conteo de la agenda.');
-    comprobar(str_contains($ruta('socio', 'vista=actividades'), 'contenidos.php?tipo=evento&amp;vista=asi-fue'), 'Así fue conserva su ruta real.');
-    $publicaciones = $ruta('socio', 'vista=publicaciones&accion=nueva');
-    comprobar(substr_count($publicaciones, 'href="editar.php?tipo=') === 5, 'Creación permite elegir cinco secciones.');
-    for ($paso = 1; $paso <= 3; $paso++) {
-        $bienvenida = $ruta('socio', "vista=bienvenida&paso=$paso");
-        comprobar(str_contains($bienvenida, "Paso $paso de 3") && !str_contains($bienvenida, 'method="get" action="tour.php"'), 'La bienvenida usa enlaces, no toca asignaciones.');
-        comprobar(str_contains($bienvenida, 'data-tour="inicio,solicitudes,contenidos,fotos"'), 'Las asignaciones previas permanecen durante la bienvenida.');
+    [$code, $login] = $ruta('anon', 'index.php');
+    comprobar($code === 200 && str_contains($login, '<h1>Soy socio</h1>') && str_contains($login, 'name="csrf"'), 'Acceso original con CSRF.');
+    foreach (['visitas.php', 'inicio.php?vista=bienvenida'] as $page) {
+        [$code, $html, $headers] = $ruta('anon', $page);
+        comprobar($code === 302 && $html === '' && str_contains($headers, 'Location: ./'), 'Anónimo no recibe contenido privado: '.$page);
     }
-    $ayuda = $ruta('socio', 'vista=ayuda');
-    comprobar(str_contains($ayuda, 'id="abrirTour"') && str_contains($ayuda, 'href="manual.php"'), 'Hay tutorial y manual bajo demanda.');
-    comprobar(str_contains($ruta('socio', 'vista[]=invalida'), 'Tu trabajo de hoy'), 'Query inválida cae de forma segura en Inicio.');
-    if (($argv[1] ?? '') === '--exportar-ui') {
-        $salida = $argv[2] ?? '';
-        if (!is_dir($salida)) throw new RuntimeException('Falta el directorio de salida sintético.');
-        foreach (['socio', 'editor', 'admin'] as $rol) {
-            foreach (['inicio', 'actividades', 'publicaciones', 'comunicaciones', 'cuenta', 'ayuda'] as $vista) {
-                file_put_contents("$salida/$rol-$vista.html", $ruta($rol, $vista === 'inicio' ? '' : "vista=$vista"));
-            }
-            foreach ([1,2,3] as $p) file_put_contents("$salida/$rol-bienvenida-$p.html", $ruta($rol, "vista=bienvenida&paso=$p"));
+    comprobar($ruta('inactivo', 'visitas.php')[0] === 302, 'Una cuenta desactivada no puede ver tráfico.');
+    comprobar(str_contains($ruta('socio', 'index.php')[2], 'Location: solicitudes.php'), 'Entrada conectada vuelve a solicitudes.');
+    foreach (['socio', 'editor', 'admin'] as $rol) {
+        [$code, $html, $headers] = $ruta($rol, 'visitas.php?dias=90');
+        comprobar($code === 200 && str_contains($html, '<strong>42</strong>') && str_contains($html, 'value="90" selected'), 'Tráfico y filtro para '.$rol);
+        comprobar(str_contains($headers, 'Cache-Control: private, no-store'), 'El tráfico no se almacena en caché.');
+        comprobar(str_contains($html, 'Prueba &lt;Equipo&gt;'), 'El nombre de la cuenta se muestra escapado.');
+        comprobar((bool)preg_match('#<nav aria-label="Menú del panel">(.*?)</nav>#s', $html, $menu), 'Existe un menú único.');
+        preg_match_all('/href="([^"]+)"/', $menu[1], $enlaces);
+        comprobar(count($enlaces[1]) === count(array_unique($enlaces[1])), 'No hay enlaces duplicados.');
+        foreach (['solicitudes.php','archivo.php','contenidos.php?tipo=evento','contenidos.php?tipo=evento&amp;vista=asi-fue',
+            'contenidos.php?tipo=exposicion','contenidos.php?tipo=noticia','contenidos.php?tipo=educacion','medios.php','visitas.php',
+            'manual.php','cuenta.php'] as $link) {
+            comprobar(in_array($link, $enlaces[1], true), 'Acceso directo del manual: '.$link);
         }
-        file_put_contents("$salida/socio-publicaciones-nueva.html", $publicaciones);
-        file_put_contents("$salida/anon-login.html", $login);
+        foreach (['newsletter.php' => $rol !== 'socio', 'correos.php' => $rol === 'admin', 'usuarios.php' => $rol === 'admin', 'anden.php' => false,
+            'secciones.php' => false] as $link => $visible) {
+            comprobar(in_array($link, $enlaces[1], true) === $visible, 'Permiso de menú: '.$rol.' '.$link);
+        }
+        foreach (['anden.php','secciones.php'] as $ajuste) comprobar($ruta($rol, $ajuste)[0] === 403, 'El permiso nuevo no se extiende a '.$ajuste);
+        comprobar(str_contains($ruta($rol, 'inicio.php?vista=ajustes')[2], 'Location: visitas.php'), 'Compatibilidad sin abrir configuración.');
+        $s = $ruta($rol, 'portada-prueba.php')[1];
+        if (($argv[1] ?? '') === '--exportar-ui') {
+            $out = $argv[2] ?? '';
+            if (!is_dir($out)) throw new RuntimeException('Falta el directorio de salida sintético.');
+            file_put_contents("$out/$rol-solicitudes.html", $s);
+            file_put_contents("$out/$rol-visitas.html", $html);
+            file_put_contents("$out/anon-login.html", $login);
+        }
+        foreach ([1,2,3] as $paso) {
+            [$code, $guia] = $ruta($rol, "inicio.php?vista=bienvenida&paso=$paso");
+            comprobar($code === 200 && str_contains($guia, "Paso $paso de 3") && !str_contains($guia, 'action="tour.php"'), 'Guía rápida no altera asignaciones.');
+            if (($argv[1] ?? '') === '--exportar-ui') file_put_contents("$out/$rol-guia-$paso.html", $guia);
+        }
     }
-    fwrite(STDOUT, "Trasbambalinas: rutas sintéticas y permisos verificados.\n");
+    foreach (['actividades'=>'solicitudes.php','publicaciones'=>'contenidos.php?tipo=evento','cuenta'=>'cuenta.php','ayuda'=>'inicio.php?vista=bienvenida'] as $vista=>$destino) {
+        comprobar(str_contains($ruta('socio', "inicio.php?vista=$vista")[2], "Location: $destino"), 'Enlace anterior: '.$vista);
+    }
+    comprobar($ruta('socio', 'inicio.php?vista=comunicaciones')[0] === 403, 'Comunicación sigue restringida.');
+    comprobar(str_contains($ruta('editor', 'inicio.php?vista=comunicaciones')[2], 'Location: newsletter.php'), 'Editor abre Newsletter.');
+    fwrite(STDOUT, "Trasbambalinas: navegación, compatibilidad y tráfico validados con tres roles.\n");
 } finally {
+    if (is_resource($server)) { proc_terminate($server); proc_close($server); }
     limpiar($tmp);
 }
