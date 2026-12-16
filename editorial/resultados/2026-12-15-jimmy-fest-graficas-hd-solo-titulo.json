@@ -1,0 +1,45 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-15-jimmy-fest-graficas-hd-solo-titulo.json",
+  "procesada": "2026-12-16T02:17:40+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 218,
+      "url": "https://culturasanbernardo.cl/media/2026/12/55baeb2d04348abc.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/55baeb2d04348abc-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    },
+    {
+      "ok": true,
+      "imagen_id": 219,
+      "url": "https://culturasanbernardo.cl/media/2026/12/7213853d8d56f069.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/7213853d8d56f069-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 220,
+      "url": "https://culturasanbernardo.cl/media/2026/12/28e0d811c65527dc.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/28e0d811c65527dc-mini.webp",
+      "http": 201,
+      "formato": "franja"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 22,
+    "tipo": "evento",
+    "slug": "jimmy-fest",
+    "titulo": "Jimmy Fest 6",
+    "estado": "publicado",
+    "fecha": "2026-12-19",
+    "actualizado": "2026-12-16 02:17:44",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+    "url_publica": "https://culturasanbernardo.cl/actividad/jimmy-fest",
+    "http": 200
+  },
+  "ok": true
+}
