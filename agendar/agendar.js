@@ -113,8 +113,67 @@
     pintarElegido();
   }
 
+  const modoSerie = () => $("#agModo").value === "serie";
+  let jornadaId = 0;
+  let ultimoEnvio = null;
+  function leerJornadas() {
+    return Array.from($("#agJornadas").children, (fila) => ({
+      fecha: fila.querySelector('[data-j="fecha"]').value,
+      inicio: fila.querySelector('[data-j="inicio"]').value,
+      fin: fila.querySelector('[data-j="fin"]').value
+    }));
+  }
+  function agregarJornada(copiar = true) {
+    const lista = $("#agJornadas");
+    if (lista.children.length >= 20) return;
+    const n = ++jornadaId;
+    const previo = leerJornadas().pop();
+    const f = document.createElement("fieldset");
+    f.className = "form-grid";
+    f.innerHTML = `<legend>Jornada</legend>
+      <div class="campo ancho"><label for="agJ${n}F">Fecha</label><input id="agJ${n}F" type="date" data-j="fecha" min="${iso(PRIMERO)}" max="${iso(ULTIMO)}"></div>
+      <div class="campo"><label for="agJ${n}I">Desde</label><input id="agJ${n}I" type="time" data-j="inicio" min="09:00" max="22:00"></div>
+      <div class="campo"><label for="agJ${n}T">Hasta</label><input id="agJ${n}T" type="time" data-j="fin" min="09:00" max="22:00"></div>
+      <p class="ancho"><button type="button" class="btn btn-borde">Quitar jornada</button></p>`;
+    if (copiar && previo) {
+      f.querySelector('[data-j="inicio"]').value = previo.inicio;
+      f.querySelector('[data-j="fin"]').value = previo.fin;
+    }
+    f.querySelector("button").addEventListener("click", () => { f.remove(); revisarJornadas(); $("#agAgregar").focus(); });
+    lista.append(f);
+    revisarJornadas();
+    return f.querySelector('[data-j="fecha"]');
+  }
+  function revisarJornadas() {
+    const filas = $("#agJornadas").children;
+    Array.from(filas).forEach((f, i) => {
+      f.querySelector("legend").textContent = "Jornada " + (i + 1);
+      f.querySelector("button").disabled = filas.length <= 2;
+    });
+    $("#agAgregar").disabled = filas.length >= 20;
+    pintarElegido();
+  }
+  $("#agModo").addEventListener("change", () => {
+    const serie = modoSerie();
+    $("#agSerie").hidden = !serie;
+    $("#agUnDia").hidden = serie;
+    if (serie && !$("#agJornadas").children.length) {
+      agregarJornada(false);
+      agregarJornada(false);
+    }
+    pintarElegido();
+  });
+  $("#agAgregar").addEventListener("click", () => agregarJornada()?.focus());
+  $("#agJornadas").addEventListener("input", pintarElegido);
   function pintarElegido() {
     const el = $("#agElegido");
+    if (modoSerie()) {
+      const lista = leerJornadas();
+      const n = lista.filter((j) => j.fecha && j.inicio && j.fin).length;
+      el.textContent = n + " de " + lista.length + " jornadas completas.";
+      el.classList.toggle("vacio", n < 2);
+      return;
+    }
     if (fechaSel && bloquesSel.size) {
       el.textContent = `${fmt(d(fechaSel))} · ${horariosTxt([...bloquesSel])}`;
       el.classList.remove("vacio");
@@ -168,6 +227,10 @@
     $("#agForm").reset();
     $("#agMsg").classList.add("oculto");
     bloquesSel.clear(); fechaSel = null;
+    $("#agModo").value = "dia";
+    $("#agJornadas").replaceChildren();
+    ultimoEnvio = null;
+    $("#agModo").dispatchEvent(new Event("change"));
     pintarCal(); pintarBloques(); pintarElegido();
     cargarVerificacion();
     $("#agCal").scrollIntoView({behavior:"smooth",block:"center"});
@@ -188,7 +251,23 @@
       nombre: $("#agNombre").value.trim(), email: $("#agEmail").value.trim(), telefono: $("#agTel").value.trim(),
       tipo: $("#agTipo").value, motivo: $("#agMotivo").value.trim(), sitio_web: $("#agWeb").value
     };
-    if (!apiOk || !datos.fecha || !datos.bloques.length) return aviso("Elige una fecha y uno o más horarios disponibles en el calendario.");
+    if (modoSerie()) {
+      datos.jornadas = leerJornadas();
+      if (datos.jornadas.some(j => !j.fecha || !j.inicio || !j.fin || j.inicio >= j.fin)) return aviso("Completa la fecha y el horario de todas las jornadas.");
+      if (new Set(datos.jornadas.map(j => j.fecha)).size !== datos.jornadas.length) return aviso("Cada fecha puede aparecer solo una vez.");
+      for (const j of datos.jornadas) {
+        if (fueraDeRango(d(j.fecha)) || cerrado(d(j.fecha))) return aviso("El centro no recibe solicitudes para el " + fmt(d(j.fecha)) + ".");
+        if (!BLOQUES.some(b => j.inicio >= b.desde && j.inicio < b.hasta) || !BLOQUES.some(b => j.fin > b.desde && j.fin <= b.hasta)) {
+          return aviso("El horario del " + fmt(d(j.fecha)) + " está fuera de los bloques del centro.");
+        }
+        if (BLOQUES.some(b => j.inicio < b.hasta && j.fin > b.desde && ocupados(d(j.fecha)).has(b.id))) {
+          return aviso("El horario del " + fmt(d(j.fecha)) + " ya no está disponible.");
+        }
+      }
+      const firma = JSON.stringify([datos.jornadas, datos.nombre, datos.email, datos.telefono, datos.tipo, datos.motivo]);
+      if (ultimoEnvio?.firma !== firma) ultimoEnvio = { firma, clave: crypto.randomUUID() };
+      datos.envio = ultimoEnvio.clave;
+    } else if (!apiOk || !datos.fecha || !datos.bloques.length) return aviso("Elige una fecha y uno o más horarios disponibles en el calendario.");
     if (datos.nombre.length < 3) return aviso("Escribe tu nombre y apellido.");
     if (!emailOk(datos.email)) return aviso("Escribe un correo válido.");
     if (!telOk(datos.telefono)) return aviso("Escribe un teléfono válido (al menos 8 dígitos).");
@@ -204,11 +283,13 @@
       const r = await fetch(`${API}solicitar.php`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) {
-        if (j.codigo === "ocupado") { await cargarMes(true); await cargarVerificacion(); return aviso("Uno de los horarios elegidos ya no está disponible. Revisa tu selección."); }
+        if (j.codigo === "ocupado") { await cargarMes(true); await cargarVerificacion(); return aviso(j.error || "Uno de los horarios elegidos ya no está disponible. Revisa tu selección."); }
         await cargarVerificacion();
         return aviso(j.error || "No pudimos enviar tu solicitud. Intenta de nuevo en unos minutos.");
       }
-      $("#agOkTxt").textContent = `Recibimos tu solicitud N° ${j.id} para el ${fmt(d(datos.fecha))}: ${horariosTxt(datos.bloques)}.`;
+      $("#agOkTxt").textContent = datos.jornadas
+        ? `Recibimos una sola solicitud (N° ${j.id}) con ${datos.jornadas.length} jornadas.`
+        : `Recibimos tu solicitud N° ${j.id} para el ${fmt(d(datos.fecha))}: ${horariosTxt(datos.bloques)}.`;
       bloquesSel.clear(); pintarBloques();
       $("#agForm").hidden = true;
       $("#agOk").hidden = false;

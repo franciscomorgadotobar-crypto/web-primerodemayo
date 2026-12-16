@@ -54,6 +54,16 @@
     <!-- Paso 1: fecha y bloque -->
     <div class="ag-col">
       <h2 class="ag-paso"><span>1</span> Fecha y horario</h2>
+      <div class="campo">
+        <label for="agModo">¿Cuántas fechas necesitas?</label>
+        <select id="agModo"><option value="dia">Una fecha</option><option value="serie">Varias jornadas</option></select>
+      </div>
+      <div id="agSerie" hidden>
+        <p class="ag-ayuda">Agrega 2 a 20 fechas con sus horarios. El centro recibe una sola solicitud. Si la aprueba, reservará los bloques completos que cubren el horario solicitado.</p>
+        <div id="agJornadas"></div>
+        <p><button type="button" class="btn btn-borde" id="agAgregar">Añadir jornada</button></p>
+      </div>
+      <div id="agUnDia">
       <div class="ag-cal-caja">
         <div class="cal-cab">
           <button type="button" id="agPrev" aria-label="Mes anterior">‹</button>
@@ -73,6 +83,7 @@
         <h3 id="agFechaTxt"></h3>
         <p class="ag-ayuda">Puedes seleccionar uno o más bloques para una misma actividad.</p>
         <div class="ag-bloques-lista" id="agBloquesLista" role="group" aria-label="Horarios disponibles"></div>
+      </div>
       </div>
     </div>
 
@@ -108,7 +119,7 @@
         <button type="button" class="ag-cerrar-ok" id="agCerrarOk" aria-label="Cerrar confirmación y seguir navegando">×</button>
         <h2>¡Solicitud enviada!</h2>
         <p id="agOkTxt"></p>
-        <p>Te escribiremos al correo que indicaste. Mientras no recibas la aprobación, la fecha no está reservada.</p>
+        <p>Te escribiremos al correo que indicaste. Mientras no recibas la aprobación, las fechas no están reservadas.</p>
         <a class="btn btn-negro" href="../#/">Volver al sitio</a>
         <p class="ag-ayuda">Cierra este mensaje con × para consultar otra fecha o realizar una nueva solicitud.</p>
       </div>

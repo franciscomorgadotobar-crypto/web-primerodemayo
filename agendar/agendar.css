@@ -60,3 +60,11 @@
 .ag-instagram #agEnviar{width:100%;min-height:48px}
 .ag-instagram .pie{padding-top:0}
 @media(max-width:600px){.ag-instagram .cabecera .contenedor{min-height:70px}.ag-instagram .ag-ig-intro{padding:22px 0 18px}.ag-instagram .ag-paso{font-size:1.5rem;margin-bottom:12px}.ag-instagram .ag-paso span{width:32px;height:32px}.ag-instagram .ag-cal-caja{padding:10px}.ag-instagram .ag-leyenda{gap:10px}.ag-instagram .ag-bloque{padding:12px}.ag-instagram .ag-grid{gap:28px}.ag-instagram .ag-ok{padding:40px 18px 18px}}
+
+/* Edición de jornadas: no fuerza el ancho del calendario en pantallas pequeñas. */
+#agModo{margin-bottom:16px}
+#agJornadas{display:grid;gap:12px}
+#agJornadas fieldset{border:1px solid var(--gris-2);border-radius:var(--radio);padding:12px;min-width:0;margin:0}
+#agJornadas legend{font-weight:700;padding:0 4px}
+#agJornadas input{width:100%;min-width:0}
+#agJornadas fieldset p{margin:0}

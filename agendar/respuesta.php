@@ -2,6 +2,7 @@
 /* Página para la PERSONA que solicitó: aceptar/rechazar una fecha propuesta o responder una pregunta del centro.
    Acceso con el enlace personal del correo (token_persona). Las acciones solo se ejecutan con POST. */
 require __DIR__ . '/api/_archivo.php';
+require __DIR__ . '/api/_jornadas.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Frame-Options: DENY');
@@ -14,8 +15,12 @@ $t  = (string)($_REQUEST['t'] ?? '');
 $st = $pdo->prepare("SELECT * FROM agenda_solicitudes WHERE id = ?");
 $st->execute([$id]);
 $s = $st->fetch();
-$valido = $s && $s['token_persona'] && preg_match('/^[a-f0-9]{64}$/', $t) && hash_equals($s['token_persona'], $t);
+$valido = $s && empty($s['jornada_de']) && $s['token_persona'] && preg_match('/^[a-f0-9]{64}$/', $t) && hash_equals($s['token_persona'], $t);
 
+$jornadas = $valido ? jornadas_de($pdo, $s) : [];
+$propuestas = $jornadas && $s['jornadas_propuestas'] ? json_decode($s['jornadas_propuestas'], true, 512, JSON_THROW_ON_ERROR) : [];
+$revisionSerie = $propuestas ? hash_hmac('sha256', $s['jornadas_propuestas'], $t) : '';
+$detalleSolicitud = $valido ? ($jornadas ? jornadas_texto($jornadas) : fecha_txt($s['fecha']) . ', ' . bloque_txt($s['bloque'])) : '';
 $mensaje = '';
 $tipoMsg = 'ok';
 if ($valido && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -23,7 +28,45 @@ if ($valido && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $texto = limpiar((string)($_POST['texto'] ?? ''), 2000);
     $quien = $s['nombre'];
 
-    if ($s['estado'] === 'propuesta' && $accion === 'aceptar') {
+    if ($jornadas) {
+        try {
+            if ($s['estado'] === 'propuesta' && in_array($accion, ['aceptar', 'rechazar'], true)) {
+                if (!$revisionSerie || !hash_equals($revisionSerie, (string)($_POST['revision_serie'] ?? ''))) {
+                    throw new DomainException('La propuesta cambió. Revisa las fechas que aparecen en esta página.');
+                }
+                if ($accion === 'aceptar') {
+                    $alternativas = jornadas_validar($propuestas, new DateTimeImmutable('today'));
+                    jornadas_cambiar($pdo, $s, 'aprobada', [], $alternativas);
+                    $horarios = jornadas_texto($alternativas);
+                    historial($id, 'respuesta', "Aceptó las jornadas propuestas:\n{$horarios}" . ($texto ? "\n{$texto}" : ''), $quien);
+                    $st->execute([$id]); $s = $st->fetch();
+                    archivo_enviar_enlace(archivo_para_solicitud($s));
+                    enviar_correo(AVISO_EMAIL, "Solicitud N° {$id}: aceptó las jornadas propuestas",
+                        "Se confirmaron todas las jornadas:\n{$horarios}\n\n" . ($texto ? "Comentario: {$texto}\n\n" : '')
+                        . url_base() . "/socio/solicitud.php?id={$id}\n", $s['email']);
+                    $mensaje = 'Quedaron confirmadas todas las jornadas. Revisa tu correo para ver el kit de difusión y el enlace para tu material.';
+                    $detalleSolicitud = $horarios;
+                } else {
+                    jornadas_cambiar($pdo, $s, 'pendiente');
+                    historial($id, 'respuesta', 'No aceptó las jornadas propuestas.' . ($texto ? "\n{$texto}" : ''), $quien);
+                    enviar_correo(AVISO_EMAIL, "Solicitud N° {$id}: rechazó la propuesta",
+                        "Volvió a pendiente.\n\n" . ($texto ? "Comentario: {$texto}\n\n" : '')
+                        . url_base() . "/socio/solicitud.php?id={$id}\n", $s['email']);
+                    $mensaje = 'Gracias por responder. El equipo revisará la alternativa contigo.';
+                }
+            } elseif ($s['estado'] === 'info' && $accion === 'responder') {
+                if (mb_strlen($texto) < 2) throw new InvalidArgumentException('Escribe tu respuesta.');
+                jornadas_cambiar($pdo, $s, 'pendiente');
+                historial($id, 'respuesta', $texto, $quien);
+                enviar_correo(AVISO_EMAIL, "Solicitud N° {$id}: respondió tu pregunta",
+                    "Respuesta:\n\n{$texto}\n\n" . url_base() . "/socio/solicitud.php?id={$id}\n", $s['email']);
+                $mensaje = 'Gracias, recibimos tu respuesta. Te escribiremos cuando revisemos tu solicitud.';
+            }
+        } catch (DomainException | InvalidArgumentException $e) {
+            $mensaje = $e->getMessage();
+            $tipoMsg = 'error';
+        }
+    } elseif ($s['estado'] === 'propuesta' && $accion === 'aceptar') {
         try {
             // Los índices únicos por bloque impiden aceptar una propuesta que se solape.
             if (horario_ocupado($s['prop_fecha'], $s['prop_bloque'], $id)) throw new PDOException('Horario ocupado', 23000);
@@ -69,6 +112,13 @@ if ($valido && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $st->execute([$id]);
     $s = $st->fetch();
+    if ($jornadas) {
+        $detalleSolicitud = jornadas_texto(jornadas_de($pdo, $s));
+        $propuestas = $s['jornadas_propuestas'] ? json_decode($s['jornadas_propuestas'], true, 512, JSON_THROW_ON_ERROR) : [];
+        $revisionSerie = $propuestas ? hash_hmac('sha256', $s['jornadas_propuestas'], $t) : '';
+    } else {
+        $detalleSolicitud = fecha_txt($s['fecha']) . ', ' . bloque_txt($s['bloque']);
+    }
 }
 
 // Última pregunta del centro (para mostrarla)
@@ -99,20 +149,21 @@ if ($valido && $s['estado'] === 'info') {
     <?php if ($mensaje): ?><div class="<?= $tipoMsg === 'ok' ? 'ok' : 'err' ?>" role="status"><?= e($mensaje) ?></div><?php endif; ?>
 
     <?php if ($s['estado'] === 'propuesta'): ?>
-      <h2>Te proponemos otra fecha</h2>
-      <p>Pediste: <?= e(fecha_txt($s['fecha']) . ', ' . bloque_txt($s['bloque'])) ?>.</p>
-      <div class="cita"><strong>Propuesta del centro:</strong><br><?= e(fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque'])) ?></div>
+      <h2><?= $jornadas ? 'Te proponemos estas jornadas' : 'Te proponemos otra fecha' ?></h2>
+      <p>Pediste: <?= nl2br(e($detalleSolicitud)) ?>.</p>
+      <div class="cita"><strong>Propuesta del centro:</strong><br><?= $jornadas ? e(jornadas_texto($propuestas)) : e(fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque'])) ?></div>
       <form method="post" class="campo">
         <input type="hidden" name="id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="t" value="<?= e($t) ?>">
+        <?php if ($jornadas): ?><input type="hidden" name="revision_serie" value="<?= e($revisionSerie) ?>"><?php endif; ?>
         <label for="tx">Comentario (opcional)</label><textarea id="tx" name="texto" rows="3" maxlength="2000"></textarea>
         <div class="btns" style="margin-top:12px">
-          <button class="btn btn-rojo" name="accion" value="aceptar">Acepto esta fecha</button>
+          <button class="btn btn-rojo" name="accion" value="aceptar"><?= $jornadas ? 'Acepto todas las jornadas' : 'Acepto esta fecha' ?></button>
           <button class="btn btn-borde" name="accion" value="rechazar">No me acomoda</button>
         </div>
       </form>
     <?php elseif ($s['estado'] === 'info'): ?>
       <h2>Necesitamos más información</h2>
-      <p>Sobre tu solicitud para el <?= e(fecha_txt($s['fecha']) . ', ' . bloque_txt($s['bloque'])) ?>:</p>
+      <p>Sobre tu solicitud para el <?= nl2br(e($detalleSolicitud)) ?>:</p>
       <?php if ($pregunta): ?><div class="cita"><?= e($pregunta) ?></div><?php endif; ?>
       <form method="post" class="campo">
         <input type="hidden" name="id" value="<?= (int)$s['id'] ?>"><input type="hidden" name="t" value="<?= e($t) ?>"><input type="hidden" name="accion" value="responder">
@@ -121,7 +172,7 @@ if ($valido && $s['estado'] === 'info') {
       </form>
     <?php else: ?>
       <h2>Estado: <?= e(mb_strtolower(ESTADOS[$s['estado']])) ?></h2>
-      <p><?= e(fecha_txt($s['fecha']) . ', ' . bloque_txt($s['bloque'])) ?>.</p>
+      <p><?= nl2br(e($detalleSolicitud)) ?>.</p>
       <p>No hay nada pendiente de tu parte. Si necesitas algo, responde el último correo que te enviamos.</p>
     <?php endif; ?>
     <a href="../#/" class="btn btn-negro" style="justify-self:start">Volver al sitio</a>

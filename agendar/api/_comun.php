@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 17;
+const ESQUEMA_VERSION = 18;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -378,6 +378,18 @@ function migrar(PDO $pdo): void {
             organizacion VARCHAR(160) NOT NULL DEFAULT '',
             FOREIGN KEY (contenido_id) REFERENCES contenidos(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+    if ($v < 18) {
+        if (!$pdo->query("SHOW COLUMNS FROM agenda_solicitudes LIKE 'jornada_de'")->fetch()) {
+            $pdo->exec("ALTER TABLE agenda_solicitudes
+                ADD COLUMN jornada_de INT UNSIGNED NULL,
+                ADD COLUMN hora_inicio TIME NULL,
+                ADD COLUMN hora_fin TIME NULL,
+                ADD COLUMN jornadas_propuestas TEXT NULL,
+                ADD COLUMN envio_clave CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+                ADD KEY ix_jornada_de (jornada_de),
+                ADD UNIQUE KEY uq_envio_clave (envio_clave)");
+        }
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
