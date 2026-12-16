@@ -1,0 +1,29 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-15-jimmy-fest-miniatura-afiche-800x400.json",
+  "procesada": "2026-12-16T02:27:30+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 223,
+      "url": "https://culturasanbernardo.cl/media/2026/12/65e588d277abc62e.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/65e588d277abc62e-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 22,
+    "tipo": "evento",
+    "slug": "jimmy-fest",
+    "titulo": "Jimmy Fest 6",
+    "estado": "publicado",
+    "fecha": "2026-12-19",
+    "actualizado": "2026-12-16 02:27:32",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+    "url_publica": "https://culturasanbernardo.cl/actividad/jimmy-fest",
+    "http": 200
+  },
+  "ok": true
+}
