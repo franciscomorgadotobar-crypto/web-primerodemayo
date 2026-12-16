@@ -103,7 +103,7 @@ El selector Cambiar sección separa Agenda y próximas actividades de Así fue, 
 Las cabeceras de publicaciones usan `bannerPublicacion`: ruta sin repetir el título, título breve, subtítulo editorial independiente (`datos.subtitulo` en eventos, noticias y educación; `datos.sub` en exposiciones) y fecha cuando existe. Para eventos realizados la ruta indica Así fue y se muestra mes/año en la cabecera; el detalle conserva la fecha exacta. El CSS de detalles es responsivo y no cambia los banners de secciones. No se altera el contenido de artículos existentes automáticamente.
 
 ## Estadísticas web
-`visitas.js` registra vistas de rutas públicas y clics del hub `/enlaces/`; `api/visitas.php` valida origen y agrega contadores diarios en `web_visitas_diarias` (v11). No guarda IP, usuarios ni URL completas. `socio/visitas.php` exige sesión y `puede_ver_visitas()` compara la huella del correo de la cuenta Francisco, sin conceder acceso por rol. El menú usa el mismo permiso. No confundir vistas con visitantes únicos ni clics con solicitudes. La serie comienza al desplegar; no se importa historial de Google.
+`visitas.js` registra vistas de rutas públicas y clics del hub `/enlaces/`; `api/visitas.php` valida origen y agrega contadores diarios en `web_visitas_diarias` (v11). No guarda IP, usuarios ni URL completas. `socio/visitas.php` ofrece solo lectura de tráfico agregado a todos los roles autenticados. La configuración del Home y El Andén conservan su permiso independiente, `puede_configurar_sitio()`. No confundir vistas con visitantes únicos ni clics con solicitudes. La serie comienza al desplegar; no se importa historial de Google.
 
 ## Archivo de actividades: recepción y envío de enlaces
 La vista inicial muestra Todas. La bajada explica recepción privada de afiches, fotos y videos, creación automática al aprobar solicitudes o manual, y diferencia con Agenda/Así fue. Administradores y editores pueden copiar y enviar/reenviar el mismo enlace desde el listado y la ficha (POST con CSRF; solo carpetas abiertas); el correo conserva el kit de difusión. El tutorial incluye la sección Archivo. No se modifica el almacenamiento ni los tokens existentes.
@@ -147,6 +147,6 @@ La miniatura de enlaces de material usa Open Graph genérico (sin datos de carpe
 
 ### Trasbambalinas: Inicio y navegación privada
 
-- `socio/inicio.php` es la entrada autenticada de Trasbambalinas. Inicio, Actividades, Publicaciones, Comunicaciones, Biblioteca y Mi cuenta agrupan los módulos existentes. Mantener enlaces profundos y los mismos controles de sesión, rol, titular y CSRF de cada módulo.
+- La entrada autenticada vuelve a `socio/solicitudes.php` y el menú lateral de «Soy socio» conserva los accesos directos que explica el manual, sin resúmenes ni páginas duplicadas. `socio/inicio.php` redirige los enlaces de la versión anterior y conserva la guía rápida en Ayuda. Mantener enlaces profundos y los mismos controles de sesión, rol, titular y CSRF de cada módulo.
 - Bienvenida breve de tres pasos en Ayuda: solo navegación GET. No llamar el punto de «saltar» del tutorial anterior ni borrar asignaciones. El recorrido largo y el manual siguen disponibles bajo demanda.
 - No duplicar registros, formularios ni copias de material privado en los accesos de Inicio. `php tests/trasbambalinas.test.php` verifica las rutas con usuarios ficticios, sin tocar producción.

@@ -1,8 +1,7 @@
 <?php
 require __DIR__ . '/_base.php';
-$u=requiere_login();
+requiere_login();
 header('Cache-Control: private, no-store');
-if (!puede_ver_visitas()) { http_response_code(403); exit('Acceso no autorizado.'); }
 $dias=(int)($_GET['dias'] ?? 30);
 if (!in_array($dias,[7,14,30,90,180,365],true)) $dias=30;
 $hoy=new DateTimeImmutable('today');

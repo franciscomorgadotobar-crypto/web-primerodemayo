@@ -49,5 +49,7 @@ jobs:
           trap 'cat "$TESTDIR/server.log"; kill $! || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:8837/agendar/ > /dev/null && break; sleep 1; done
           for f in agendar/api/_jornadas.php agendar/api/solicitar.php agendar/api/_comun.php agendar/respuesta.php socio/solicitud.php socio/solicitudes.php; do php -l "$f"; done
+          php -l socio/_base.php
+          php tests/trasbambalinas.test.php
           node --check agendar/agendar.js
           python tests/jornadas-http.py "$TESTDIR/mail.log"
