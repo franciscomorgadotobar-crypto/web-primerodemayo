@@ -381,14 +381,23 @@ function migrar(PDO $pdo): void {
     }
     if ($v < 18) {
         if (!$pdo->query("SHOW COLUMNS FROM agenda_solicitudes LIKE 'jornada_de'")->fetch()) {
-            $pdo->exec("ALTER TABLE agenda_solicitudes
-                ADD COLUMN jornada_de INT UNSIGNED NULL,
-                ADD COLUMN hora_inicio TIME NULL,
-                ADD COLUMN hora_fin TIME NULL,
-                ADD COLUMN jornadas_propuestas TEXT NULL,
-                ADD COLUMN envio_clave CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
-                ADD KEY ix_jornada_de (jornada_de),
-                ADD UNIQUE KEY uq_envio_clave (envio_clave)");
+            try {
+                $pdo->exec("ALTER TABLE agenda_solicitudes
+                    ADD COLUMN jornada_de INT UNSIGNED NULL,
+                    ADD COLUMN hora_inicio TIME NULL,
+                    ADD COLUMN hora_fin TIME NULL,
+                    ADD COLUMN jornadas_propuestas TEXT NULL,
+                    ADD COLUMN envio_clave CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+                    ADD KEY ix_jornada_de (jornada_de),
+                    ADD UNIQUE KEY uq_envio_clave (envio_clave)");
+            } catch (PDOException $e) {
+                // Otro primer acceso pudo completar el mismo ALTER atómico antes que este.
+                if ((int)($e->errorInfo[1] ?? 0) !== 1060) throw $e;
+                foreach (['jornada_de', 'hora_inicio', 'hora_fin', 'jornadas_propuestas', 'envio_clave'] as $columna) {
+                    if (!$pdo->query("SHOW COLUMNS FROM agenda_solicitudes LIKE " . $pdo->quote($columna))->fetch()) throw $e;
+                }
+                if (!$pdo->query("SHOW INDEX FROM agenda_solicitudes WHERE Key_name='uq_envio_clave'")->fetch()) throw $e;
+            }
         }
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
