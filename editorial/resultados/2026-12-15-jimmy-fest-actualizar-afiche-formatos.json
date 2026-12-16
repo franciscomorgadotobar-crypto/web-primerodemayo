@@ -1,0 +1,53 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-15-jimmy-fest-actualizar-afiche-formatos.json",
+  "procesada": "2026-12-16T02:14:36+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 214,
+      "url": "https://culturasanbernardo.cl/media/2026/12/09564cd847af45fb.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/09564cd847af45fb-mini.webp",
+      "http": 201,
+      "formato": "interior"
+    },
+    {
+      "ok": true,
+      "imagen_id": 215,
+      "url": "https://culturasanbernardo.cl/media/2026/12/52fe87ca19937336.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/52fe87ca19937336-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    },
+    {
+      "ok": true,
+      "imagen_id": 216,
+      "url": "https://culturasanbernardo.cl/media/2026/12/9021491396ba95ea.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/9021491396ba95ea-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 217,
+      "url": "https://culturasanbernardo.cl/media/2026/12/6a242b137c146c02.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/6a242b137c146c02-mini.webp",
+      "http": 201,
+      "formato": "franja"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 22,
+    "tipo": "evento",
+    "slug": "jimmy-fest",
+    "titulo": "Jimmy Fest 6",
+    "estado": "publicado",
+    "fecha": "2026-12-19",
+    "actualizado": "2026-12-16 02:14:42",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=22",
+    "url_publica": "https://culturasanbernardo.cl/actividad/jimmy-fest",
+    "http": 200
+  },
+  "ok": true
+}
