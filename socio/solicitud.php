@@ -2,6 +2,7 @@
 /* Ficha de una solicitud: datos, historial y acciones del equipo. */
 require __DIR__ . '/_base.php';
 require_once dirname(__DIR__) . '/agendar/api/_archivo.php';
+require_once dirname(__DIR__) . '/agendar/api/_jornadas.php';
 $u = requiere_login();
 $pdo = db();
 
@@ -14,11 +15,17 @@ $cargar = function () use ($pdo, $id) {
 $s = $cargar();
 if (!$s) { http_response_code(404); cabecera('No encontrada', 'solicitudes'); echo '<div class="note">La solicitud no existe. <a href="solicitudes.php">Volver al listado</a></div>'; pie(); exit; }
 
+if (!empty($s['jornada_de'])) redirigir('solicitud.php?id=' . (int)$s['jornada_de']);
+$jornadas = jornadas_de($pdo, $s);
+$propuestas = $jornadas && $s['jornadas_propuestas'] ? json_decode($s['jornadas_propuestas'], true, 512, JSON_THROW_ON_ERROR) : [];
+$detalleSolicitud = $jornadas ? "\n" . jornadas_texto($jornadas) : fecha_txt($s['fecha']) . ', ' . bloque_txt($s['bloque']);
+
 $firma = "\n\nCentro Cultural Primero de Mayo\n" . url_base() . "\n";
 $saludo = "Hola {$s['nombre']}:\n\n";
 $detalle = fn($f, $b) => fecha_txt($f) . ', ' . bloque_txt($b);
 $correo = fn(string $asunto, string $cuerpo) => enviar_correo($s['email'], $asunto . ' · Centro Cultural Primero de Mayo', $cuerpo, AVISO_EMAIL);
-$cambiarEstado = function (string $nuevo, array $extra = []) use ($pdo, $id) {
+$cambiarEstado = function (string $nuevo, array $extra = []) use ($pdo, $id, $s, $jornadas) {
+    if ($jornadas) { jornadas_cambiar($pdo, $s, $nuevo, $extra); return; }
     $sets = ['estado = ?', 'actualizada = NOW()', 'gestionada = NOW()'];
     $vals = [$nuevo];
     foreach ($extra as $k => $v) { $sets[] = "{$k} = ?"; $vals[] = $v; }
@@ -33,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $msg = limpiar((string)($_POST['mensaje'] ?? ''), 2000);
     $autor = $u['nombre'];
 
+    try {
     if ($accion === 'nota' && puede('notas')) {
         if (mb_strlen($msg) < 2) { aviso('Escribe la nota.', 'error'); }
         else { historial($id, 'nota', $msg, $autor, (int)$u['id']); aviso('Nota interna guardada.'); }
@@ -41,12 +49,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     elseif ($accion === 'aprobar' && $abierta) {
         try {
-            if (horario_ocupado($s['fecha'], $s['bloque'], $id)) throw new PDOException('Horario ocupado', 23000);
+            if (!$jornadas && horario_ocupado($s['fecha'], $s['bloque'], $id)) throw new PDOException('Horario ocupado', 23000);
             $cambiarEstado('aprobada', ['clave_aprobada' => null, 'prop_fecha' => null, 'prop_bloque' => null]);
             historial($id, 'estado', 'Aprobada.' . ($msg ? "\nMensaje a la persona: {$msg}" : ''), $autor, (int)$u['id']);
             // Carpeta para el material de difusión y registro (Manual de difusión): el enlace va en el mismo correo.
             $carpeta = archivo_para_solicitud($s);
-            $correo('Tu solicitud fue aprobada', $saludo . "Tu solicitud N° {$id} fue APROBADA.\n\nFecha y horario: " . $detalle($s['fecha'], $s['bloque'])
+            $correo('Tu solicitud fue aprobada', $saludo . "Tu solicitud N° {$id} fue APROBADA.\n\nFecha y horario: " . $detalleSolicitud
                 . ($msg ? "\n\n{$msg}" : '') . "\n\n" . archivo_kit_texto($carpeta) . "\n\nSi necesitas coordinar detalles, responde este correo." . $firma);
             historial($id, 'estado', 'Se creó la carpeta de material y se envió el kit de difusión.', $autor, (int)$u['id']);
             aviso('Solicitud aprobada: el horario quedó ocupado en la web, se avisó a la persona y se le envió el kit de difusión con su carpeta para subir material.');
@@ -56,7 +64,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    elseif ($accion === 'proponer' && $abierta) {
+    elseif ($accion === 'proponer_jornadas' && $abierta && $jornadas) {
+        try {
+            $alternativas = jornadas_validar($_POST['jornadas'] ?? null, new DateTimeImmutable('today'));
+            if (count($alternativas) !== count($jornadas)) throw new InvalidArgumentException('El número de jornadas debe mantenerse.');
+            if ($cruce = jornadas_cruce($alternativas)) throw new InvalidArgumentException('Horario no disponible: ' . fecha_txt($cruce['fecha']) . '.');
+            $cambiarEstado('propuesta', ['jornadas_propuestas' => json_encode($alternativas, JSON_THROW_ON_ERROR)]);
+            $texto = jornadas_texto($alternativas);
+            historial($id, 'propuesta', "Jornadas alternativas:\n" . $texto . ($msg ? "\n{$msg}" : ''), $autor, (int)$u['id']);
+            $correo('Te proponemos otras jornadas', $saludo . "Para tu solicitud N° {$id}, te proponemos:\n{$texto}\n\n"
+                . ($msg ? "{$msg}\n\n" : '') . "Puedes aceptar o rechazar la propuesta aquí:\n" . enlace_persona($cargar()) . $firma);
+            aviso('Propuesta enviada. Los horarios se reservan solo cuando la persona acepta y siguen disponibles.');
+        } catch (InvalidArgumentException $e) { aviso($e->getMessage(), 'error'); }
+    }
+
+    elseif ($accion === 'proponer' && $abierta && !$jornadas) {
         $pf = fecha_valida((string)($_POST['prop_fecha'] ?? ''));
         $pb = implode(',', bloques_validos($_POST['prop_bloque'] ?? []));
         $hoy = new DateTimeImmutable('today');
@@ -69,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $txt = 'Propuesta: ' . $detalle($pf->format('Y-m-d'), $pb) . ($msg ? "\n{$msg}" : '');
             historial($id, 'propuesta', $txt, $autor, (int)$u['id']);
             $s2 = $cargar();
-            $correo('Te proponemos otra fecha', $saludo . "Recibimos tu solicitud N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . ".\n\n"
+            $correo('Te proponemos otra fecha', $saludo . "Recibimos tu solicitud N° {$id} para el " . $detalleSolicitud . ".\n\n"
                 . "Te proponemos esta alternativa:\n  " . $detalle($pf->format('Y-m-d'), $pb) . "\n\n" . ($msg ? "{$msg}\n\n" : '')
                 . "Para ACEPTAR o RECHAZAR la propuesta abre:\n" . enlace_persona($s2) . "\n\n"
                 . "El horario propuesto se reserva solo cuando lo aceptes y siga disponible." . $firma);
@@ -82,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         else {
             $cambiarEstado('info');
             historial($id, 'mensaje', $msg, $autor, (int)$u['id']);
-            $correo('Necesitamos más información', $saludo . "Sobre tu solicitud N° {$id} (" . $detalle($s['fecha'], $s['bloque']) . "):\n\n{$msg}\n\n"
+            $correo('Necesitamos más información', $saludo . "Sobre tu solicitud N° {$id} (" . $detalleSolicitud . "):\n\n{$msg}\n\n"
                 . "Responde aquí:\n" . enlace_persona($s) . $firma);
             aviso('Pregunta enviada. La solicitud queda «Esperando respuesta».');
         }
@@ -91,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($accion === 'rechazar' && $abierta) {
         $cambiarEstado('rechazada', ['prop_fecha' => null, 'prop_bloque' => null]);
         historial($id, 'estado', 'Rechazada.' . ($msg ? "\nMensaje a la persona: {$msg}" : ''), $autor, (int)$u['id']);
-        $correo('Respuesta a tu solicitud', $saludo . "Lamentablemente no podemos acoger tu solicitud N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . '.'
+        $correo('Respuesta a tu solicitud', $saludo . "Lamentablemente no podemos acoger tu solicitud N° {$id} para el " . $detalleSolicitud . '.'
             . ($msg ? "\n\n{$msg}" : '') . "\n\nPuedes revisar otras fechas disponibles en " . url_base() . "/agendar/" . $firma);
         aviso('Solicitud rechazada y persona avisada.');
     }
@@ -101,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cambiarEstado('cancelada', ['clave_aprobada' => null]);
         historial($id, 'estado', 'Cancelada (horario liberado). ' . ($avisar ? 'Se avisó a la persona.' : 'Sin aviso a la persona.') . ($msg ? "\nMotivo: {$msg}" : ''), $autor, (int)$u['id']);
         if ($avisar) {
-            $correo('Tu reserva fue cancelada', $saludo . "Te informamos que tu reserva N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . ' fue cancelada.'
+            $correo('Tu reserva fue cancelada', $saludo . "Te informamos que tu reserva N° {$id} para el " . $detalleSolicitud . ' fue cancelada.'
                 . ($msg ? "\n\n{$msg}" : '') . "\n\nSi tienes dudas, responde este correo." . $firma);
         }
         aviso('Reserva cancelada: el horario volvió a quedar disponible' . ($avisar ? ' y se avisó a la persona.' : '. No se envió aviso.'));
@@ -112,22 +134,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cambiarEstado('pendiente', ['clave_aprobada' => null]);
         historial($id, 'estado', 'Vuelta a pendiente (antes: ' . mb_strtolower(ESTADOS[$s['estado']]) . '). ' . ($avisar ? 'Se avisó a la persona.' : 'Sin aviso a la persona.') . ($msg ? "\nMotivo: {$msg}" : ''), $autor, (int)$u['id']);
         if ($avisar) {
-            $correo('Estamos revisando de nuevo tu solicitud', $saludo . "Volvimos a revisar tu solicitud N° {$id} para el " . $detalle($s['fecha'], $s['bloque']) . '. Te escribiremos pronto con la respuesta.'
+            $correo('Estamos revisando de nuevo tu solicitud', $saludo . "Volvimos a revisar tu solicitud N° {$id} para el " . $detalleSolicitud . '. Te escribiremos pronto con la respuesta.'
                 . ($msg ? "\n\n{$msg}" : '') . "\n\nSi tienes dudas, responde este correo." . $firma);
         }
         aviso('La solicitud volvió a «Pendiente»: ya puedes aprobarla, proponer otra fecha o pedir información.' . ($avisar ? ' Se avisó a la persona.' : ''));
     }
     else { aviso('Esa acción no está disponible para el estado actual.', 'error'); }
 
+    } catch (DomainException $e) { aviso($e->getMessage(), 'error'); }
     redirigir("solicitud.php?id={$id}");
 }
 
 $hist = $pdo->prepare("SELECT * FROM agenda_historial WHERE solicitud_id = ? ORDER BY creada, id");
 $hist->execute([$id]);
 $hist = $hist->fetchAll();
-$cruces = $pdo->prepare("SELECT id, nombre, estado FROM agenda_solicitudes WHERE fecha = ? AND ((bloque + 0) & ?) <> 0 AND id <> ? AND estado IN ('pendiente','info','propuesta','aprobada')");
-$cruces->execute([$s['fecha'], bloques_mascara($s['bloque']), $id]);
-$cruces = $cruces->fetchAll();
+$buscarCruces = $pdo->prepare("SELECT COALESCE(jornada_de,id) id, nombre, estado FROM agenda_solicitudes WHERE fecha = ? AND ((bloque + 0) & ?) <> 0 AND COALESCE(jornada_de,id) <> ? AND estado IN ('pendiente','info','propuesta','aprobada')");
+$cruces = [];
+foreach ($jornadas ?: [$s] as $j) {
+    $buscarCruces->execute([$j['fecha'], bloques_mascara($j['bloque']), $id]);
+    foreach ($buscarCruces->fetchAll() as $c) $cruces[] = $c + ['fecha' => $j['fecha']];
+}
 $manana = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
 $etiquetaTipo = ['creada' => 'Recibida', 'estado' => 'Cambio de estado', 'nota' => 'Nota', 'mensaje' => 'Pregunta a la persona', 'respuesta' => 'Respuesta de la persona', 'propuesta' => 'Otra fecha propuesta'];
 
@@ -137,8 +163,8 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
 ?>
 <p class="mini"><a href="solicitudes.php">← Volver a solicitudes</a></p>
 <div class="pageHeading">
-  <div><div class="eyebrow">Solicitud N° <?= $id ?></div><h1><?= h(fecha_txt($s['fecha'])) ?></h1>
-  <p class="muted"><?= h(bloque_txt($s['bloque'])) ?> · <?= estado_badge($s['estado']) ?></p></div>
+  <div><div class="eyebrow">Solicitud N° <?= $id ?></div><h1><?= $jornadas ? count($jornadas) . ' jornadas' : h(fecha_txt($s['fecha'])) ?></h1>
+  <p class="muted"><?= $jornadas ? 'Solicitud de varias jornadas' : h(bloque_txt($s['bloque'])) ?> · <?= estado_badge($s['estado']) ?></p></div>
 </div>
 
 <div class="panel" style="margin-bottom:18px">
@@ -168,6 +194,14 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
         <dt>Correo</dt><dd><a href="mailto:<?= h($s['email']) ?>"><?= h($s['email']) ?></a></dd>
         <dt>Teléfono</dt><dd><a href="tel:<?= h(preg_replace('/[^\d+]/', '', $s['telefono'])) ?>"><?= h($s['telefono']) ?></a></dd>
         <dt>Tipo</dt><dd><?= h($s['tipo']) ?></dd>
+        <?php if ($jornadas): ?>
+        <dt>Jornadas solicitadas</dt><dd><ul>
+          <?php foreach ($jornadas as $j): ?><li><?= h(jornadas_texto([$j])) ?> <small>(<?= h(bloque_txt($j['bloque'])) ?>)</small></li><?php endforeach; ?>
+        </ul></dd>
+        <?php endif; ?>
+        <?php if ($propuestas): ?><dt>Propuesta enviada</dt><dd><ul>
+          <?php foreach ($propuestas as $j): ?><li><?= h(jornadas_texto([$j])) ?></li><?php endforeach; ?>
+        </ul></dd><?php endif; ?>
         <dt>Motivo</dt><dd><?= h($s['motivo']) ?></dd>
         <?php if ($s['estado'] === 'propuesta' && $s['prop_fecha']): ?>
         <dt>Propuesta</dt><dd><?= h($detalle($s['prop_fecha'], $s['prop_bloque'])) ?> (esperando respuesta)</dd>
@@ -175,7 +209,7 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
       </dl>
       <?php if ($cruces): ?>
         <div class="note" style="margin-top:14px">⚠ Mismo horario:
-          <?php foreach ($cruces as $c): ?><a href="solicitud.php?id=<?= (int)$c['id'] ?>">N° <?= (int)$c['id'] ?></a> (<?= h($c['nombre']) ?>, <?= h(ESTADOS[$c['estado']]) ?>) <?php endforeach; ?>
+          <?php foreach ($cruces as $c): ?><a href="solicitud.php?id=<?= (int)$c['id'] ?>">N° <?= (int)$c['id'] ?></a> (<?= h(fecha_txt($c['fecha'])) ?> · <?= h($c['nombre']) ?>, <?= h(ESTADOS[$c['estado']]) ?>) <?php endforeach; ?>
         </div>
       <?php endif; ?>
     </div>
@@ -186,9 +220,28 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
       <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="aprobar">
         <label class="label" for="m1">Mensaje para la persona (opcional)</label>
         <textarea class="field" id="m1" name="mensaje" placeholder="Ej.: Te esperamos 15 minutos antes para abrir la sala."></textarea>
-        <button class="btn btnred btnblock" type="submit">Aprobar <?= h(bloque_txt($s['bloque'])) ?> del <?= h(date('d-m-Y', strtotime($s['fecha']))) ?></button>
+        <button class="btn btnred btnblock" type="submit"><?= $jornadas ? 'Aprobar las ' . count($jornadas) . ' jornadas' : 'Aprobar ' . h(bloque_txt($s['bloque'])) . ' del ' . h(date('d-m-Y', strtotime($s['fecha']))) ?></button>
       </form>
     </details>
+    <?php if ($jornadas): ?>
+    <details class="accion">
+      <summary>↻ Proponer fechas u horarios para la serie</summary>
+      <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="proponer_jornadas">
+        <p class="mini muted">Edita las jornadas que necesiten cambios. La persona recibe la serie completa y decide si la acepta.</p>
+        <?php foreach ($propuestas ?: $jornadas as $i => $j): ?>
+        <fieldset>
+          <legend>Jornada <?= $i + 1 ?></legend>
+          <label>Fecha <input class="field" type="date" name="jornadas[<?= $i ?>][fecha]" value="<?= h($j['fecha']) ?>" min="<?= h($manana) ?>" required></label>
+          <label>Desde <input class="field" type="time" name="jornadas[<?= $i ?>][inicio]" value="<?= h(substr($j['inicio'], 0, 5)) ?>" required></label>
+          <label>Hasta <input class="field" type="time" name="jornadas[<?= $i ?>][fin]" value="<?= h(substr($j['fin'], 0, 5)) ?>" required></label>
+        </fieldset>
+        <?php endforeach; ?>
+        <label class="label" for="serieMensaje">Mensaje para la persona (opcional)</label>
+        <textarea class="field" id="serieMensaje" name="mensaje"></textarea>
+        <button class="btn btnblack btnblock" type="submit">Enviar propuesta</button>
+      </form>
+    </details>
+    <?php else: ?>
     <details class="accion">
       <summary>↻ Proponer otra fecha u horario</summary>
       <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="proponer">
@@ -204,6 +257,7 @@ cabecera("Solicitud N° {$id}", 'solicitudes');
         <p class="mini muted">La persona recibe un correo con un enlace para aceptar o rechazar. Si acepta y el horario sigue libre, queda aprobada.</p>
       </form>
     </details>
+    <?php endif; ?>
     <details class="accion">
       <summary>? Pedir más información</summary>
       <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="accion" value="info">

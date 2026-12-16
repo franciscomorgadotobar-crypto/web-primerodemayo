@@ -151,7 +151,7 @@ function cabecera(string $titulo, string $activo = ''): void {
     $u = usuario();
     $aviso = $_SESSION['aviso'] ?? null; unset($_SESSION['aviso']);
     $pend = 0;
-    if ($u) $pend = (int)db()->query("SELECT COUNT(*) FROM agenda_solicitudes WHERE estado IN ('pendiente')")->fetchColumn();
+    if ($u) $pend = (int)db()->query("SELECT COUNT(*) FROM agenda_solicitudes WHERE estado IN ('pendiente') AND jornada_de IS NULL")->fetchColumn();
     $nav = function (string $href, string $txt, string $clave, string $extra = '') use ($activo) {
         $actual = $activo === $clave;
         return '<a class="navitem' . ($actual ? ' active' : '') . '" href="' . h($href) . '"'

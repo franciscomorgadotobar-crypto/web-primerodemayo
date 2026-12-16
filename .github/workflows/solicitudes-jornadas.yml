@@ -1,0 +1,55 @@
+name: Verificar solicitudes de varias jornadas
+on:
+  pull_request:
+    paths:
+      - 'agendar/**'
+      - 'socio/solicitud*.php'
+      - 'tests/jornadas-http.py'
+      - '.github/workflows/solicitudes-jornadas.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  agenda:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_DATABASE: cc1m_test
+          MARIADB_USER: cc1m_test
+          MARIADB_PASSWORD: cc1m_local_fixture
+          MARIADB_ROOT_PASSWORD: cc1m_local_root_fixture
+        ports:
+          - 3387:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+      - name: Probar formulario real con datos sintéticos
+        run: |
+          set -eu
+          export TESTDIR="$(mktemp -d)"
+          mkdir -p "$TESTDIR/public" "$TESTDIR/privado" "$TESTDIR/session"
+          git archive HEAD | tar -x -C "$TESTDIR/public"
+          cat > "$TESTDIR/privado/agenda-config.php" <<'PHP'
+          <?php
+          return ['db_host'=>'127.0.0.1;port=3387','db_name'=>'cc1m_test','db_user'=>'cc1m_test','db_pass'=>'cc1m_local_fixture','url_base'=>'http://127.0.0.1:8837'];
+          PHP
+          printf '#!/bin/sh\ncat >> "$TESTDIR/mail.log"\n' > "$TESTDIR/mail"
+          chmod +x "$TESTDIR/mail"
+          cd "$TESTDIR/public"
+          php -r 'require "agendar/api/_comun.php"; $q=db()->prepare("INSERT INTO socio_usuarios (nombre,email,rol,pass_hash,creado) VALUES (?,?,?,?,NOW())"); foreach (["editor","socio"] as $r) $q->execute(["Cuenta de prueba","$r-fixture@example.invalid",$r,password_hash("Fixture-CC1M2027",PASSWORD_DEFAULT)]);'
+          php -d "session.save_path=$TESTDIR/session" -d "sendmail_path=$TESTDIR/mail" -S 127.0.0.1:8837 > "$TESTDIR/server.log" 2>&1 &
+          trap 'cat "$TESTDIR/server.log"; kill $! || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8837/agendar/ > /dev/null && break; sleep 1; done
+          for f in agendar/api/_jornadas.php agendar/api/solicitar.php agendar/api/_comun.php agendar/respuesta.php socio/solicitud.php socio/solicitudes.php; do php -l "$f"; done
+          php -l socio/_base.php
+          php tests/trasbambalinas.test.php
+          node --check agendar/agendar.js
+          python tests/jornadas-http.py "$TESTDIR/mail.log"

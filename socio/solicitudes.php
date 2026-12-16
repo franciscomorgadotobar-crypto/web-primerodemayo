@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $interna = isset($_POST['interna']) ? 1 : 0;
     try {
         $pdo->beginTransaction();
-        $st = $pdo->prepare("SELECT interna FROM agenda_solicitudes WHERE id=? FOR UPDATE");
+        $st = $pdo->prepare("SELECT interna FROM agenda_solicitudes WHERE id=? AND jornada_de IS NULL FOR UPDATE");
         $st->execute([$id]);
         $anterior = $st->fetchColumn();
         if ($anterior === false) { $pdo->rollBack(); http_response_code(404); exit('Solicitud no encontrada.'); }
@@ -64,8 +64,8 @@ function check_evento_interno(array $s, string $filtro): void {
     <?php
 }
 
-$conteo = $pdo->query("SELECT estado, COUNT(*) n FROM agenda_solicitudes GROUP BY estado")->fetchAll(PDO::FETCH_KEY_PAIR);
-$proximas = (int)$pdo->query("SELECT COUNT(*) FROM agenda_solicitudes WHERE estado = 'aprobada' AND fecha >= CURDATE()")->fetchColumn();
+$conteo = $pdo->query("SELECT estado, COUNT(*) n FROM agenda_solicitudes WHERE jornada_de IS NULL GROUP BY estado")->fetchAll(PDO::FETCH_KEY_PAIR);
+$proximas = (int)$pdo->query("SELECT COUNT(*) FROM agenda_solicitudes s WHERE estado = 'aprobada' AND jornada_de IS NULL AND (fecha >= CURDATE() OR EXISTS (SELECT 1 FROM agenda_solicitudes j WHERE j.jornada_de = s.id AND j.fecha >= CURDATE()))")->fetchColumn();
 
 $where = match ($filtro) {
     'abiertas' => "estado IN ('pendiente','info','propuesta')",
@@ -74,8 +74,9 @@ $where = match ($filtro) {
 };
 $orden = in_array($filtro, ['abiertas', 'pendiente', 'info', 'propuesta', 'aprobada'], true) ? 'fecha ASC, id ASC' : 'id DESC';
 $filas = $pdo->query("SELECT id, fecha, bloque, prop_fecha, prop_bloque, tipo, nombre, estado, creada, interna,
-        (SELECT COUNT(*) FROM agenda_solicitudes s2 WHERE s2.fecha = s.fecha AND ((s2.bloque + 0) & (s.bloque + 0)) <> 0 AND s2.id <> s.id AND s2.estado IN ('pendiente','info','propuesta','aprobada')) AS cruces
-    FROM agenda_solicitudes s WHERE {$where} ORDER BY {$orden} LIMIT 300")->fetchAll();
+        (SELECT COUNT(*) FROM agenda_solicitudes s2 WHERE s2.fecha = s.fecha AND ((s2.bloque + 0) & (s.bloque + 0)) <> 0 AND COALESCE(s2.jornada_de,s2.id) <> s.id AND s2.estado IN ('pendiente','info','propuesta','aprobada')) AS cruces,
+        (SELECT COUNT(*) FROM agenda_solicitudes j WHERE j.jornada_de = s.id) AS jornadas_adicionales
+    FROM agenda_solicitudes s WHERE s.jornada_de IS NULL AND ({$where}) ORDER BY {$orden} LIMIT 300")->fetchAll();
 
 cabecera('Solicitudes de espacios', 'solicitudes');
 ?>
@@ -106,7 +107,7 @@ cabecera('Solicitudes de espacios', 'solicitudes');
   <?php foreach ($filas as $s): ?>
     <tr>
       <td><a class="fila" href="solicitud.php?id=<?= (int)$s['id'] ?>"><?= (int)$s['id'] ?></a></td>
-      <td><a class="fila" href="solicitud.php?id=<?= (int)$s['id'] ?>"><?= h(fecha_txt($s['fecha'])) ?></a><br>
+      <td><a class="fila" href="solicitud.php?id=<?= (int)$s['id'] ?>"><?= h(fecha_txt($s['fecha'])) ?><?php if ($s['jornadas_adicionales']): ?> · <?= (int)$s['jornadas_adicionales'] + 1 ?> jornadas<?php endif; ?></a><br>
         <span class="mini muted"><?= h(bloque_txt($s['bloque'])) ?></span>
         <?php if ($s['estado'] === 'propuesta' && $s['prop_fecha']): ?><br><span class="mini">Propuesta: <?= h(fecha_txt($s['prop_fecha']) . ', ' . bloque_txt($s['prop_bloque'])) ?></span><?php endif; ?>
         <?php if ($s['cruces'] && in_array($s['estado'], ['pendiente','info','propuesta'], true)): ?><br><span class="mini" style="color:#9b5b00">⚠ <?= (int)$s['cruces'] ?> otra(s) para el mismo horario</span><?php endif; ?>
@@ -126,7 +127,7 @@ cabecera('Solicitudes de espacios', 'solicitudes');
     <a href="solicitud.php?id=<?= (int)$s['id'] ?>" style="display:grid;gap:6px;color:inherit;text-decoration:none">
     <div class="sol-ficha-top"><span class="mini muted">#<?= (int)$s['id'] ?> · <?= h($s['tipo']) ?></span><?= estado_badge($s['estado']) ?></div>
     <strong class="sol-ficha-nombre"><?= h($s['nombre']) ?></strong>
-    <div class="sol-ficha-fecha"><?= h(fecha_txt($s['fecha'])) ?></div>
+    <div class="sol-ficha-fecha"><?= h(fecha_txt($s['fecha'])) ?><?php if ($s['jornadas_adicionales']): ?> · <?= (int)$s['jornadas_adicionales'] + 1 ?> jornadas<?php endif; ?></div>
     <div class="sol-ficha-horarios"><?php foreach(explode(' · ',bloque_txt($s['bloque'])) as $horario): ?><span><?= h($horario) ?></span><?php endforeach; ?></div>
     <?php if ($s['estado'] === 'propuesta' && $s['prop_fecha']): ?><div class="sol-ficha-propuesta">Propuesta: <?= h(fecha_txt($s['prop_fecha']).' · '.bloque_txt($s['prop_bloque'])) ?></div><?php endif; ?>
     <?php if ($s['cruces'] && in_array($s['estado'], ['pendiente','info','propuesta'], true)): ?><div class="sol-ficha-cruce">⚠ <?= (int)$s['cruces'] ?> otra(s) para el mismo horario</div><?php endif; ?>
