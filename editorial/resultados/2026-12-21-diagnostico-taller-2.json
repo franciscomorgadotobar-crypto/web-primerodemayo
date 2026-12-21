@@ -1,0 +1,12 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-21-diagnostico-taller-2.json",
+  "procesada": "2026-12-21T21:08:53+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "total": 0,
+    "contenidos": [],
+    "http": 200
+  },
+  "ok": true
+}
