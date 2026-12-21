@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-21-fuentes-educacion-1-ficha.json",
+  "procesada": "2026-12-21T14:29:47+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 46,
+    "tipo": "educacion",
+    "slug": "maiponolipillan-el-cacique-del-valle-del-maipo",
+    "titulo": "Maiponolipillán: el cacique del valle del Maipo",
+    "estado": "publicado",
+    "fecha": null,
+    "actualizado": "2026-12-21 14:29:48",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=46",
+    "url_publica": "https://culturasanbernardo.cl/educacion/maiponolipillan-el-cacique-del-valle-del-maipo",
+    "http": 200
+  },
+  "ok": true
+}
