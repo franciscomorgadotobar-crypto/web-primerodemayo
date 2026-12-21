@@ -18,12 +18,12 @@ try {
     $hoy = date('Y-m-d');
     $salida = ['exposiciones' => [], 'actividades' => [], 'noticias' => [], 'educacion' => []];
     $clave = ['exposicion' => 'exposiciones', 'evento' => 'actividades', 'noticia' => 'noticias', 'educacion' => 'educacion'];
-    $filas = $pdo->query("SELECT tipo, slug, titulo, datos, cuerpo, imagen_id, galeria, publicado, creado FROM contenidos WHERE estado = 'publicado' ORDER BY tipo, CASE WHEN tipo = 'educacion' THEN COALESCE(publicado, creado) END DESC, CASE WHEN tipo = 'educacion' THEN id END DESC, orden, id")->fetchAll();
+    $filas = $pdo->query("SELECT tipo, slug, titulo, datos, cuerpo, imagen_id, galeria, publicado FROM contenidos WHERE estado = 'publicado' ORDER BY tipo, CASE WHEN tipo = 'educacion' THEN COALESCE(publicado, creado) END DESC, CASE WHEN tipo = 'educacion' THEN id END DESC, orden, id")->fetchAll();
     foreach ($filas as $c) {
         $it = (json_decode($c['datos'], true) ?: []);
         $it = ['id' => $c['slug'], 'titulo' => $c['titulo']] + $it;
         if ($c['tipo'] === 'educacion' && empty($it['fecha_publicacion'])) {
-            $it['fecha_publicacion'] = substr((string)($c['publicado'] ?? $c['creado']), 0, 10);
+            $it['fecha_publicacion'] = substr((string)($c['publicado'] ?? ''), 0, 10);
         }
         if ($c['cuerpo'] !== '') $it['cuerpo'] = $c['cuerpo'];
         $interior = $foto($c['imagen_id']);
