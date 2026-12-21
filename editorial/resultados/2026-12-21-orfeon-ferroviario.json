@@ -1,0 +1,36 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-21-orfeon-ferroviario.json",
+  "procesada": "2026-12-21T14:28:47+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 231,
+      "url": "https://culturasanbernardo.cl/media/2026/12/c44ea08052ab9fd3.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/c44ea08052ab9fd3-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 232,
+      "url": "https://culturasanbernardo.cl/media/2026/12/2371180d46c2a767.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/2371180d46c2a767-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "creado",
+    "id": 48,
+    "tipo": "educacion",
+    "slug": "orfeon-ferroviario-maestranza-san-bernardo",
+    "titulo": "El Orfeón Ferroviario de la Maestranza de San Bernardo",
+    "estado": "publicado",
+    "fecha": null,
+    "actualizado": "2026-12-21 14:28:51",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=48",
+    "url_publica": "https://culturasanbernardo.cl/educacion/orfeon-ferroviario-maestranza-san-bernardo",
+    "http": 201
+  },
+  "ok": true
+}
