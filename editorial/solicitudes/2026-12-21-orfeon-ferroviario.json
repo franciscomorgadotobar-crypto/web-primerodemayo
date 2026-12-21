@@ -1,0 +1,23 @@
+{
+  "accion": "guardar",
+  "tipo": "educacion",
+  "slug": "orfeon-ferroviario-maestranza-san-bernardo",
+  "titulo": "El Orfeón Ferroviario de la Maestranza de San Bernardo",
+  "estado": "publicado",
+  "datos": {
+    "tipo": "Patrimonio e historia",
+    "subtitulo": "La banda que llevó la música ferroviaria del taller al teatro, la estación y el hospital.",
+    "desc": "Tres ediciones de La Nación permiten seguir la historia de la banda de la Maestranza y conocer los espacios donde se anunciaron sus presentaciones."
+  },
+  "cuerpo": "[CCPM-FORMATO-1]\n<p><strong>Autor:</strong> Francisco Morgado · <strong>Publicado:</strong> 21 de diciembre de 2026</p>\n<p>En la Maestranza de San Bernardo no solo sonaban las locomotoras. También había una banda: el <strong>Orfeón Ferroviario de la Maestranza</strong>. Los avisos de la época nos permiten seguir su rastro y descubrir otra dimensión de la vida ferroviaria: la música que se compartía fuera del taller.</p>\n<h2>Del Teatro Ferroviario a Estación Mapocho</h2>\n<p>El 6 de octubre de 1934, <em>La Nación</em> anunció la celebración de los <strong>18 años del Orfeón</strong> en el Teatro Ferroviario de San Bernardo. La nota lo identificó como parte de la Segunda Zona de los Ferrocarriles del Estado.</p>\n<p>Dos décadas después, el 7 de octubre de 1955, el mismo diario publicó el programa de su aniversario número 39. Se anunciaba un concierto al mediodía en <strong>Estación Mapocho</strong>, dedicado al personal de la Empresa de los Ferrocarriles del Estado. Para el día siguiente, el programa incluía una visita al hospital de San Bernardo y una retreta, es decir, un concierto de banda al aire libre, en la Maestranza.</p>\n<h2>Una memoria que también se escucha</h2>\n<p>En 1956, al anunciar sus cuarenta años, <em>La Nación</em> situó la fundación del Orfeón el <strong>7 de octubre de 1916</strong>. Los avisos cuentan lo que estaba programado, aunque no permiten confirmar que cada presentación se realizó. Sí muestran algo del alcance de la banda: su programa pasaba por una estación de Santiago, un hospital y el lugar de trabajo de los ferroviarios de San Bernardo.</p>\n<p>La imagen que acompaña esta nota muestra el <strong>Taller de Armaduría en 1943</strong>. No retrata al Orfeón: nos permite conocer uno de los espacios de la Maestranza cuya memoria queremos recuperar en <strong>El Andén</strong>.</p>\n<h2>Fuentes</h2>\n<ul><li>La Nación, 6 de octubre de 1934, p. 11 de la edición digital: 18.º aniversario del Orfeón</li><li>La Nación, 7 de octubre de 1955, p. 12 de la edición digital: programa del 39.º aniversario</li><li>La Nación, 7 de octubre de 1956, p. 12 de la edición digital: 40.º aniversario y fecha de fundación</li><li><a href=\"https://arpa.udp.cl/index.php/diario-la-nacion-2\">Archivo histórico de La Nación, Universidad Diego Portales</a></li><li><a href=\"https://www.memoriachilena.gob.cl/602/w3-article-547024.html\">Crédito de imagen: En Viaje, EFE, n.º 116 (1943), p. 57. Biblioteca Nacional de Chile / Memoria Chilena</a></li></ul>",
+  "imagen": {
+    "url": "https://www.memoriachilena.gob.cl/602/articles-547024_thumbnail.jpg",
+    "alt": "Taller de Armaduría de la Maestranza de San Bernardo, en una lámina de la revista En Viaje de 1943"
+  },
+  "imagenes_formatos": {
+    "portada": {
+      "url": "https://www.memoriachilena.gob.cl/602/articles-547024_thumbnail.thumb_iTwitter.jpg",
+      "alt": "Vista histórica del Taller de Armaduría de San Bernardo, 1943"
+    }
+  }
+}
