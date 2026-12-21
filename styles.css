@@ -449,6 +449,12 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 /* Formato elegido por el editor, independiente de la bajada institucional. */
 .prosa .ccpm-formato strong{color:inherit}
+.autor-educacion{margin-bottom:14px}
+.fuentes-educacion{margin-top:24px;padding-top:16px;border-top:1px solid currentColor;overflow-wrap:anywhere}
+.fuentes-educacion h2{font-size:1.05rem;margin-bottom:8px}
+.fuentes-educacion ul{padding-inline-start:1.25em}
+.fuentes-educacion li+li{margin-top:4px}
+.fuentes-educacion a{text-decoration:underline}
 .ccpm-formato .ccpm-rojo{color:#b3000c!important}
 .ccpm-formato .ccpm-negro{color:#171717!important}
 .ccpm-formato h2,.ccpm-formato h3{margin:1.2em 0 .45em;line-height:1.2}

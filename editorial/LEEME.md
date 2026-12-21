@@ -39,10 +39,12 @@ Reglas:
 | `evento` (Agenda y actividades) | `tipo`* (etiqueta: Concierto, Taller…), `cat`* (`actividades` \| `musica` \| `eventos`), `dia`* (AAAA-MM-DD), `hora` (HH:MM; vacío = «Horario por confirmar»), `horaFin`, `lugar`, `externa` (true/false), `desc`* (resumen de la tarjeta) |
 | `exposicion` | `sub`*, `sala`*, `horario`*, `desde`* (AAAA-MM-DD), `hasta`*, `entrada`*, `desc`*, `destacada` (true/false: portada; solo una) |
 | `noticia` | `fecha`* (AAAA-MM-DD), `bajada`* |
-| `educacion` | `tipo`*, `desc`*, `ruta` (opcional: `#/contacto` o `https://…`) |
+| `educacion` | `tipo`*, `desc`*, `ruta` (opcional: `#/contacto` o `https://…`), `autor`, `fecha_publicacion` (`AAAA-MM-DD`; automática si se omite), `fuente` |
 
 **Actividades externas** (de otras organizaciones, en otro lugar): usa `"externa": true`. Aparecen en la agenda pero **no bloquean** la reserva de espacios del centro.
 Campos que no existen en el gestor son rechazados (422). Las fechas, horas y obligatorios se validan igual que en el panel.
+
+En Educación, `autor` es la firma pública (no el nombre de la cuenta). `fuente` admite una referencia por línea; `Nombre de la fuente | https://…` crea un enlace. El texto sin enlace también es válido. Omitir la fecha usa la primera fecha de publicación registrada.
 
 ## Editar
 
