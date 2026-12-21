@@ -1,0 +1,6 @@
+{
+  "accion": "consultar",
+  "tipo": "evento",
+  "q": "El cuerpo que cuenta",
+  "limite": 10
+}
