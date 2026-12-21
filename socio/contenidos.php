@@ -3,6 +3,7 @@
 require __DIR__ . '/_base.php';
 require __DIR__ . '/_contenidos.php';
 requiere_login();
+header('Cache-Control: private, no-store');
 $pdo = db();
 
 $tipo = (string)($_GET['tipo'] ?? 'evento');
@@ -40,6 +41,76 @@ $conteo = $pdo->prepare("SELECT estado, COUNT(*) FROM contenidos WHERE " . implo
 $conteo->execute($valsConteo);
 $conteo = $conteo->fetchAll(PDO::FETCH_KEY_PAIR);
 
+
+// Una reserva aprobada no es por sí sola una publicación. Mostrar las pendientes
+// de difusión en la Agenda y permitir crear un único borrador vinculado.
+$pendientesDifusion = [];
+if ($tipo === 'evento' && !$asiFue) {
+    require_once dirname(__DIR__) . '/agendar/api/_archivo.php';
+    require_once dirname(__DIR__) . '/agendar/api/_jornadas.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificar_csrf();
+        if (!puede_publicar() || ($_POST['accion'] ?? '') !== 'preparar_publicacion') {
+            http_response_code(403); exit('Acceso no autorizado.');
+        }
+        $sid = (int)($_POST['solicitud_id'] ?? 0);
+        try {
+            $pdo->beginTransaction();
+            $st = $pdo->prepare("SELECT * FROM agenda_solicitudes WHERE id = ? AND jornada_de IS NULL FOR UPDATE");
+            $st->execute([$sid]);
+            $s = $st->fetch();
+            if (!$s || $s['estado'] !== 'aprobada' || !empty($s['interna'])) throw new DomainException('Solo se puede preparar una publicación desde una solicitud aprobada no interna.');
+            $st = $pdo->prepare("SELECT co.id FROM archivo_carpetas a JOIN evento_material em ON em.carpeta_id=a.id JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE a.solicitud_id=? LIMIT 1");
+            $st->execute([$sid]);
+            $cid = (int)$st->fetchColumn();
+            if (!$cid) {
+                $jornadas = jornadas_de($pdo, $s);
+                $futuras = array_values(array_filter($jornadas, fn($j) => $j['fecha'] >= date('Y-m-d')));
+                if (($jornadas && !$futuras) || (!$jornadas && $s['fecha'] < date('Y-m-d'))) throw new DomainException('La solicitud no tiene jornadas futuras.');
+                $j = $futuras[0] ?? null;
+                $fecha = $j['fecha'] ?? $s['fecha'];
+                // No se copian nombre, teléfono, correo ni motivo: pueden contener datos privados.
+                $etiqueta = limpiar((string)$s['tipo'], 60);
+                $titulo = limpiar((string)($_POST['titulo'] ?? ''), 200);
+                if (mb_strlen($titulo) < 3) throw new DomainException('Indica el título público de la actividad.');
+                $datos = ['tipo' => $etiqueta, 'cat' => 'actividades', 'dia' => $fecha,
+                    'hora' => $j ? substr($j['inicio'], 0, 5) : '',
+                    'horaFin' => $j ? substr($j['fin'], 0, 5) : '',
+                    'lugar' => 'Centro Cultural Primero de Mayo', 'desc' => '',
+                    'externa' => false, 'ocultar_asifue' => false];
+                $cuerpo = $jornadas ? "Fechas y horarios:\n" . jornadas_texto($jornadas) : '';
+                $st = $pdo->prepare("SELECT id FROM archivo_carpetas WHERE solicitud_id=? ORDER BY id DESC LIMIT 1");
+                $st->execute([$sid]);
+                $carpetaId = (int)$st->fetchColumn();
+                if (!$carpetaId) $carpetaId = (int)archivo_para_solicitud($s)['id'];
+                $cid = guardar_contenido_editorial($pdo, 'evento', $titulo, $cuerpo, $datos, null, [], 'borrador', usuario());
+                $pdo->prepare("INSERT INTO evento_material (carpeta_id, contenido_id) VALUES (?, ?)")->execute([$carpetaId, $cid]);
+            }
+            $pdo->commit();
+            aviso('Ficha vinculada a la solicitud. Revisa el resumen y las fechas antes de publicar.');
+            redirigir('editar.php?id=' . $cid);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Preparar publicación: ' . $e->getMessage());
+            aviso($e instanceof DomainException ? $e->getMessage() : 'No se pudo preparar la publicación.', 'error');
+            redirigir('contenidos.php?tipo=evento');
+        }
+    }
+    if (in_array($filtro, ['activos','todos'], true)) {
+        $sql = "SELECT s.id,s.tipo,s.motivo,s.fecha,s.hora_inicio,s.hora_fin,s.bloque,
+                (SELECT MIN(j.fecha) FROM agenda_solicitudes j WHERE (j.id=s.id OR j.jornada_de=s.id) AND j.estado='aprobada' AND j.fecha>=?) proxima,
+                (SELECT COUNT(*) FROM agenda_solicitudes j WHERE j.id=s.id OR j.jornada_de=s.id) n
+                FROM agenda_solicitudes s WHERE s.jornada_de IS NULL AND s.estado='aprobada' AND s.interna=0
+                AND NOT EXISTS (SELECT 1 FROM archivo_carpetas a JOIN evento_material em ON em.carpeta_id=a.id JOIN contenidos co ON co.id=em.contenido_id AND co.tipo='evento' WHERE a.solicitud_id=s.id)
+                AND EXISTS (SELECT 1 FROM agenda_solicitudes j WHERE (j.id=s.id OR j.jornada_de=s.id) AND j.estado='aprobada' AND j.fecha>=?)";
+        $params = [date('Y-m-d'), date('Y-m-d')];
+        if ($q !== '') { $sql .= " AND (s.tipo LIKE ? OR s.motivo LIKE ?)"; $params[] = "%{$q}%"; $params[] = "%{$q}%"; }
+        $st = $pdo->prepare($sql . " ORDER BY proxima, s.id LIMIT 500");
+        $st->execute($params);
+        $pendientesDifusion = $st->fetchAll();
+    }
+}
+
 cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
 ?>
 <div class="pageHeading">
@@ -58,8 +129,33 @@ cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
   <input class="field" name="q" value="<?= h($q) ?>" placeholder="Buscar…" style="max-width:220px;padding:6px 10px" aria-label="Buscar">
 </form>
 
+<?php if ($pendientesDifusion): ?>
+  <div class="panel" style="margin-bottom:18px">
+    <h2>Reservas aprobadas sin publicación (<?= count($pendientesDifusion) ?>)</h2>
+    <p class="mini muted">El horario está reservado. Prepara la ficha para que la actividad pueda aparecer en la web. Las solicitudes internas no se incluyen.</p>
+    <div class="tablewrap"><table class="table">
+    <thead><tr><th>Actividad solicitada</th><th>Próxima fecha</th><th>Publicación</th></tr></thead><tbody>
+    <?php foreach ($pendientesDifusion as $s): ?>
+      <tr>
+        <td><a class="fila" href="solicitud.php?id=<?= (int)$s['id'] ?>"><?= h($s['tipo']) ?> · Solicitud N° <?= (int)$s['id'] ?></a>
+          <br><span class="mini muted"><?= h(mb_strimwidth($s['motivo'], 0, 220, '…')) ?></span></td>
+        <td><?= h(date('d-m-Y', strtotime($s['proxima']))) ?><br><span class="mini muted"><?= (int)$s['n'] ?> jornada(s)</span></td>
+        <td><span class="status pendiente">Sin publicación</span>
+        <?php if (puede_publicar()): ?>
+          <form method="post" style="margin-top:8px">
+            <?= campo_csrf() ?><input type="hidden" name="accion" value="preparar_publicacion"><input type="hidden" name="solicitud_id" value="<?= (int)$s['id'] ?>">
+            <label class="mini">Título público <input name="titulo" class="field" required minlength="3" maxlength="200" placeholder="Nombre de la actividad"></label>
+            <button class="btn btnline" type="submit" style="margin-top:6px">Preparar publicación</button>
+          </form>
+        <?php endif; ?></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody></table></div>
+  </div>
+<?php endif; ?>
+
 <?php if (!$filas): ?>
-  <div class="note">No hay contenido en esta vista. <a href="editar.php?tipo=<?= h($tipo . $vistaQuery) ?>">Crear <?= h($mod['singular']) ?></a>.</div>
+  <div class="note"><?= $pendientesDifusion ? 'Todavía no hay fichas editoriales para esta vista.' : 'No hay contenido en esta vista.' ?> <a href="editar.php?tipo=<?= h($tipo . $vistaQuery) ?>">Crear <?= h($mod['singular']) ?></a>.</div>
 <?php else: ?>
 <div class="tablewrap"><table class="table">
 <thead><tr><th style="width:84px">Foto</th><th>Título</th><?php if ($mod['fecha']): ?><th>Fecha</th><?php endif; ?><th>Estado</th><th>Actualizado</th></tr></thead><tbody>

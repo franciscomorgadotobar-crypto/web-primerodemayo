@@ -16,14 +16,23 @@ mkdir($tmp . '/agendar/api', 0700, true);
 mkdir($tmp . '/api', 0700, true);
 $server = null;
 try {
-    foreach (['_base.php', '_panel.php', 'inicio.php', 'index.php', 'visitas.php', 'anden.php', 'secciones.php'] as $archivo) {
+    foreach (['_base.php', '_panel.php', 'inicio.php', 'index.php', 'visitas.php', 'anden.php', 'secciones.php', 'contenidos.php', '_contenidos.php'] as $archivo) {
         copy(dirname(__DIR__) . '/socio/' . $archivo, $tmp . '/socio/' . $archivo);
     }
+    foreach (['_archivo.php','_jornadas.php'] as $archivo) copy(dirname(__DIR__) . '/agendar/api/' . $archivo, $tmp . '/agendar/api/' . $archivo);
     foreach (['_anden.php','_secciones.php'] as $archivo) file_put_contents($tmp . '/api/' . $archivo, '<?php // entorno de prueba');
     file_put_contents($tmp . '/agendar/api/_comun.php', <<<'PHP_COMUN'
 <?php
 class DatosFicticiosPanel implements IteratorAggregate {
-    function prepare(string $sql): self { return $this; }
+    private string $sql = '';
+    function prepare(string $sql): self { $this->sql = $sql; return $this; }
+    function fetchAll(int $mode = 0): array {
+        if (str_contains($this->sql, 'FROM agenda_solicitudes s WHERE')) {
+            if (!str_contains($this->sql, "s.estado='aprobada'") || !str_contains($this->sql,'s.interna=0') || !str_contains($this->sql,'NOT EXISTS')) throw new RuntimeException('Filtro de difusión incompleto');
+            return [['id'=>12,'tipo'=>'Taller','motivo'=>'Taller de prueba <privado>','fecha'=>'2027-01-04','proxima'=>'2027-01-04','n'=>5]];
+        }
+        return [];
+    }
     function execute(array $params): bool { return true; }
     function fetch(): array {
         return ['id'=>1, 'nombre'=>'Prueba <Equipo>', 'email'=>'prueba@example.invalid',
@@ -90,7 +99,7 @@ PHP_RUTA);
     };
     [$code, $login] = $ruta('anon', 'index.php');
     comprobar($code === 200 && str_contains($login, '<h1>Soy socio</h1>') && str_contains($login, 'name="csrf"'), 'Acceso original con CSRF.');
-    foreach (['visitas.php', 'inicio.php?vista=bienvenida'] as $page) {
+    foreach (['visitas.php', 'inicio.php?vista=bienvenida', 'contenidos.php?tipo=evento'] as $page) {
         [$code, $html, $headers] = $ruta('anon', $page);
         comprobar($code === 302 && $html === '' && str_contains($headers, 'Location: ./'), 'Anónimo no recibe contenido privado: '.$page);
     }
@@ -115,6 +124,12 @@ PHP_RUTA);
         }
         foreach (['anden.php','secciones.php'] as $ajuste) comprobar($ruta($rol, $ajuste)[0] === 403, 'El permiso nuevo no se extiende a '.$ajuste);
         comprobar(str_contains($ruta($rol, 'inicio.php?vista=ajustes')[2], 'Location: visitas.php'), 'Compatibilidad sin abrir configuración.');
+        [$code, $agenda, $headers] = $ruta($rol, 'contenidos.php?tipo=evento');
+        comprobar($code === 200 && str_contains($agenda, 'Reservas aprobadas sin publicación (1)') && str_contains($agenda, 'Taller de prueba &lt;privado&gt;') && str_contains($agenda, '5 jornada(s)'), 'Reserva pendiente visible en agenda: '.$rol);
+        comprobar(str_contains($agenda, 'Preparar publicación') === ($rol !== 'socio'), 'Permiso para preparar publicación: '.$rol);
+        comprobar(str_contains($headers, 'Cache-Control: private, no-store'), 'Agenda privada sin caché.');
+        comprobar(!str_contains($ruta($rol, 'contenidos.php?tipo=evento&vista=asi-fue')[1], 'Reservas aprobadas sin publicación'), 'No mezcla aprobadas con Así fue.');
+        comprobar(!str_contains($ruta($rol, 'contenidos.php?tipo=evento&estado=publicado')[1], 'Reservas aprobadas sin publicación'), 'No mezcla reservas con publicados.');
         $s = $ruta($rol, 'portada-prueba.php')[1];
         if (($argv[1] ?? '') === '--exportar-ui') {
             $out = $argv[2] ?? '';
