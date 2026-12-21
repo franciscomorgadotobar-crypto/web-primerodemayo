@@ -407,6 +407,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <?php else: ?>
           <label class="label" for="f_<?= $k ?>"><?= h($label) ?><?= $req ? ' *' : '' ?></label>
           <?php if ($t === 'textarea'): ?><textarea class="field" id="f_<?= $k ?>" name="d[<?= $k ?>]" rows="3"><?= h($v) ?></textarea>
+          <?php if ($tipo === 'educacion' && $k === 'fuente'): ?><p class="muted">Una referencia por línea. Para añadir un enlace, escribe «Nombre de la fuente | https://…».</p><?php endif; ?>
           <?php elseif ($t === 'select'): ?><select class="field" id="f_<?= $k ?>" name="d[<?= $k ?>]"><option value="">Selecciona…</option><?php foreach ($def[3] as $ok => $ot): ?><option value="<?= h($ok) ?>" <?= $ok === $v ? 'selected' : '' ?>><?= h($ot) ?></option><?php endforeach; ?></select>
           <?php else: ?><input class="field" id="f_<?= $k ?>" name="d[<?= $k ?>]" type="<?= $t ?>" value="<?= h($v) ?>"<?= $asiFue && $k === 'dia' ? ' max="' . h(date('Y-m-d', strtotime('-1 day'))) . '" required' : '' ?>><?php endif; ?>
         <?php endif; ?>

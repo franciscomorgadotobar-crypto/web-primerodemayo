@@ -499,12 +499,32 @@
       <section class="seccion"><div class="contenedor detalle-publicacion detalle-sin-meta"><div class="prosa">${fotoDetalle(n)}${botonesCompartir("noticia", n)}<p><strong>${esc(n.bajada)}</strong></p>${parrafos(n.cuerpo)}</div>${galeriaDetalle(n)}</div></section>`;
   }
 
+  function fuentesEducacion(fuente) {
+    if (typeof fuente !== "string") return "";
+    const filas = fuente.split(/\r\n?|\n/).map(linea => linea.trim()).filter(Boolean);
+    if (!filas.length) return "";
+    const items = filas.map(linea => {
+      const sep = linea.lastIndexOf("|");
+      const etiqueta = sep < 0 ? linea : linea.slice(0, sep).trim();
+      const enlace = sep < 0 ? linea : linea.slice(sep + 1).trim();
+      if (/^https?:\/\/[^\s]+$/i.test(enlace)) {
+        try {
+          const url = new URL(enlace);
+          if (url.hostname && !url.username && !url.password) return '<li><a href="' + esc(url.href) + '">' + esc(etiqueta || enlace) + '</a></li>';
+        } catch (_) {}
+      }
+      return '<li>' + esc(linea) + '</li>';
+    });
+    return '<section class="fuentes-educacion"><h2>' + (items.length === 1 ? 'Fuente' : 'Fuentes') + '</h2><ul>' + items.join("") + '</ul></section>';
+  }
+
   function detalleEducacion(id) {
     const e = EDUCACION.find((x) => x.id === id);
     if (!e) return null;
     const externa = e.ruta && e.ruta !== "#/educacion" && /^(#\/[a-z0-9-]*|https?:\/\/)/i.test(e.ruta);
-    return `${bannerPublicacion(e.titulo, e.subtitulo || e.tipo, "f-via", '<a href="#/educacion">Educación</a>')}
-      <section class="seccion"><div class="contenedor detalle-publicacion detalle-sin-meta"><div class="prosa">${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div>${galeriaDetalle(e)}</div></section>`;
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(e.fecha_publicacion || "") ? fmt(d(e.fecha_publicacion)) : "";
+    return `${bannerPublicacion(e.titulo, e.subtitulo || e.tipo, "f-via", '<a href="#/educacion">Educación</a>', fecha)}
+      <section class="seccion"><div class="contenedor detalle-publicacion detalle-sin-meta"><div class="prosa">${e.autor ? `<p class="autor-educacion"><strong>Autor:</strong> ${esc(e.autor)}</p>` : ""}${fotoDetalle(e)}${botonesCompartir("educacion", e)}<p><strong>${esc(e.desc || "")}</strong></p>${parrafos(e.cuerpo)}${fuentesEducacion(e.fuente)}${externa ? `<p><a class="btn btn-borde" href="${esc(e.ruta)}">Más información</a></p>` : ""}</div>${galeriaDetalle(e)}</div></section>`;
   }
 
   // ---------- Router ----------

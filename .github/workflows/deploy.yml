@@ -41,7 +41,7 @@ jobs:
           node --check socio/editor-formato.js
           node --check app.js
           node --check el-anden.js
-          node --test tests/hero.test.cjs
+          node --test tests/hero.test.cjs tests/educacion.test.cjs
           php -l api/_secciones.php
           php -l api/_anden.php
           php -l api/anden-audio.php
