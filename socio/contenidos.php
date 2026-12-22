@@ -18,6 +18,7 @@ if ($asiFue) {
 }
 $filtro = (string)($_GET['estado'] ?? 'activos');
 $filtros = ['activos' => 'Activos', 'publicado' => 'Publicados', 'revision' => 'En revisión', 'borrador' => 'Borradores', 'archivado' => 'Archivados', 'todos' => 'Todos'];
+if (puede_publicar()) $filtros['papelera']='Papelera';
 if (!isset($filtros[$filtro])) $filtro = 'activos';
 $q = trim((string)($_GET['q'] ?? ''));
 
@@ -29,10 +30,12 @@ if ($tipo === 'evento') {
     $where[] = $asiFue ? "({$dia} <> '' AND {$dia} < ?)" : "({$dia} = '' OR {$dia} >= ?)";
     $vals[] = date('Y-m-d');
 }
-$whereConteo = $where;
+$whereConteo = array_merge($where,['eliminado_en IS NULL']);
 $valsConteo = $vals;
+if ($filtro === 'papelera') $where[]='eliminado_en IS NOT NULL';
+else $where[]='eliminado_en IS NULL';
 if ($filtro === 'activos') $where[] = "estado <> 'archivado'";
-elseif ($filtro !== 'todos') { $where[] = 'estado = ?'; $vals[] = $filtro; }
+elseif (!in_array($filtro,['todos','papelera'],true)) { $where[] = 'estado = ?'; $vals[] = $filtro; }
 if ($q !== '') { $where[] = '(titulo LIKE ? OR datos LIKE ?)'; $vals[] = "%{$q}%"; $vals[] = "%{$q}%"; }
 $st = $pdo->prepare("SELECT * FROM contenidos WHERE " . implode(' AND ', $where) . " ORDER BY FIELD(estado,'revision','borrador','publicado','archivado'), {$mod['orden']}, id DESC LIMIT 500");
 $st->execute($vals);
@@ -111,6 +114,8 @@ if ($tipo === 'evento' && !$asiFue) {
     }
 }
 
+$qCopias=$pdo->prepare("SELECT token,campos,actualizado,contenido_id FROM contenido_autoguardados WHERE usuario_id=? AND tipo=? AND consumido=0 ORDER BY actualizado DESC LIMIT 50");
+$qCopias->execute([usuario()['id'],$tipo]); $copias=$qCopias->fetchAll();
 cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
 ?>
 <div class="pageHeading">
@@ -129,6 +134,16 @@ cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
   <input class="field" name="q" value="<?= h($q) ?>" placeholder="Buscar…" style="max-width:220px;padding:6px 10px" aria-label="Buscar">
 </form>
 
+<div class="panel" id="copias" style="margin-bottom:16px">
+  <h2>Mis copias recuperables</h2>
+  <?php if (!$copias): ?><p class="mini muted">No tienes cambios respaldados pendientes en esta sección.</p><?php endif; ?>
+  <?php foreach ($copias as $copia): $p=json_decode($copia['campos'],true) ?: []; ?>
+  <div style="padding:8px 0;border-bottom:1px solid #eee"><strong><?= h(($p['titulo'] ?? '') ?: 'Sin título') ?></strong>
+    <span class="mini muted"> · <?= h(date('d-m-Y H:i',strtotime($copia['actualizado']))) ?></span>
+    <a class="btn btnline" href="editar.php?recuperar=<?= h($copia['token']) ?>" onclick="return confirm('¿Abrir la copia para revisión? No se publicará nada.')">Recuperar</a></div>
+  <?php endforeach; ?>
+</div>
+<?php if ($filtro==='papelera'): ?><p class="note">Las publicaciones de la papelera no aparecen en el sitio. Abre una para recuperarla como borrador.</p><?php endif; ?>
 <?php if ($pendientesDifusion): ?>
   <div class="panel" style="margin-bottom:18px">
     <h2>Reservas aprobadas sin publicación (<?= count($pendientesDifusion) ?>)</h2>
@@ -165,7 +180,7 @@ cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
   <td><a class="fila" href="editar.php?id=<?= (int)$c['id'] ?><?= h($vistaQuery) ?>"><?= h($c['titulo']) ?></a>
     <br><span class="mini muted"><?= h($d['tipo'] ?? $d['sub'] ?? $d['bajada'] ?? '') ?></span></td>
   <?php if ($mod['fecha']): ?><td class="mini"><?= !empty($d[$mod['fecha']]) ? h(date('d-m-Y', strtotime($d[$mod['fecha']]))) : '—' ?><?= $tipo === 'exposicion' && !empty($d['hasta']) ? '<br>al ' . h(date('d-m-Y', strtotime($d['hasta']))) : '' ?></td><?php endif; ?>
-  <td><?= badge_contenido($c['estado']) ?><?= !empty($d['destacada']) ? ' <span class="status info">Portada</span>' : '' ?><?php if ($asiFue && $c['estado'] === 'publicado'): ?><br><span class="mini muted"><?= !empty($d['ocultar_asifue']) ? 'Fuera de portada' : 'Disponible en portada' ?></span><?php endif; ?></td>
+  <td><?= $filtro==='papelera' ? '<span class="status cancelada">En papelera</span>' : badge_contenido($c['estado']) ?><?= !empty($d['destacada']) ? ' <span class="status info">Portada</span>' : '' ?><?php if ($asiFue && $c['estado'] === 'publicado'): ?><br><span class="mini muted"><?= !empty($d['ocultar_asifue']) ? 'Fuera de portada' : 'Disponible en portada' ?></span><?php endif; ?></td>
   <td class="mini muted"><?= h(date('d-m-Y H:i', strtotime($c['actualizado']))) ?></td>
 </tr>
 <?php endforeach; ?>
