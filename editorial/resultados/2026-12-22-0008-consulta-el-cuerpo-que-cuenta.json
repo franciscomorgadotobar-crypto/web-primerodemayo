@@ -1,0 +1,24 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-22-0008-consulta-el-cuerpo-que-cuenta.json",
+  "procesada": "2026-12-22T03:08:20+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "total": 1,
+    "contenidos": [
+      {
+        "id": 50,
+        "tipo": "evento",
+        "slug": "taller-de-teatro-el-cuerpo-que-cuenta",
+        "titulo": "Taller de teatro - El Cuerpo que cuenta",
+        "estado": "borrador",
+        "fecha": "2027-01-04",
+        "actualizado": "2026-12-22 03:04:06",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=50",
+        "url_publica": null
+      }
+    ],
+    "http": 200
+  },
+  "ok": true
+}
