@@ -1,0 +1,52 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-22-0013-reintento-completar-el-cuerpo-que-cuenta.json",
+  "procesada": "2026-12-22T03:12:19+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 238,
+      "url": "https://culturasanbernardo.cl/media/2026/12/1e1b1a588c895523.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/1e1b1a588c895523-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 239,
+      "url": "https://culturasanbernardo.cl/media/2026/12/862d47c2e423d5f4.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/862d47c2e423d5f4-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 240,
+      "url": "https://culturasanbernardo.cl/media/2026/12/3548081dc5389328.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/3548081dc5389328-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    },
+    {
+      "ok": true,
+      "imagen_id": 241,
+      "url": "https://culturasanbernardo.cl/media/2026/12/40aa1f22bc504324.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/40aa1f22bc504324-mini.webp",
+      "http": 201,
+      "formato": "franja"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 50,
+    "tipo": "evento",
+    "slug": "taller-de-teatro-el-cuerpo-que-cuenta",
+    "titulo": "Taller de teatro - El cuerpo que cuenta",
+    "estado": "borrador",
+    "fecha": "2027-01-04",
+    "actualizado": "2026-12-22 03:12:24",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=50",
+    "url_publica": null,
+    "http": 200
+  },
+  "ok": true
+}
