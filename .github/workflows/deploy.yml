@@ -52,6 +52,7 @@ jobs:
           php -l socio/_recuperacion.php
           php -l socio/autoguardado.php
           node --check socio/autoguardado.js
+          node --check socio/autoguardado-lista.js
           php -l socio/material-pdf.php
           php -l socio/_material_pdf.php
           php tests/material-pdf.test.php
