@@ -1,0 +1,42 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-22-0012-verificar-taller-cuerpo.json",
+  "procesada": "2026-12-22T03:11:46+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "contenido": {
+      "id": 50,
+      "tipo": "evento",
+      "slug": "taller-de-teatro-el-cuerpo-que-cuenta",
+      "titulo": "Taller de teatro - El Cuerpo que cuenta",
+      "estado": "borrador",
+      "fecha": "2027-01-04",
+      "actualizado": "2026-12-22 03:04:06",
+      "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=50",
+      "url_publica": null,
+      "datos": {
+        "subtitulo": "",
+        "tipo": "Taller o clase",
+        "cat": "actividades",
+        "dia": "2027-01-04",
+        "hora": "19:00",
+        "horaFin": "21:00",
+        "externa": false,
+        "ocultar_asifue": false,
+        "lugar": "Centro Cultural Primero de Mayo",
+        "desc": "",
+        "miniatura_id": null,
+        "portada_id": null,
+        "franja_id": null,
+        "franja_x": 50,
+        "franja_y": 50,
+        "portada_fotos": []
+      },
+      "cuerpo": "Fechas y horarios:\r\nlunes 4 de enero de 2027, 19:00 a 21:00 h\r\nlunes 11 de enero de 2027, 19:00 a 21:00 h\r\nlunes 18 de enero de 2027, 19:00 a 21:00 h\r\nlunes 25 de enero de 2027, 19:00 a 21:00 h\r\nlunes 1 de febrero de 2027, 19:00 a 21:00 h\r\nlunes 8 de febrero de 2027, 19:00 a 21:00 h\r\nlunes 15 de febrero de 2027, 19:00 a 21:00 h\r\nlunes 22 de febrero de 2027, 19:00 a 21:00 h",
+      "imagen_id": null,
+      "galeria": []
+    },
+    "http": 200
+  },
+  "ok": true
+}
