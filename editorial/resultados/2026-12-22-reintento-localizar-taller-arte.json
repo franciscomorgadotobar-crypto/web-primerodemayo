@@ -1,0 +1,101 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-22-reintento-localizar-taller-arte.json",
+  "procesada": "2026-12-22T03:25:47+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "total": 8,
+    "contenidos": [
+      {
+        "id": 50,
+        "tipo": "evento",
+        "slug": "taller-de-teatro-el-cuerpo-que-cuenta",
+        "titulo": "Taller de teatro - El cuerpo que cuenta",
+        "estado": "publicado",
+        "fecha": "2027-01-04",
+        "actualizado": "2026-12-22 03:15:38",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=50",
+        "url_publica": "https://culturasanbernardo.cl/actividad/taller-de-teatro-el-cuerpo-que-cuenta"
+      },
+      {
+        "id": 49,
+        "tipo": "evento",
+        "slug": "cuentos-que-se-juegan",
+        "titulo": "Taller de teatro infantil - Cuentos que se juegan",
+        "estado": "publicado",
+        "fecha": "2027-01-04",
+        "actualizado": "2026-12-22 02:21:04",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=49",
+        "url_publica": "https://culturasanbernardo.cl/actividad/cuentos-que-se-juegan"
+      },
+      {
+        "id": 48,
+        "tipo": "educacion",
+        "slug": "orfeon-ferroviario-maestranza-san-bernardo",
+        "titulo": "El Orfeón Ferroviario de la Maestranza de San Bernardo",
+        "estado": "publicado",
+        "fecha": null,
+        "actualizado": "2026-12-21 19:55:02",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=48",
+        "url_publica": "https://culturasanbernardo.cl/educacion/orfeon-ferroviario-maestranza-san-bernardo"
+      },
+      {
+        "id": 41,
+        "tipo": "educacion",
+        "slug": "edificios-de-la-maestranza-san-bernardo-monumento-historico",
+        "titulo": "Maestranza de San Bernardo: patrimonio ferroviario y memoria de una ciudad",
+        "estado": "publicado",
+        "fecha": null,
+        "actualizado": "2026-12-21 14:29:50",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=41",
+        "url_publica": "https://culturasanbernardo.cl/educacion/edificios-de-la-maestranza-san-bernardo-monumento-historico"
+      },
+      {
+        "id": 42,
+        "tipo": "evento",
+        "slug": "laboratorio-gestion-cultural-comunitaria-primera-edicion",
+        "titulo": "Primer Laboratorio de Gestión Cultural Comunitaria",
+        "estado": "publicado",
+        "fecha": "2026-03-01",
+        "actualizado": "2026-12-01 11:21:21",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=42",
+        "url_publica": "https://culturasanbernardo.cl/actividad/laboratorio-gestion-cultural-comunitaria-primera-edicion"
+      },
+      {
+        "id": 45,
+        "tipo": "noticia",
+        "slug": "arte-comunidad-y-territorio-2026",
+        "titulo": "Arte, comunidad y territorio: encuentro cultural en la Plaza Ángel Guarello",
+        "estado": "publicado",
+        "fecha": "2026-11-28",
+        "actualizado": "2026-11-28 03:40:30",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=45",
+        "url_publica": "https://culturasanbernardo.cl/noticia/arte-comunidad-y-territorio-2026"
+      },
+      {
+        "id": 8,
+        "tipo": "noticia",
+        "slug": "n2",
+        "titulo": "Convocatoria abierta para talleristas 2027",
+        "estado": "borrador",
+        "fecha": "2026-11-01",
+        "actualizado": "2026-11-24 16:16:53",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=8",
+        "url_publica": null
+      },
+      {
+        "id": 39,
+        "tipo": "evento",
+        "slug": "festival-voz-viva",
+        "titulo": "Festival Voz Viva",
+        "estado": "publicado",
+        "fecha": "2026-03-21",
+        "actualizado": "2026-11-23 15:44:51",
+        "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=39",
+        "url_publica": "https://culturasanbernardo.cl/actividad/festival-voz-viva"
+      }
+    ],
+    "http": 200
+  },
+  "ok": true
+}
