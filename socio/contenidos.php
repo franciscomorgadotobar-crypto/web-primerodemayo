@@ -21,6 +21,18 @@ $filtros = ['activos' => 'Activos', 'publicado' => 'Publicados', 'revision' => '
 if (puede_publicar()) $filtros['papelera']='Papelera';
 if (!isset($filtros[$filtro])) $filtro = 'activos';
 $q = trim((string)($_GET['q'] ?? ''));
+if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['accion'] ?? '')==='descartar_copia') {
+    verificar_csrf();
+    $token=(string)($_POST['token'] ?? '');
+    if (contenido_token_copia($token)) {
+        $pdo->prepare("UPDATE contenido_autoguardados SET consumido=1,campos='{}',medios='[]',actualizado=NOW() WHERE usuario_id=? AND token=?")->execute([usuario()['id'],$token]);
+        $_SESSION['copia_descartada']=$token;
+        aviso('Copia descartada. La publicación guardada no cambió.');
+    }
+    redirigir('contenidos.php?tipo='.$tipo.$vistaQuery.'#copias');
+}
+$descartada=$_SESSION['copia_descartada'] ?? ''; unset($_SESSION['copia_descartada']);
+
 
 $where = ['tipo = ?'];
 $vals = [$tipo];
@@ -134,15 +146,18 @@ cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
   <input class="field" name="q" value="<?= h($q) ?>" placeholder="Buscar…" style="max-width:220px;padding:6px 10px" aria-label="Buscar">
 </form>
 
-<div class="panel" id="copias" style="margin-bottom:16px">
+<div class="panel" id="copias" style="margin-bottom:16px" data-usuario="<?= (int)usuario()['id'] ?>" data-tipo="<?= h($tipo) ?>" data-descartada="<?= h($descartada) ?>">
   <h2>Mis copias recuperables</h2>
   <?php if (!$copias): ?><p class="mini muted">No tienes cambios respaldados pendientes en esta sección.</p><?php endif; ?>
   <?php foreach ($copias as $copia): $p=json_decode($copia['campos'],true) ?: []; ?>
   <div style="padding:8px 0;border-bottom:1px solid #eee"><strong><?= h(($p['titulo'] ?? '') ?: 'Sin título') ?></strong>
     <span class="mini muted"> · <?= h(date('d-m-Y H:i',strtotime($copia['actualizado']))) ?></span>
-    <a class="btn btnline" href="editar.php?recuperar=<?= h($copia['token']) ?>" onclick="return confirm('¿Abrir la copia para revisión? No se publicará nada.')">Recuperar</a></div>
+    <a class="btn btnline" href="editar.php?recuperar=<?= h($copia['token']) ?>" onclick="return confirm('¿Abrir la copia para revisión? No se publicará nada.')">Recuperar</a>
+    <form method="post" style="display:inline" onsubmit="return confirm('¿Descartar únicamente esta copia? La publicación guardada no se modifica.')"><?= campo_csrf() ?><input type="hidden" name="token" value="<?= h($copia['token']) ?>"><button class="btn btnline" name="accion" value="descartar_copia">Descartar copia</button></form></div>
   <?php endforeach; ?>
+  <div id="copiasDispositivo"></div>
 </div>
+<script src="autoguardado-lista.js?v=<?= (int)@filemtime(__DIR__.'/autoguardado-lista.js') ?>"></script>
 <?php if ($filtro==='papelera'): ?><p class="note">Las publicaciones de la papelera no aparecen en el sitio. Abre una para recuperarla como borrador.</p><?php endif; ?>
 <?php if ($pendientesDifusion): ?>
   <div class="panel" style="margin-bottom:18px">
