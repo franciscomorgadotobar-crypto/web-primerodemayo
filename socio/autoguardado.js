@@ -5,8 +5,9 @@
   if (!panel || !form) return;
   const estado=document.getElementById("estadoCopia"), cont=document.getElementById("copiasLocales");
   const val=n=>form.elements.namedItem(n)?.value || "";
-  const token=panel.dataset.token, tipo=val("tipo"), id=val("id"), vista=val("vista");
-  const prefijo="ccpm-copia-v1:"+panel.dataset.usuario+":", clave=prefijo+token;
+  let token=panel.dataset.token;
+  const tipo=val("tipo"), id=val("id"), vista=val("vista"), prefijo="ccpm-copia-v1:"+panel.dataset.usuario+":";
+  let clave=prefijo+token;
   const nombres=new Set(["titulo","cuerpo","imagen_id","miniatura_id","portada_id","franja_id","franja_x","franja_y","galeria","portada_fotos"]);
   function campos() {
     const p={};
@@ -24,7 +25,7 @@
     return new URLSearchParams({csrf:val("csrf"),token:copia.token,tipo:copia.tipo,id:copia.id,vista:copia.vista,campos:JSON.stringify(copia.campos)});
   }
   let anterior=JSON.stringify(campos()), pendiente=null, enviando=false, timer=null, saliendo=false;
-  let respaldado=panel.dataset.recuperada==="1", localOk=false, errorRed=false;
+  let respaldado=panel.dataset.recuperada==="1", localOk=false, errorRed=false, ultimoIntento=0;
   const nuevos=()=>Array.from(form.querySelectorAll('input[type=file]')).some(el=>el.files?.length);
   function mostrar(texto) {
     estado.textContent=texto+(nuevos()?" Hay archivos nuevos pendientes de subir; guarda el formulario para conservarlos.":"");
@@ -41,10 +42,19 @@
   }
   async function enviar() {
     if (!pendiente || enviando || saliendo) return;
-    const copia=pendiente; enviando=true;
+    const copia=pendiente; enviando=true; ultimoIntento=Date.now();
     try {
       const r=await fetch("autoguardado.php",{method:"POST",body:datos(copia),credentials:"same-origin",cache:"no-store"});
       const j=await r.json();
+      if (r.status===409 && pendiente && window.crypto?.getRandomValues) {
+        // La misma copia pudo guardarse desde otra pestaña. No desechar lo escrito aquí.
+        const viejo=token;
+        token=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
+        clave=prefijo+token; form.elements.namedItem("autoguardado_token").value=token;
+        pendiente={...pendiente,token,fecha:Date.now()};
+        if(persistir(pendiente)) borrar(viejo);
+        return;
+      }
       if (!r.ok || !j.ok) throw new Error(String(r.status));
       if (pendiente===copia) {
         pendiente=null; respaldado=true; errorRed=false;
@@ -58,7 +68,7 @@
   form.addEventListener("input",()=>actualizar());
   form.addEventListener("change",()=>{actualizar(); if(nuevos()) mostrar("Archivos nuevos sin subir.");});
   // Algunos selectores de imágenes cambian campos ocultos mediante JS sin disparar input.
-  setInterval(()=>{actualizar(); if(pendiente && errorRed && !enviando) enviar();},2500);
+  setInterval(()=>{actualizar(); if(pendiente && errorRed && !enviando && Date.now()-ultimoIntento>=15000) enviar();},2500);
   window.addEventListener("online",enviar);
   form.addEventListener("submit",e=>{
     if(e.defaultPrevented) return;
