@@ -19,6 +19,28 @@ function og_error(int $codigo): void {
     echo '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $msg . '</title><link rel="stylesheet" href="/styles.css"><main class="contenedor seccion"><h1>' . $msg . '</h1><p><a href="/">Volver al Centro Cultural</a></p></main></html>';
     exit;
 }
+
+// Dos vistas sociales independientes. La cuadrada conserva el afiche completo;
+// la horizontal mantiene la portada del sitio para Twitter/X.
+function og_medio(array $medio, string $url, string $titulo, bool $cuadrado): array {
+    $r = ['url'=>SITIO_PUBLICO . '/img/compartir.jpg','alt'=>NOMBRE_PUBLICO,'mime'=>'image/jpeg',
+          'ancho'=>1200,'alto'=>630,'archivo'=>null,'info'=>null,'lector'=>null,'convertible'=>false,
+          'id'=>0];
+    if (empty($medio['archivo']) || !preg_match('~^[0-9]{4}/[0-9]{2}/[a-f0-9]+\\.(?:webp|jpe?g|png)$~iD', $medio['archivo'])) return $r;
+    $archivo = __DIR__ . '/media/' . $medio['archivo'];
+    $info = is_file($archivo) ? @getimagesize($archivo) : false;
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG,IMAGETYPE_PNG,IMAGETYPE_WEBP], true)) return $r;
+    $funciones = [IMAGETYPE_JPEG=>'imagecreatefromjpeg',IMAGETYPE_PNG=>'imagecreatefrompng',IMAGETYPE_WEBP=>'imagecreatefromwebp'];
+    $lector = $funciones[$info[2]];
+    $convertible = function_exists($lector) && function_exists('imagecreatetruecolor') && function_exists('imagejpeg');
+    $id = (int)$medio['imagen_id'];
+    return ['url'=>$convertible ? $url . '/imagen-' . $id . '.jpg' . ($cuadrado ? '?formato=cuadrado-v1' : '') : SITIO_PUBLICO . '/media/' . $medio['archivo'],
+            'alt'=>og_texto((string)($medio['alt'] ?: $titulo),250),
+            'mime'=>$convertible ? 'image/jpeg' : $info['mime'],
+            'ancho'=>$convertible ? ($cuadrado ? 800 : 1200) : $info[0],
+            'alto'=>$convertible ? ($cuadrado ? 800 : 630) : $info[1],
+            'archivo'=>$archivo,'info'=>$info,'lector'=>$lector,'convertible'=>$convertible,'id'=>$id];
+}
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-cache, must-revalidate');
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
@@ -31,7 +53,7 @@ try {
     $c = $st->fetch();
     if (!$c) og_error(404);
     $datos = json_decode($c['datos'], true) ?: [];
-    // Portada para redes; interior para el detalle sin JavaScript. Ambos con respaldo.
+    // Portada horizontal para redes compatibles; interior para la vista cuadrada y el detalle.
     $interior = $c;
     $stMedio = db()->prepare("SELECT id AS imagen_id, archivo, alt FROM medios WHERE id = ?");
     $buscarMedio = function ($id) use ($stMedio) {
@@ -47,33 +69,27 @@ try {
     $titulo = og_texto($c['titulo'], 200);
     $descripcion = og_texto((string)($datos['bajada'] ?? $datos['desc'] ?? $datos['sub'] ?? $c['cuerpo']), 240);
     if ($descripcion === '') $descripcion = $titulo . ' · ' . NOMBRE_PUBLICO;
-    $imagen = SITIO_PUBLICO . '/img/compartir.jpg';
-    $alt = NOMBRE_PUBLICO; $mime = 'image/jpeg'; $ancho = 1200; $alto = 630;
-    $archivo = null; $info = null; $convertible = false;
-    // Solo archivos reales de la biblioteca; nunca rutas o URLs suministradas por el cliente.
-    if (!empty($c['archivo']) && preg_match('~^[0-9]{4}/[0-9]{2}/[a-f0-9]+\\.(?:webp|jpe?g|png)$~iD', $c['archivo'])) {
-        $archivo = __DIR__ . '/media/' . $c['archivo'];
-        $info = is_file($archivo) ? @getimagesize($archivo) : false;
-        if ($info && in_array($info[2], [IMAGETYPE_JPEG,IMAGETYPE_PNG,IMAGETYPE_WEBP], true)) {
-            $funciones = [IMAGETYPE_JPEG=>'imagecreatefromjpeg',IMAGETYPE_PNG=>'imagecreatefrompng',IMAGETYPE_WEBP=>'imagecreatefromwebp'];
-            $lector = $funciones[$info[2]];
-            $convertible = function_exists($lector) && function_exists('imagecreatetruecolor') && function_exists('imagejpeg');
-            $imagen = $convertible ? $url . '/imagen-' . (int)$c['imagen_id'] . '.jpg' : SITIO_PUBLICO . '/media/' . $c['archivo'];
-            $alt = og_texto((string)($c['alt'] ?: $titulo), 250);
-            [$ancho,$alto,$mime] = $convertible ? [1200,630,'image/jpeg'] : [$info[0],$info[1],$info['mime']];
-        }
-    }
+    // WhatsApp y otros compactos recortan automáticamente una portada 2:1.
+    // La imagen OG primaria es cuadrada y nunca recorta el afiche ni sus textos.
+    $horizontal = og_medio($c, $url, $titulo, false);
+    $social = og_medio($interior, $url, $titulo, true);
+    if (!$social['id']) $social = og_medio($c, $url, $titulo, true);
     if ($imagenPedida !== null) {
-        if (!$convertible || (string)(int)$c['imagen_id'] !== $imagenPedida) og_error(404);
-        $src = @$lector($archivo);
+        $cuadrado = ($_GET['formato'] ?? '') === 'cuadrado-v1';
+        $medio = $cuadrado ? $social : $horizontal;
+        if (!$medio['convertible'] || (string)$medio['id'] !== $imagenPedida) og_error(404);
+        $lector = $medio['lector'];
+        $src = @$lector($medio['archivo']);
         if (!$src) og_error(503);
-        $dst = imagecreatetruecolor(1200,630);
+        $ancho = $medio['ancho']; $alto = $medio['alto'];
+        $info = $medio['info'];
+        $dst = imagecreatetruecolor($ancho,$alto);
         if (!$dst) { imagedestroy($src); og_error(503); }
         imagefill($dst,0,0,imagecolorallocate($dst,245,242,235));
         // Ajuste proporcional, sin cortar texto de afiches.
-        $k = min(1200 / $info[0],630 / $info[1]);
+        $k = min($ancho / $info[0],$alto / $info[1]);
         $w = max(1,(int)round($info[0]*$k)); $h = max(1,(int)round($info[1]*$k));
-        imagecopyresampled($dst,$src,(int)((1200-$w)/2),(int)((630-$h)/2),0,0,$w,$h,$info[0],$info[1]);
+        imagecopyresampled($dst,$src,(int)(($ancho-$w)/2),(int)(($alto-$h)/2),0,0,$w,$h,$info[0],$info[1]);
         header('Content-Type: image/jpeg');
         imagejpeg($dst,null,88);
         imagedestroy($src); imagedestroy($dst);
@@ -84,10 +100,10 @@ try {
     $props = [
         'og:type'=>'article','og:site_name'=>NOMBRE_PUBLICO,'og:locale'=>'es_CL',
         'og:title'=>$titulo,'og:description'=>$descripcion,'og:url'=>$url,
-        'og:image'=>$imagen,'og:image:secure_url'=>$imagen,'og:image:type'=>$mime,
-        'og:image:width'=>(string)$ancho,'og:image:height'=>(string)$alto,'og:image:alt'=>$alt
+        'og:image'=>$social['url'],'og:image:secure_url'=>$social['url'],'og:image:type'=>$social['mime'],
+        'og:image:width'=>(string)$social['ancho'],'og:image:height'=>(string)$social['alto'],'og:image:alt'=>$social['alt']
     ];
-    $names = ['description'=>$descripcion,'twitter:card'=>'summary_large_image','twitter:title'=>$titulo,'twitter:description'=>$descripcion,'twitter:image'=>$imagen,'twitter:image:alt'=>$alt];
+    $names = ['description'=>$descripcion,'twitter:card'=>'summary_large_image','twitter:title'=>$titulo,'twitter:description'=>$descripcion,'twitter:image'=>$horizontal['url'],'twitter:image:alt'=>$horizontal['alt']];
     foreach ($props as $k=>$v) $meta .= '<meta property="' . $k . '" content="' . og_esc($v) . '">' . "\n";
     foreach ($names as $k=>$v) $meta .= '<meta name="' . $k . '" content="' . og_esc($v) . '">' . "\n";
     $html = file_get_contents(__DIR__ . '/index.html');
