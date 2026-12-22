@@ -153,3 +153,7 @@ La miniatura de enlaces de material usa Open Graph genérico (sin datos de carpe
 
 ### Agenda: reservas aprobadas pendientes de difusión
 En Agenda y actividades, la vista Activos/Todos muestra las solicitudes aprobadas no internas con jornadas futuras y sin evento editorial vinculado. No se modifica la reserva ni se publica automáticamente. Un editor/admin puede ingresar el título público y preparar un único borrador vinculado por `evento_material`, con la próxima fecha y el horario de la solicitud y el listado de jornadas en el cuerpo. Revisar y completar el resumen antes de publicar. No copiar contactos ni motivo de la solicitud a la ficha pública. La ficha mantiene el modelo editorial de una fecha; el detalle conserva el listado de jornadas. Las solicitudes internas no son elegibles.
+
+### Recuperación editorial
+- Migración v19: contenido_versiones (instantáneas antes y después de cambios), contenido_autoguardados (copias privadas por usuario y token), eliminado_en/eliminado_por (papelera). No borrar físicamente publicaciones. Restaurar siempre como borrador; conservar ID y vínculos. Las copias no publican ni contienen responsable/correo/CSRF. Los archivos seleccionados desde el dispositivo requieren guardado explícito; se respaldan IDs de imágenes de la biblioteca.
+- La API editorial no lista la papelera. Proteger imágenes utilizadas por versiones y copias. Las ediciones del panel comparan huella de contenido bajo bloqueo para no sobrescribir cambios concurrentes. Pruebas: php tests/recuperacion.test.php en DB desechable de CI.
