@@ -1,0 +1,38 @@
+name: Verificar recuperación editorial
+on:
+  pull_request:
+    paths:
+      - 'socio/**'
+      - 'agendar/api/_comun.php'
+      - 'api/editorial.php'
+      - 'tests/**'
+      - '.github/workflows/recuperacion-tests.yml'
+  workflow_dispatch:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: ccpm
+          MARIADB_USER: ccpm
+          MARIADB_PASSWORD: local
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, gd
+      - name: Sintaxis y pruebas
+        run: |
+          for f in agendar/api/_comun.php api/editorial.php socio/_contenidos.php socio/_recuperacion.php socio/autoguardado.php socio/editar.php socio/contenidos.php; do php -l "$f"; done
+          node --check socio/autoguardado.js
+          node --check socio/editor-formato.js
+          php tests/trasbambalinas.test.php
+          bash tests/editorial-integracion.sh
+          php tests/recuperacion.test.php
