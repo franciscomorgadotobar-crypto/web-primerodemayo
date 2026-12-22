@@ -7,7 +7,7 @@ $u=['id'=>999,'nombre'=>'Prueba recuperación'];
 $pdo=db();
 ok_rec((int)$pdo->query("SELECT v FROM agenda_meta WHERE k='esquema'")->fetchColumn()>=19,'Migración');
 $p=contenido_copia_campos('evento',['titulo'=>'Borrador','cuerpo'=>'Texto','d[tipo]'=>'Taller','d[externa]'=>'1','responsable_email'=>'NO','csrf'=>'NO','imagen_id'=>'4','galeria'=>'8,9']);
-ok_rec(!isset($p['responsable_email'],$p['csrf']) && $p['d[tipo]']==='Taller','Lista blanca de campos');
+ok_rec(!isset($p['responsable_email']) && !isset($p['csrf']) && $p['d[tipo]']==='Taller','Lista blanca de campos');
 ok_rec(contenido_copia_medios($p)===[4,8,9],'IDs de imágenes');
 ok_rec(contenido_token_copia(str_repeat('a',32))&&!contenido_token_copia('otro'),'Token');
 $pdo->beginTransaction();
