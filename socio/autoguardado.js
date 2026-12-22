@@ -95,15 +95,19 @@
     const copias=[];
     for(let i=0;i<localStorage.length;i++) {
       const k=localStorage.key(i);
-      if(!k || !k.startsWith(prefijo) || k===clave) continue;
+      if(!k || !k.startsWith(prefijo)) continue;
       const c=leer(k);
+      if(k===clave) {
+        // Al abrir la copia del servidor, puede haber una escritura local más reciente.
+        if(panel.dataset.recuperada!=="1" || !c || !c.campos || !Object.keys(c.campos).some(n=>c.campos[n]!==campos()[n])) continue;
+      }
       if(c && c.tipo===tipo && String(c.id)===id && (id!=="0" || c.vista===vista) && /^[a-f0-9]{32}$/.test(c.token)) copias.push(c);
     }
     copias.sort((a,b)=>b.fecha-a.fecha);
     for(const c of copias.slice(0,10)) {
       const b=document.createElement("button");
       b.type="button"; b.className="btn btnline";
-      b.textContent="Recuperar copia local · "+(c.campos.titulo||"Sin título")+" · "+new Date(c.fecha).toLocaleString("es-CL");
+      b.textContent=(c.token===token?"Revisar copia de este dispositivo · ":"Recuperar copia local · ")+(c.campos.titulo||"Sin título")+" · "+new Date(c.fecha).toLocaleString("es-CL");
       b.addEventListener("click",async()=>{
         if(!confirm("¿Abrir esta copia para revisar sus cambios? No se publicará nada.")) return;
         actualizar(); if(pendiente) persistir(pendiente);
