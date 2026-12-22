@@ -1,0 +1,52 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-21-2315-completar-cuentos-que-se-juegan.json",
+  "procesada": "2026-12-22T02:14:11+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 234,
+      "url": "https://culturasanbernardo.cl/media/2026/12/1ca36d6826315714.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/1ca36d6826315714-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 235,
+      "url": "https://culturasanbernardo.cl/media/2026/12/8cd5b33acbfa08a0.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/8cd5b33acbfa08a0-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 236,
+      "url": "https://culturasanbernardo.cl/media/2026/12/965685c67cec1455.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/965685c67cec1455-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    },
+    {
+      "ok": true,
+      "imagen_id": 237,
+      "url": "https://culturasanbernardo.cl/media/2026/12/75eb599b463dd88d.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/75eb599b463dd88d-mini.webp",
+      "http": 201,
+      "formato": "franja"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 49,
+    "tipo": "evento",
+    "slug": "cuentos-que-se-juegan",
+    "titulo": "Cuentos que se juegan",
+    "estado": "borrador",
+    "fecha": "2027-01-04",
+    "actualizado": "2026-12-22 02:14:20",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=49",
+    "url_publica": null,
+    "http": 200
+  },
+  "ok": true
+}
