@@ -12,7 +12,10 @@
       if(!k||!k.startsWith(prefijo)) continue;
       try {
         const c=JSON.parse(localStorage.getItem(k));
-        if(c && c.tipo===panel.dataset.tipo && /^[a-f0-9]{32}$/.test(c.token) && !panel.querySelector('a[href="editar.php?recuperar='+c.token+'"]')) copias.push(c);
+        if(c && c.tipo===panel.dataset.tipo && /^[a-f0-9]{32}$/.test(c.token)) {
+          const servidor=panel.querySelector('a[href="editar.php?recuperar='+c.token+'"]');
+          if(!servidor || Number(c.fecha)>Number(servidor.dataset.fecha)) copias.push(c);
+        }
       } catch (_) {}
     }
     for(const c of copias.sort((a,b)=>b.fecha-a.fecha).slice(0,30)){
