@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-22-orfeon-retirar-nota-documental.json",
+  "procesada": "2026-12-22T15:24:22+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 48,
+    "tipo": "educacion",
+    "slug": "orfeon-ferroviario-maestranza-san-bernardo",
+    "titulo": "El Orfeón Ferroviario de la Maestranza de San Bernardo",
+    "estado": "publicado",
+    "fecha": null,
+    "actualizado": "2026-12-22 15:24:23",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=48",
+    "url_publica": "https://culturasanbernardo.cl/educacion/orfeon-ferroviario-maestranza-san-bernardo",
+    "http": 200
+  },
+  "ok": true
+}
