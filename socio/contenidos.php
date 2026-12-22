@@ -126,7 +126,7 @@ if ($tipo === 'evento' && !$asiFue) {
     }
 }
 
-$qCopias=$pdo->prepare("SELECT token,campos,actualizado,contenido_id FROM contenido_autoguardados WHERE usuario_id=? AND tipo=? AND consumido=0 ORDER BY actualizado DESC LIMIT 50");
+$qCopias=$pdo->prepare("SELECT token,campos,actualizado,contenido_id,UNIX_TIMESTAMP(actualizado)*1000 AS fecha_ms FROM contenido_autoguardados WHERE usuario_id=? AND tipo=? AND consumido=0 ORDER BY actualizado DESC LIMIT 50");
 $qCopias->execute([usuario()['id'],$tipo]); $copias=$qCopias->fetchAll();
 cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
 ?>
@@ -152,7 +152,7 @@ cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
   <?php foreach ($copias as $copia): $p=json_decode($copia['campos'],true) ?: []; ?>
   <div style="padding:8px 0;border-bottom:1px solid #eee"><strong><?= h(($p['titulo'] ?? '') ?: 'Sin título') ?></strong>
     <span class="mini muted"> · <?= h(date('d-m-Y H:i',strtotime($copia['actualizado']))) ?></span>
-    <a class="btn btnline" href="editar.php?recuperar=<?= h($copia['token']) ?>" onclick="return confirm('¿Abrir la copia para revisión? No se publicará nada.')">Recuperar</a>
+    <a class="btn btnline" data-fecha="<?= (int)$copia['fecha_ms'] ?>" href="editar.php?recuperar=<?= h($copia['token']) ?>" onclick="return confirm('¿Abrir la copia para revisión? No se publicará nada.')">Recuperar</a>
     <form method="post" style="display:inline" onsubmit="return confirm('¿Descartar únicamente esta copia? La publicación guardada no se modifica.')"><?= campo_csrf() ?><input type="hidden" name="token" value="<?= h($copia['token']) ?>"><button class="btn btnline" name="accion" value="descartar_copia">Descartar copia</button></form></div>
   <?php endforeach; ?>
   <div id="copiasDispositivo"></div>
