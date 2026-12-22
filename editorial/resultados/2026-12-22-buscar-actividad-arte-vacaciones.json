@@ -1,0 +1,6 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-22-buscar-actividad-arte-vacaciones.json",
+  "procesada": "2026-12-22T03:25:05+00:00",
+  "ok": false,
+  "error": "Respuesta no válida de la API (HTTP 000)."
+}
