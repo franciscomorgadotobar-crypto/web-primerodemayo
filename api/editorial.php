@@ -199,14 +199,14 @@ try {
         if ($anterior['estado'] === 'archivado' || ($anterior['estado'] === 'publicado' && !$permitePublicar)) { $pdo->rollBack(); fallo_editorial('Estado protegido.', 403); }
     } else {
         // Duplicados: mismo slug, o mismo título (normalizado) del mismo tipo (y misma fecha si es actividad).
-        $st = $pdo->prepare("SELECT id, slug, titulo, estado, datos FROM contenidos WHERE tipo = ?");
+        $st = $pdo->prepare("SELECT id, slug, titulo, estado, datos, eliminado_en FROM contenidos WHERE tipo = ?");
         $st->execute([$tipo]);
         foreach ($st->fetchAll() as $ex) {
             $mismoTitulo = slug_de($ex['titulo']) === slug_de($titulo);
             $exDia = (json_decode($ex['datos'], true) ?: [])['dia'] ?? null;
             if ($ex['slug'] === $slug || ($mismoTitulo && ($tipo !== 'evento' || $exDia === ($datos['dia'] ?? null)))) {
                 $pdo->rollBack();
-                fallo_editorial('Ya existe un contenido igual. No se duplicó: edítalo con su id.', 409, ['id' => (int)$ex['id'], 'slug' => $ex['slug'], 'estado' => $ex['estado']]);
+                fallo_editorial(!empty($ex['eliminado_en']) ? 'El contenido está en papelera. Recupéralo desde Trasbambalinas.' : 'Ya existe un contenido igual. No se duplicó: edítalo con su id.', 409, ['id' => (int)$ex['id'], 'slug' => $ex['slug'], 'estado' => $ex['estado']]);
             }
         }
         $anterior = null;
