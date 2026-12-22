@@ -1,6 +1,8 @@
 <?php
 /* Definición de los módulos de contenido y funciones de la biblioteca de fotos. */
 
+require_once __DIR__ . '/_recuperacion.php';
+
 const ESTADOS_CONTENIDO = ['borrador' => 'Borrador', 'revision' => 'En revisión', 'publicado' => 'Publicado', 'archivado' => 'Archivado'];
 
 /* Campos de cada módulo. tipo: text | textarea | date | time | select | check */
@@ -155,7 +157,10 @@ function asegurar_htaccess_media(): void {
 function usos_medio(int $id): int {
     $st = db()->prepare("SELECT COUNT(*) FROM contenidos WHERE imagen_id = ? OR JSON_CONTAINS(galeria, ?) OR JSON_CONTAINS(datos, ?, '$.miniatura_id') OR JSON_CONTAINS(datos, ?, '$.portada_id') OR JSON_CONTAINS(datos, ?, '$.franja_id')");
     $st->execute([$id, (string)$id, (string)$id, (string)$id, (string)$id]);
-    return (int)$st->fetchColumn();
+    $n = (int)$st->fetchColumn();
+    $st = db()->prepare("SELECT (SELECT COUNT(*) FROM contenido_versiones WHERE JSON_CONTAINS(medios, ?)) + (SELECT COUNT(*) FROM contenido_autoguardados WHERE consumido=0 AND JSON_CONTAINS(medios, ?))");
+    $st->execute([(string)$id,(string)$id]);
+    return $n + (int)$st->fetchColumn();
 }
 
 /* Motor editorial compartido por Soy socio y la API autenticada. */
@@ -210,12 +215,19 @@ function evento_vinculado_interno(PDO $pdo, int $id): bool {
 }
 
 function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, string $cuerpo, array $nuevos, ?int $imagenId, array $gal, string $destino, array $u, int $id = 0, ?string $slugSolicitado = null): int {
+        if ($id) contenido_versionar($pdo,$id,'Antes de guardar',$u);
         if ($destino === 'publicado' && evento_vinculado_interno($pdo, $id)) {
             throw new DomainException('Esta publicación está vinculada a una solicitud interna. Desmarca Evento interno antes de publicarla.');
         }
-        if ($tipo === 'exposicion' && $nuevos['destacada'] && $destino === 'publicado') {
+        if ($tipo === 'exposicion' && !empty($nuevos['destacada']) && $destino === 'publicado') {
             // Solo una exposición destacada en la portada
-            $pdo->prepare("UPDATE contenidos SET datos = JSON_SET(datos, '$.destacada', false) WHERE tipo = 'exposicion' AND id <> ?")->execute([$id]);
+            $q=$pdo->prepare("SELECT id FROM contenidos WHERE tipo='exposicion' AND id<>? AND eliminado_en IS NULL AND JSON_UNQUOTE(JSON_EXTRACT(datos,'$.destacada'))='true' FOR UPDATE");
+            $q->execute([$id]); $otros=$q->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($otros as $otro) {
+                contenido_versionar($pdo,(int)$otro,'Antes de cambiar portada',$u);
+                $pdo->prepare("UPDATE contenidos SET datos=JSON_SET(datos,'$.destacada',false),actualizado=NOW(),actualizado_por=? WHERE id=?")->execute([$u['id'],$otro]);
+                contenido_versionar($pdo,(int)$otro,'Cambio de portada',$u);
+            }
         }
         if ($tipo === 'evento') {
             // Una edición vía API que no modifica la selección conserva las portadas existentes.
@@ -251,6 +263,7 @@ function guardar_contenido_editorial(PDO $pdo, string $tipo, string $titulo, str
                 ->execute([$tipo, $slug, $titulo, $destino, $json, $cuerpo, $imagenId, $galJson, $orden, $u['id'], $u['id'], (int)($destino === 'publicado')]);
             $id = (int)$pdo->lastInsertId();
         }
+        contenido_versionar($pdo,$id,'Guardado',$u);
         hist_contenido($id, $destino === 'publicado' ? 'publicado' : ($destino === 'revision' ? 'enviado a revisión' : 'guardado como borrador'), '', $u);
     return $id;
 }
@@ -300,18 +313,22 @@ function mover_contenido_editorial(PDO $pdo, array $c, string $nuevoTipo, array 
     if ($st->fetchColumn()) throw new DomainException('Ya existe ese identificador en la sección de destino.');
     $st = $pdo->prepare("SELECT COALESCE(MAX(orden),0)+1 FROM contenidos WHERE tipo = ?");
     $st->execute([$nuevoTipo]); $orden = (int)$st->fetchColumn();
+    contenido_versionar($pdo,$id,'Antes de mover',$actor);
     $pdo->prepare("UPDATE contenidos SET tipo = ?, datos = ?, estado = 'borrador', orden = ?, actualizado = NOW(), actualizado_por = ?, publicado = NULL WHERE id = ?")
         ->execute([$nuevoTipo, json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $orden, $actor['id'], $id]);
     $origen = $vistaOrigen === 'asi-fue' ? 'Así fue' : ($vistaOrigen === 'agenda' ? 'Agenda y próximas actividades' : MODULOS[$c['tipo']]['nombre']);
     $destino = $vistaDestino === 'asi-fue' ? 'Así fue' : ($vistaDestino === 'agenda' ? 'Agenda y próximas actividades' : MODULOS[$nuevoTipo]['nombre']);
+    contenido_versionar($pdo,$id,'Cambio de sección',$actor);
     hist_contenido($id, 'cambio de sección', $origen . ' → ' . $destino, $actor);
     return $id;
 }
 
-/* Borra el registro editorial, no los archivos de la biblioteca ni el registro de auditoría.
+/* Envía a la papelera sin borrar el registro, sus imágenes ni asociaciones.
    No se expone por el token editorial: solo la sesión autorizada del portal. */
 function eliminar_contenido_editorial(PDO $pdo, array $c, array $actor): void {
     $id = (int)$c['id'];
-    hist_contenido($id, 'eliminado', MODULOS[$c['tipo']]['nombre'] . ': ' . $c['titulo'] . ' [' . $c['slug'] . ']', $actor);
-    $pdo->prepare("DELETE FROM contenidos WHERE id = ?")->execute([$id]);
+    contenido_versionar($pdo,$id,'Antes de eliminar',$actor);
+    hist_contenido($id, 'enviado a papelera', MODULOS[$c['tipo']]['nombre'] . ': ' . $c['titulo'] . ' [' . $c['slug'] . ']', $actor);
+    $pdo->prepare("UPDATE contenidos SET estado='archivado',eliminado_en=NOW(),eliminado_por=?,actualizado=NOW(),actualizado_por=? WHERE id=?")->execute([$actor['id'],$actor['id'],$id]);
+    contenido_versionar($pdo,$id,'Papelera',$actor);
 }

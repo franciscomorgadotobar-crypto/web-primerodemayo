@@ -77,15 +77,15 @@ try {
         if (!$_GET) salir_editorial(['ok' => true, 'version' => 2, 'usuario' => $actor['nombre'], 'publicacion_habilitada' => $permitePublicar, 'tipos' => array_keys(MODULOS)], 200);
         $REG['accion'] = 'consultar';
         if (isset($_GET['id'])) {
-            $st = $pdo->prepare("SELECT * FROM contenidos WHERE id = ?"); $st->execute([id_editorial($_GET['id'])]);
+            $st = $pdo->prepare("SELECT * FROM contenidos WHERE id = ? AND eliminado_en IS NULL"); $st->execute([id_editorial($_GET['id'])]);
         } elseif (isset($_GET['slug'])) {
             $tipo = (string)($_GET['tipo'] ?? '');
             if (!isset(MODULOS[$tipo]) || !preg_match('/^[a-z0-9-]{1,80}$/D', (string)$_GET['slug'])) fallo_editorial('Indica tipo y slug válidos.', 422);
             $REG['tipo'] = $tipo;
-            $st = $pdo->prepare("SELECT * FROM contenidos WHERE tipo = ? AND slug = ?"); $st->execute([$tipo, $_GET['slug']]);
+            $st = $pdo->prepare("SELECT * FROM contenidos WHERE tipo = ? AND slug = ? AND eliminado_en IS NULL"); $st->execute([$tipo, $_GET['slug']]);
         } else {
             // Listado: ?tipo=evento&estado=publicado&q=texto&limite=20
-            $w = []; $v = [];
+            $w = ['eliminado_en IS NULL']; $v = [];
             if (isset($_GET['tipo'])) { if (!isset(MODULOS[$_GET['tipo']])) fallo_editorial('Tipo inválido.', 422); $w[] = 'tipo = ?'; $v[] = $_GET['tipo']; $REG['tipo'] = $_GET['tipo']; }
             if (isset($_GET['estado'])) { if (!isset(ESTADOS_CONTENIDO[$_GET['estado']])) fallo_editorial('Estado inválido.', 422); $w[] = 'estado = ?'; $v[] = $_GET['estado']; }
             if (isset($_GET['q']) && trim((string)$_GET['q']) !== '') { $w[] = '(titulo LIKE ? OR datos LIKE ? OR cuerpo LIKE ?)'; $q = '%' . mb_substr(trim((string)$_GET['q']), 0, 80) . '%'; array_push($v, $q, $q, $q); }
@@ -199,14 +199,14 @@ try {
         if ($anterior['estado'] === 'archivado' || ($anterior['estado'] === 'publicado' && !$permitePublicar)) { $pdo->rollBack(); fallo_editorial('Estado protegido.', 403); }
     } else {
         // Duplicados: mismo slug, o mismo título (normalizado) del mismo tipo (y misma fecha si es actividad).
-        $st = $pdo->prepare("SELECT id, slug, titulo, estado, datos FROM contenidos WHERE tipo = ?");
+        $st = $pdo->prepare("SELECT id, slug, titulo, estado, datos, eliminado_en FROM contenidos WHERE tipo = ?");
         $st->execute([$tipo]);
         foreach ($st->fetchAll() as $ex) {
             $mismoTitulo = slug_de($ex['titulo']) === slug_de($titulo);
             $exDia = (json_decode($ex['datos'], true) ?: [])['dia'] ?? null;
             if ($ex['slug'] === $slug || ($mismoTitulo && ($tipo !== 'evento' || $exDia === ($datos['dia'] ?? null)))) {
                 $pdo->rollBack();
-                fallo_editorial('Ya existe un contenido igual. No se duplicó: edítalo con su id.', 409, ['id' => (int)$ex['id'], 'slug' => $ex['slug'], 'estado' => $ex['estado']]);
+                fallo_editorial(!empty($ex['eliminado_en']) ? 'El contenido está en papelera. Recupéralo desde Trasbambalinas.' : 'Ya existe un contenido igual. No se duplicó: edítalo con su id.', 409, ['id' => (int)$ex['id'], 'slug' => $ex['slug'], 'estado' => $ex['estado']]);
             }
         }
         $anterior = null;

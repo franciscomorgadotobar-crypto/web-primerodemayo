@@ -16,7 +16,7 @@ mkdir($tmp . '/agendar/api', 0700, true);
 mkdir($tmp . '/api', 0700, true);
 $server = null;
 try {
-    foreach (['_base.php', '_panel.php', 'inicio.php', 'index.php', 'visitas.php', 'anden.php', 'secciones.php', 'contenidos.php', '_contenidos.php'] as $archivo) {
+    foreach (['_base.php', '_panel.php', 'inicio.php', 'index.php', 'visitas.php', 'anden.php', 'secciones.php', 'contenidos.php', '_contenidos.php', '_recuperacion.php'] as $archivo) {
         copy(dirname(__DIR__) . '/socio/' . $archivo, $tmp . '/socio/' . $archivo);
     }
     foreach (['_archivo.php','_jornadas.php'] as $archivo) copy(dirname(__DIR__) . '/agendar/api/' . $archivo, $tmp . '/agendar/api/' . $archivo);

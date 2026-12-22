@@ -83,7 +83,7 @@
     modificado = true; sync(); estado();
   });
   form.addEventListener("submit", e => {
-    if (["mover","eliminar","despublicar","archivar","restaurar"].includes(e.submitter && e.submitter.value)) return;
+    if ((e.submitter && e.submitter.name === "version_restaurar") || ["mover","eliminar","despublicar","archivar","restaurar"].includes(e.submitter && e.submitter.value)) return;
     if (!sync()) { e.preventDefault(); area.focus(); }
   });
 })();

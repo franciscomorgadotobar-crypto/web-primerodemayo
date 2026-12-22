@@ -5,8 +5,19 @@ require __DIR__ . '/_contenidos.php';
 require_once dirname(__DIR__) . '/agendar/api/_archivo.php';
 $u = requiere_login();
 $pdo = db();
+header('Cache-Control: private, no-store');
+$recuperada = null;
+$tokenRecuperar = (string)($_GET['recuperar'] ?? '');
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && contenido_token_copia($tokenRecuperar)) {
+    $q = $pdo->prepare("SELECT * FROM contenido_autoguardados WHERE usuario_id=? AND token=? AND consumido=0");
+    $q->execute([$u['id'],$tokenRecuperar]); $recuperada = $q->fetch() ?: null;
+    if (!$recuperada) { aviso('La copia ya no está disponible.','error'); redirigir('contenidos.php'); }
+}
+$tokenCopia = $recuperada['token'] ?? (string)($_POST['autoguardado_token'] ?? '');
+if (!contenido_token_copia($tokenCopia)) $tokenCopia = bin2hex(random_bytes(16));
+$tokenLimpiar = $_SESSION['copia_guardada'] ?? ''; unset($_SESSION['copia_guardada']);
 
-$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+$id = (int)($recuperada['contenido_id'] ?? $_GET['id'] ?? $_POST['id'] ?? 0);
 $c = null;
 if ($id) {
     $st = $pdo->prepare("SELECT * FROM contenidos WHERE id = ?");
@@ -14,11 +25,11 @@ if ($id) {
     $c = $st->fetch();
     if (!$c) { aviso('Ese contenido no existe.', 'error'); redirigir('contenidos.php'); }
 }
-$tipo = $c['tipo'] ?? (string)($_GET['tipo'] ?? $_POST['tipo'] ?? 'evento');
+$tipo = $c['tipo'] ?? (string)($recuperada['tipo'] ?? $_GET['tipo'] ?? $_POST['tipo'] ?? 'evento');
 if (!isset(MODULOS[$tipo])) redirigir('contenidos.php');
 $mod = MODULOS[$tipo];
 $datos = $c ? (json_decode($c['datos'], true) ?: []) : [];
-$asiFue = $tipo === 'evento' && (($_GET['vista'] ?? $_POST['vista'] ?? '') === 'asi-fue' || (!empty($datos['dia']) && $datos['dia'] < date('Y-m-d')));
+$asiFue = $tipo === 'evento' && (($recuperada['vista'] ?? $_GET['vista'] ?? $_POST['vista'] ?? '') === 'asi-fue' || (!empty($datos['dia']) && $datos['dia'] < date('Y-m-d')));
 $vistaQuery = $asiFue ? '&vista=asi-fue' : '';
 if ($asiFue) {
     $mod['nombre'] = 'Así fue';
@@ -29,6 +40,34 @@ $galeria = $c ? (json_decode($c['galeria'], true) ?: []) : [];
 $publicado = ($c['estado'] ?? '') === 'publicado';
 $soloLectura = $publicado && !puede_publicar();
 $errores = [];
+$versionActual = $c ? contenido_version_token($c) : '';
+if ($c && !empty($c['eliminado_en'])) {
+    if (!puede_publicar()) { http_response_code(403); exit('Acceso no autorizado.'); }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        verificar_csrf();
+        if (($_POST['accion'] ?? '') !== 'recuperar_papelera') { http_response_code(403); exit('Acción no autorizada.'); }
+        try {
+            $pdo->beginTransaction();
+            $q=$pdo->prepare("SELECT * FROM contenidos WHERE id=? FOR UPDATE"); $q->execute([$id]); $actual=$q->fetch();
+            if (!$actual || empty($actual['eliminado_en'])) throw new DomainException('El contenido ya fue recuperado.');
+            $pdo->prepare("UPDATE contenidos SET estado='borrador',eliminado_en=NULL,eliminado_por=NULL,publicado=NULL,actualizado=NOW(),actualizado_por=? WHERE id=?")->execute([$u['id'],$id]);
+            contenido_versionar($pdo,$id,'Recuperado de papelera',$u);
+            hist_contenido($id,'recuperado de papelera','',$u);
+            $pdo->commit(); aviso('Recuperado como borrador. No se publicó.');
+        } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); aviso('No se pudo recuperar.','error'); }
+        redirigir("editar.php?id={$id}");
+    }
+    cabecera('Papelera',"mod-{$tipo}");
+    ?>
+    <p class="mini"><a href="contenidos.php?tipo=<?= h($tipo.$vistaQuery) ?>&amp;estado=papelera">← Papelera</a></p>
+    <div class="panel"><h1><?= h($c['titulo']) ?></h1><p>En papelera desde <?= h(date('d-m-Y H:i',strtotime($c['eliminado_en']))) ?>. El contenido y sus vínculos se conservan.</p>
+    <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btnred" name="accion" value="recuperar_papelera">Recuperar como borrador</button></form></div>
+    <?php pie(); exit;
+}
+if ($recuperada && !contenido_copia_permitida($c,$id,$recuperada['tipo'],puede_publicar())) {
+    aviso('No tienes permiso para recuperar esta copia en su sección actual.','error'); redirigir('contenidos.php');
+}
+
 
 // Responsable privado del evento. Sin datos propios, rescata solo una relación explícita.
 function responsable_evento(PDO $pdo, int $id, int $carpetaId = 0): array {
@@ -58,7 +97,7 @@ $responsable = $tipo === 'evento' && puede_publicar() ? responsable_evento($pdo,
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verificar_csrf();
-    $accion = (string)($_POST['accion'] ?? 'borrador');
+    $accion = isset($_POST['version_restaurar']) ? 'restaurar_version' : (string)($_POST['accion'] ?? 'borrador');
 
     if ($accion === 'guardar_responsable') {
         if (!$id || !$c || $tipo !== 'evento' || !puede_publicar()) { http_response_code(403); exit('Acceso no autorizado.'); }
@@ -168,12 +207,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $st = $pdo->prepare("SELECT * FROM contenidos WHERE id = ? FOR UPDATE");
             $st->execute([$id]); $actual = $st->fetch();
-            if (!$actual || $actual['actualizado'] !== $c['actualizado'] || $actual['tipo'] !== $c['tipo']) throw new DomainException('El contenido cambió o ya no existe.');
+            if (!$actual || !empty($actual['eliminado_en']) || !hash_equals(contenido_version_token($actual),(string)($_POST['version_edicion'] ?? '')) || $actual['tipo'] !== $c['tipo']) throw new DomainException('El contenido cambió o ya no existe.');
             if ($accion === 'eliminar') {
                 eliminar_contenido_editorial($pdo, $actual, $u);
                 $pdo->commit();
-                aviso('Contenido eliminado definitivamente. Las fotos siguen en la biblioteca.');
-                redirigir("contenidos.php?tipo={$tipo}{$vistaQuery}");
+                aviso('Contenido enviado a la papelera. Se puede recuperar como borrador.');
+                redirigir("contenidos.php?tipo={$tipo}{$vistaQuery}&estado=papelera");
             }
             if ($actual['estado'] === 'archivado') throw new DomainException('Restaura el contenido antes de cambiarlo de sección.');
             $seleccion = (string)($_POST['nuevo_tipo'] ?? '');
@@ -194,13 +233,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Acciones de estado sin edición
-    if ($c && in_array($accion, ['despublicar', 'archivar', 'restaurar'], true)) {
-        if (!puede_publicar()) { aviso('Tu rol no permite cambiar la publicación.', 'error'); redirigir("editar.php?id={$id}"); }
-        $nuevo = ['despublicar' => 'borrador', 'archivar' => 'archivado', 'restaurar' => 'borrador'][$accion];
-        $pdo->prepare("UPDATE contenidos SET estado = ?, actualizado = NOW(), actualizado_por = ? WHERE id = ?")->execute([$nuevo, $u['id'], $id]);
-        hist_contenido($id, $accion);
-        aviso(['despublicar' => 'Retirado del sitio: quedó como borrador.', 'archivar' => 'Archivado: ya no aparece en el sitio.', 'restaurar' => 'Restaurado como borrador.'][$accion]);
+    // Cambios de estado y restauración: se conserva también la versión reemplazada.
+    if ($c && in_array($accion, ['despublicar','archivar','restaurar','restaurar_version'],true)) {
+        if (($accion !== 'restaurar_version' && !puede_publicar()) || $soloLectura) { http_response_code(403); exit('Acceso no autorizado.'); }
+        try {
+            $pdo->beginTransaction();
+            $q=$pdo->prepare("SELECT * FROM contenidos WHERE id=? FOR UPDATE"); $q->execute([$id]); $actual=$q->fetch();
+            if (!$actual || !empty($actual['eliminado_en']) || !hash_equals(contenido_version_token($actual),(string)($_POST['version_edicion'] ?? ''))) throw new DomainException('El contenido cambió. Revisa la versión actual.');
+            if ($actual['estado']==='publicado' && !puede_publicar()) throw new DomainException('Tu rol no permite esta acción.');
+            if ($accion === 'restaurar_version') {
+                contenido_restaurar_version($pdo,$actual,(int)$_POST['version_restaurar'],$u);
+                aviso('Versión restaurada como borrador. No se publicó.');
+            } else {
+                contenido_versionar($pdo,$id,'Antes de cambiar estado',$u);
+                $nuevo = ['despublicar'=>'borrador','archivar'=>'archivado','restaurar'=>'borrador'][$accion];
+                $pdo->prepare("UPDATE contenidos SET estado=?,actualizado=NOW(),actualizado_por=? WHERE id=?")->execute([$nuevo,$u['id'],$id]);
+                contenido_versionar($pdo,$id,'Cambio de estado',$u);
+                hist_contenido($id,$accion);
+                aviso('Estado actualizado.');
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            aviso($e instanceof DomainException ? $e->getMessage() : 'No se pudo completar la operación.','error');
+        }
         redirigir("editar.php?id={$id}");
     }
     if ($soloLectura) { aviso('Este contenido está publicado: solo un editor o administrador puede modificarlo.', 'error'); redirigir("editar.php?id={$id}"); }
@@ -257,14 +313,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($destino === 'publicado' && evento_vinculado_interno($pdo, $id)) {
         $errores[] = 'Esta publicación está vinculada a una solicitud interna. Desmarca Evento interno antes de publicarla.';
     }
+    if (!$errores) {
+        try {
+            $pdo->beginTransaction();
+            if ($id) {
+                $q=$pdo->prepare("SELECT * FROM contenidos WHERE id=? FOR UPDATE"); $q->execute([$id]); $actual=$q->fetch();
+                if (!$actual || !contenido_copia_permitida($actual,$id,$tipo,puede_publicar()) || !hash_equals(contenido_version_token($actual),(string)($_POST['version_edicion'] ?? ''))) {
+                    throw new DomainException('Otra edición cambió la publicación. Tu copia se conserva; vuelve al listado y recupera tus cambios para revisarlos.');
+                }
+            }
+            $nuevoEvento = !$id && $tipo === 'evento' && puede_publicar();
+            $id = guardar_contenido_editorial($pdo, $tipo, $titulo, $cuerpo, $nuevos, $imagenId, $gal, $destino, $u, $id);
+            if ($nuevoEvento && ($responsable['nombre'] !== '' || $responsable['email'] !== '' || $responsable['organizacion'] !== '')) guardar_responsable_evento($pdo,$id,$responsable);
+            contenido_copia_consumir($pdo,(int)$u['id'],$tokenCopia,$tipo);
+            $pdo->commit();
+            $_SESSION['copia_guardada']=$tokenCopia;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            $errores[] = $e instanceof DomainException ? $e->getMessage() : 'No se pudo guardar. Conserva esta página y vuelve a intentarlo.';
+            $id = (int)($_POST['id'] ?? 0);
+            $versionActual = (string)($_POST['version_edicion'] ?? '');
+        }
+    }
     if ($errores) {
         // Conserva lo escrito para corregir
+        $versionActual = (string)($_POST['version_edicion'] ?? '');
         $datos = $nuevos; $galeria = $gal;
         $c = array_merge($c ?? [], ['titulo' => $titulo, 'cuerpo' => $cuerpo, 'imagen_id' => $imagenId, 'estado' => $c['estado'] ?? 'borrador']);
     } else {
-        $nuevoEvento = !$id && $tipo === 'evento' && puede_publicar();
-        $id = guardar_contenido_editorial($pdo, $tipo, $titulo, $cuerpo, $nuevos, $imagenId, $gal, $destino, $u, $id);
-        if ($nuevoEvento && ($responsable['nombre'] !== '' || $responsable['email'] !== '' || $responsable['organizacion'] !== '')) guardar_responsable_evento($pdo,$id,$responsable);
         if ($destino === 'revision') {
             enviar_correo(AVISO_EMAIL, "Contenido para revisar: {$titulo}",
                 "{$u['nombre']} envió a revisión un(a) {$mod['singular']}: «{$titulo}».\n\nRevísalo y publícalo en: " . url_base() . "/socio/editar.php?id={$id}\n");
@@ -278,6 +354,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+if ($recuperada) {
+    $p = contenido_copia_campos($tipo,json_decode($recuperada['campos'],true) ?: []);
+    foreach (MODULOS[$tipo]['campos'] as $k => $def) {
+        $v = $p["d[$k]"] ?? '';
+        $datos[$k] = $def[1] === 'check' ? $v==='1' : $v;
+    }
+    foreach (['miniatura_id','portada_id','franja_id','franja_x','franja_y'] as $k) if (isset($p[$k])) $datos[$k]=(int)$p[$k];
+    $datos['portada_fotos']=array_values(array_filter(array_map('intval',explode(',',$p['portada_fotos'] ?? ''))));
+    $galeria=array_values(array_filter(array_map('intval',explode(',',$p['galeria'] ?? ''))));
+    $c=array_merge($c ?? [],['titulo'=>$p['titulo'] ?? '', 'cuerpo'=>$p['cuerpo'] ?? '', 'imagen_id'=>(int)($p['imagen_id'] ?? 0), 'estado'=>$c['estado'] ?? 'borrador']);
+}
+$versiones=[]; $hayVersionesAnteriores=false;
+$paginaVersiones=max(1,min(10000,(int)($_GET['versiones_pagina'] ?? 1)));
+if ($id && !$soloLectura) {
+    $offset=($paginaVersiones-1)*50;
+    $q=$pdo->prepare("SELECT id,instantanea,accion,autor,creada FROM contenido_versiones WHERE contenido_id=? ORDER BY id DESC LIMIT 51 OFFSET {$offset}");
+    $q->execute([$id]); $versiones=$q->fetchAll();
+    if (count($versiones)>50) { array_pop($versiones); $hayVersionesAnteriores=true; }
+}
 $img = medio((int)($c['imagen_id'] ?? 0));
 $imgMini = medio((int)($datos['miniatura_id'] ?? 0));
 $imgPortada = medio((int)($datos['portada_id'] ?? 0));
@@ -392,8 +487,17 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
   </div>
 </details>
 <?php endif; ?>
+<?php if (!$soloLectura): ?>
+<div class="note" style="margin-bottom:12px" id="recuperacionEditor"
+     data-usuario="<?= (int)$u['id'] ?>" data-token="<?= h($tokenCopia) ?>" data-limpiar="<?= h($tokenLimpiar) ?>" data-recuperada="<?= $recuperada ? '1':'0' ?>" data-reintentar="<?= $errores ? '1':'0' ?>">
+  <strong>Autoguardado</strong> · <span id="estadoCopia" role="status"><?= $recuperada ? 'Copia recuperada. Revisa antes de guardar; no se modificó la publicación.' : 'Los cambios se respaldarán automáticamente.' ?></span>
+  <div class="mini">Los archivos nuevos se conservan al guardar el formulario; las fotos ya cargadas en la biblioteca se incluyen en la copia.</div>
+  <div id="copiasLocales"></div>
+  <a class="mini" href="contenidos.php?tipo=<?= h($tipo.$vistaQuery) ?>#copias">Mis copias recuperables</a>
+</div>
+<?php endif; ?>
 <form method="post" enctype="multipart/form-data" class="detalle" id="formEditar">
-  <?= campo_csrf() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="tipo" value="<?= h($tipo) ?>"><?php if ($asiFue): ?><input type="hidden" name="vista" value="asi-fue"><?php endif; ?>
+  <?= campo_csrf() ?><input type="hidden" name="autoguardado_token" value="<?= h($tokenCopia) ?>"><input type="hidden" name="version_edicion" value="<?= h($versionActual) ?>"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="tipo" value="<?= h($tipo) ?>"><?php if ($asiFue): ?><input type="hidden" name="vista" value="asi-fue"><?php endif; ?>
   <fieldset class="acciones" <?= $soloLectura ? 'disabled' : '' ?> style="border:0;padding:0;margin:0;min-width:0">
     <div class="panel">
       <label class="label" for="titulo">Título *</label>
@@ -566,7 +670,7 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <?php endif; ?>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #eee">
           <?php if ($publicado): ?><button class="btn btnline" name="accion" value="despublicar" formnovalidate onclick="return confirm('¿Retirar del sitio?')">Retirar del sitio</button><?php endif; ?>
-          <button class="btn btnline" name="accion" value="eliminar" formnovalidate style="color:#b00020;border-color:#b00020" onclick="return confirm('¿Eliminar definitivamente esta publicación? No se podrá recuperar. Las fotos permanecerán en la biblioteca.')">Eliminar</button>
+          <button class="btn btnline" name="accion" value="eliminar" formnovalidate style="color:#b00020;border-color:#b00020" onclick="return confirm('¿Enviar a la papelera? Se retirará del sitio y podrá recuperarse como borrador.')">Enviar a papelera</button>
           <?php if ($c['estado'] !== 'archivado'): ?><button class="btn btnline" name="accion" value="archivar" formnovalidate onclick="return confirm('¿Archivar? Dejará de verse en el sitio.')">Archivar</button>
           <?php else: ?><button class="btn btnline" name="accion" value="restaurar" formnovalidate>Restaurar</button><?php endif; ?>
         </div>
@@ -581,6 +685,25 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       </div>
     </div>
 
+    <?php if ($versiones || $paginaVersiones>1): ?>
+    <div class="panel" id="versiones-recuperables">
+      <h3>Versiones recuperables</h3>
+      <p class="mini muted">Restaurar conserva la versión actual en el historial y deja la publicación como borrador<?= $publicado ? ' (se retira del sitio)' : '' ?>.</p>
+      <?php foreach ($versiones as $v): $snap=json_decode($v['instantanea'],true) ?: []; ?>
+      <details style="margin-top:10px;border-bottom:1px solid #ddd;padding-bottom:8px">
+        <summary><?= h(date('d-m-Y H:i',strtotime($v['creada']))) ?> · <?= h($v['autor'].' · '.$v['accion']) ?></summary>
+        <p><strong><?= h($snap['titulo'] ?? '') ?></strong></p><div class="mini" style="white-space:pre-wrap;max-height:200px;overflow:auto"><?= h($snap['cuerpo'] ?? '') ?></div>
+        <?php if (($snap['tipo'] ?? '') === $tipo && empty($snap['eliminado_en'])): ?>
+        <button class="btn btnline" name="version_restaurar" value="<?= (int)$v['id'] ?>" formnovalidate onclick="return confirm('¿Restaurar esta versión como borrador?<?= $publicado ? ' Se retirará del sitio.' : '' ?>')">Restaurar versión</button>
+        <?php else: ?><p class="mini muted">Versión de otra sección o de papelera: solo consulta.</p><?php endif; ?>
+      </details>
+      <?php endforeach; ?>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <?php if ($paginaVersiones>1): ?><a class="mini" href="editar.php?id=<?= $id ?>&amp;versiones_pagina=<?= $paginaVersiones-1 ?>#versiones-recuperables">Más recientes</a><?php endif; ?>
+        <?php if ($hayVersionesAnteriores): ?><a class="mini" href="editar.php?id=<?= $id ?>&amp;versiones_pagina=<?= $paginaVersiones+1 ?>#versiones-recuperables">Más antiguas</a><?php endif; ?>
+      </div>
+    </div>
+    <?php endif; ?>
     <?php if ($hist): ?>
     <div class="panel">
       <h3>Historial</h3>
@@ -841,5 +964,6 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
 </script>
 <script src="../formato-editorial.js?v=<?= (int)@filemtime(dirname(__DIR__) . '/formato-editorial.js') ?>"></script>
 <script src="editor-formato.js?v=<?= (int)@filemtime(__DIR__ . '/editor-formato.js') ?>"></script>
+<script src="autoguardado.js?v=<?= (int)@filemtime(__DIR__ . '/autoguardado.js') ?>"></script>
 <script src="archivo-enlace.js?v=<?= (int)@filemtime(__DIR__ . '/archivo-enlace.js') ?>" defer></script>
 <?php pie();

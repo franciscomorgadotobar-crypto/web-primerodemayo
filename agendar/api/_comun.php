@@ -70,7 +70,7 @@ function db(): PDO {
 }
 
 /* Cambios de estructura versionados (se aplican una sola vez). */
-const ESQUEMA_VERSION = 18;
+const ESQUEMA_VERSION = 19;
 function migrar(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS agenda_meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $v = (int)($pdo->query("SELECT v FROM agenda_meta WHERE k = 'esquema'")->fetchColumn() ?: 1);
@@ -399,6 +399,27 @@ function migrar(PDO $pdo): void {
                 if (!$pdo->query("SHOW INDEX FROM agenda_solicitudes WHERE Key_name='uq_envio_clave'")->fetch()) throw $e;
             }
         }
+    }
+    if ($v < 19) {
+        if (!$pdo->query("SHOW COLUMNS FROM contenidos LIKE 'eliminado_en'")->fetch()) {
+            try { $pdo->exec("ALTER TABLE contenidos ADD COLUMN eliminado_en DATETIME NULL, ADD COLUMN eliminado_por INT UNSIGNED NULL"); }
+            catch (PDOException $e) {
+                if ((int)($e->errorInfo[1] ?? 0) !== 1060 || !$pdo->query("SHOW COLUMNS FROM contenidos LIKE 'eliminado_por'")->fetch()) throw $e;
+            }
+        }
+        $pdo->exec("CREATE TABLE IF NOT EXISTS contenido_versiones (
+            id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, contenido_id INT UNSIGNED NOT NULL,
+            huella CHAR(64) NOT NULL, instantanea MEDIUMTEXT NOT NULL, medios TEXT NOT NULL,
+            accion VARCHAR(40) NOT NULL, autor VARCHAR(120) NOT NULL, creada DATETIME NOT NULL,
+            KEY ix_contenido (contenido_id,id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS contenido_autoguardados (
+            usuario_id INT UNSIGNED NOT NULL, token CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            tipo VARCHAR(20) NOT NULL, contenido_id INT UNSIGNED NOT NULL DEFAULT 0, vista VARCHAR(12) NOT NULL DEFAULT '',
+            campos MEDIUMTEXT NOT NULL, medios TEXT NOT NULL, consumido TINYINT NOT NULL DEFAULT 0,
+            actualizado DATETIME NOT NULL, PRIMARY KEY (usuario_id,token),
+            KEY ix_usuario_copias (usuario_id,consumido,tipo,actualizado)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
     $pdo->prepare("REPLACE INTO agenda_meta (k, v) VALUES ('esquema', ?)")->execute([(string)ESQUEMA_VERSION]);
 }
