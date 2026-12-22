@@ -365,10 +365,13 @@ if ($recuperada) {
     $galeria=array_values(array_filter(array_map('intval',explode(',',$p['galeria'] ?? ''))));
     $c=array_merge($c ?? [],['titulo'=>$p['titulo'] ?? '', 'cuerpo'=>$p['cuerpo'] ?? '', 'imagen_id'=>(int)($p['imagen_id'] ?? 0), 'estado'=>$c['estado'] ?? 'borrador']);
 }
-$versiones=[];
+$versiones=[]; $hayVersionesAnteriores=false;
+$paginaVersiones=max(1,min(10000,(int)($_GET['versiones_pagina'] ?? 1)));
 if ($id && !$soloLectura) {
-    $q=$pdo->prepare("SELECT id,instantanea,accion,autor,creada FROM contenido_versiones WHERE contenido_id=? ORDER BY id DESC LIMIT 50");
+    $offset=($paginaVersiones-1)*50;
+    $q=$pdo->prepare("SELECT id,instantanea,accion,autor,creada FROM contenido_versiones WHERE contenido_id=? ORDER BY id DESC LIMIT 51 OFFSET {$offset}");
     $q->execute([$id]); $versiones=$q->fetchAll();
+    if (count($versiones)>50) { array_pop($versiones); $hayVersionesAnteriores=true; }
 }
 $img = medio((int)($c['imagen_id'] ?? 0));
 $imgMini = medio((int)($datos['miniatura_id'] ?? 0));
@@ -682,8 +685,8 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
       </div>
     </div>
 
-    <?php if ($versiones): ?>
-    <div class="panel">
+    <?php if ($versiones || $paginaVersiones>1): ?>
+    <div class="panel" id="versiones-recuperables">
       <h3>Versiones recuperables</h3>
       <p class="mini muted">Restaurar conserva la versión actual en el historial y deja la publicación como borrador<?= $publicado ? ' (se retira del sitio)' : '' ?>.</p>
       <?php foreach ($versiones as $v): $snap=json_decode($v['instantanea'],true) ?: []; ?>
@@ -695,6 +698,10 @@ cabecera(($id ? 'Editar ' : 'Nuevo: ') . $mod['singular'], $asiFue ? 'mod-asi-fu
         <?php else: ?><p class="mini muted">Versión de otra sección o de papelera: solo consulta.</p><?php endif; ?>
       </details>
       <?php endforeach; ?>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <?php if ($paginaVersiones>1): ?><a class="mini" href="editar.php?id=<?= $id ?>&amp;versiones_pagina=<?= $paginaVersiones-1 ?>#versiones-recuperables">Más recientes</a><?php endif; ?>
+        <?php if ($hayVersionesAnteriores): ?><a class="mini" href="editar.php?id=<?= $id ?>&amp;versiones_pagina=<?= $paginaVersiones+1 ?>#versiones-recuperables">Más antiguas</a><?php endif; ?>
+      </div>
     </div>
     <?php endif; ?>
     <?php if ($hist): ?>
