@@ -1,0 +1,17 @@
+{
+  "accion": "guardar",
+  "editar": {
+    "tipo": "educacion",
+    "slug": "edificios-de-la-maestranza-san-bernardo-monumento-historico"
+  },
+  "galeria_imagenes": [
+    {
+      "url": "https://www.memoriachilena.gob.cl/archivos2/thumb750/MC0073749.jpg",
+      "alt": "Portería de la Maestranza de San Bernardo. Revista En Viaje, n.º 116, 1943, p. 56. Biblioteca Nacional de Chile / Memoria Chilena."
+    },
+    {
+      "url": "https://www.memoriachilena.gob.cl/archivos2/thumb750/MC0073754.jpg",
+      "alt": "Locomotora Presidente Ríos construida en la Maestranza. Revista En Viaje, n.º 116, 1943, p. 61. Biblioteca Nacional de Chile / Memoria Chilena."
+    }
+  ]
+}
