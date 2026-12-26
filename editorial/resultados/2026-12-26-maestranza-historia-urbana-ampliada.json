@@ -1,0 +1,20 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-26-maestranza-historia-urbana-ampliada.json",
+  "procesada": "2026-12-26T18:12:11+00:00",
+  "imagenes": [],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 41,
+    "tipo": "educacion",
+    "slug": "edificios-de-la-maestranza-san-bernardo-monumento-historico",
+    "titulo": "Maestranza de San Bernardo: la industria ferroviaria que transformó una ciudad",
+    "estado": "publicado",
+    "fecha": null,
+    "actualizado": "2026-12-26 18:12:12",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=41",
+    "url_publica": "https://culturasanbernardo.cl/educacion/edificios-de-la-maestranza-san-bernardo-monumento-historico",
+    "http": 200
+  },
+  "ok": true
+}
