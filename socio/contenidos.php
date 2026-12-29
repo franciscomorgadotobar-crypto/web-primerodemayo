@@ -193,7 +193,20 @@ cabecera($mod['nombre'], $asiFue ? 'mod-asi-fue' : "mod-{$tipo}");
 <tr>
   <td><?php if ($m): ?><img src="<?= h(media_url($m['miniatura'])) ?>" alt="" style="width:72px;height:48px;object-fit:cover;border-radius:5px"><?php else: ?><span class="mini muted">Sin foto</span><?php endif; ?></td>
   <td><a class="fila" href="editar.php?id=<?= (int)$c['id'] ?><?= h($vistaQuery) ?>"><?= h($c['titulo']) ?></a>
-    <br><span class="mini muted"><?= h($d['tipo'] ?? $d['sub'] ?? $d['bajada'] ?? '') ?></span></td>
+    <br><span class="mini muted"><?= h($d['tipo'] ?? $d['sub'] ?? $d['bajada'] ?? '') ?></span>
+    <?php if ($tipo === 'evento' && $filtro !== 'papelera' && puede_publicar()): ?>
+      <form method="post" action="editar.php" data-titulo="<?= h($c['titulo']) ?>"
+            onsubmit="return confirm('¿Enviar «' + this.dataset.titulo + '» a la papelera? Se retirará del sitio y podrás recuperarlo como borrador. La reserva del espacio se conserva.')">
+        <?= campo_csrf() ?>
+        <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
+        <input type="hidden" name="accion" value="eliminar">
+        <input type="hidden" name="version_guardada" value="<?= h($c['actualizado']) ?>">
+        <input type="hidden" name="version_edicion" value="<?= h(contenido_version_token($c)) ?>">
+        <?php if ($asiFue): ?><input type="hidden" name="vista" value="asi-fue"><?php endif; ?>
+        <button type="submit" class="btn btnline" style="color:var(--red);margin-top:6px">Eliminar evento</button>
+      </form>
+    <?php endif; ?>
+  </td>
   <?php if ($mod['fecha']): ?><td class="mini"><?= !empty($d[$mod['fecha']]) ? h(date('d-m-Y', strtotime($d[$mod['fecha']]))) : '—' ?><?= $tipo === 'exposicion' && !empty($d['hasta']) ? '<br>al ' . h(date('d-m-Y', strtotime($d['hasta']))) : '' ?></td><?php endif; ?>
   <td><?= $filtro==='papelera' ? '<span class="status cancelada">En papelera</span>' : badge_contenido($c['estado']) ?><?= !empty($d['destacada']) ? ' <span class="status info">Portada</span>' : '' ?><?php if ($asiFue && $c['estado'] === 'publicado'): ?><br><span class="mini muted"><?= !empty($d['ocultar_asifue']) ? 'Fuera de portada' : 'Disponible en portada' ?></span><?php endif; ?></td>
   <td class="mini muted"><?= h(date('d-m-Y H:i', strtotime($c['actualizado']))) ?></td>
