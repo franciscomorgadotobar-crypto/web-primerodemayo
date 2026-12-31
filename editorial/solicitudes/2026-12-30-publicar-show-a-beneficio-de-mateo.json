@@ -1,0 +1,31 @@
+{
+  "accion": "guardar",
+  "tipo": "evento",
+  "slug": "show-a-beneficio-de-mateo",
+  "titulo": "Show a beneficio de Mateo",
+  "estado": "publicado",
+  "datos": {
+    "tipo": "Show solidario",
+    "cat": "musica",
+    "dia": "2027-01-09",
+    "hora": "20:00",
+    "lugar": "Centro Cultural Primero de Mayo",
+    "externa": false,
+    "desc": "Una jornada de música en vivo y solidaridad con La Rejunta y Jeremy Thomas. Adhesión: $3.000."
+  },
+  "cuerpo": "[CCPM-FORMATO-1]\n<p>El <strong>sábado 9 de enero de 2027</strong> se realizará un show solidario a beneficio de Mateo en el Centro Cultural Primero de Mayo, con la participación de <strong>La Rejunta</strong> y <strong>Jeremy Thomas</strong>.</p><p>Una jornada de música en vivo, encuentro y solidaridad para apoyar a Mateo.</p><ul><li><strong>Fecha:</strong> sábado 9 de enero de 2027.</li><li><strong>Horario:</strong> desde las 20:00 horas.</li><li><strong>Lugar:</strong> Centro Cultural Primero de Mayo, 1º de Mayo 147, San Bernardo.</li><li><strong>Adhesión:</strong> $3.000.</li></ul>",
+  "imagen": {
+    "archivo": "mateo-2027-01-09-afiche.webp",
+    "alt": "Afiche del show a beneficio de Mateo, con La Rejunta y Jeremy Thomas; sábado 9 de enero de 2027 a las 20:00 horas."
+  },
+  "imagenes_formatos": {
+    "portada": {
+      "archivo": "mateo-2027-01-09-portada.webp",
+      "alt": "Portada del show a beneficio de Mateo con logo del Centro Cultural Primero de Mayo"
+    },
+    "miniatura": {
+      "archivo": "mateo-2027-01-09-miniatura.webp",
+      "alt": "Tarjeta del show a beneficio de Mateo"
+    }
+  }
+}
