@@ -1,0 +1,15 @@
+{
+  "accion": "guardar",
+  "id": 53,
+  "estado": "publicado",
+  "imagenes_formatos": {
+    "portada": {
+      "archivo": "mateo-2027-01-09-portada-sin-logo.webp",
+      "alt": "Show a beneficio de Mateo con La Rejunta y Jeremy Thomas, sábado 9 de enero de 2027"
+    },
+    "miniatura": {
+      "archivo": "mateo-2027-01-09-tarjeta-sin-logo.webp",
+      "alt": "Show a beneficio de Mateo, 9 de enero de 2027"
+    }
+  }
+}
