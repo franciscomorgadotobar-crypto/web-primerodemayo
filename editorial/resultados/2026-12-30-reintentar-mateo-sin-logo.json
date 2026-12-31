@@ -1,0 +1,37 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-30-reintentar-mateo-sin-logo.json",
+  "procesada": "2026-12-31T01:45:39+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 263,
+      "url": "https://culturasanbernardo.cl/media/2026/12/3c6f400a4b5376fc.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/3c6f400a4b5376fc-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 264,
+      "url": "https://culturasanbernardo.cl/media/2026/12/78f430f2bce480b1.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/78f430f2bce480b1-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 53,
+    "tipo": "evento",
+    "slug": "show-a-beneficio-de-mateo",
+    "titulo": "Show a beneficio de Mateo",
+    "estado": "publicado",
+    "fecha": "2027-01-09",
+    "actualizado": "2026-12-31 01:45:42",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=53",
+    "url_publica": "https://culturasanbernardo.cl/actividad/show-a-beneficio-de-mateo",
+    "http": 200
+  },
+  "ok": true
+}
