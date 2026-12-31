@@ -1,0 +1,22 @@
+{
+  "accion": "guardar",
+  "id": 53,
+  "estado": "publicado",
+  "datos": {
+    "lugar": "Centro Cultural Primero de Mayo · 1º de Mayo 147, San Bernardo"
+  },
+  "imagen": {
+    "archivo": "mateo-2027-01-09-afiche-direccion.webp",
+    "alt": "Show a beneficio de Mateo, sábado 9 de enero de 2027 a las 20:00, Centro Cultural Primero de Mayo, 1º de Mayo 147, San Bernardo, adhesión $3.000."
+  },
+  "imagenes_formatos": {
+    "portada": {
+      "archivo": "mateo-2027-01-09-portada-direccion.webp",
+      "alt": "Show a beneficio de Mateo, sábado 9 de enero de 2027 a las 20:00, Centro Cultural Primero de Mayo, 1º de Mayo 147, San Bernardo, adhesión $3.000."
+    },
+    "miniatura": {
+      "archivo": "mateo-2027-01-09-miniatura-direccion.webp",
+      "alt": "Show a beneficio de Mateo, sábado 9 de enero de 2027 a las 20:00, Centro Cultural Primero de Mayo, 1º de Mayo 147, San Bernardo, adhesión $3.000."
+    }
+  }
+}
