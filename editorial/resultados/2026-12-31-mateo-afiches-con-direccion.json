@@ -1,0 +1,44 @@
+{
+  "solicitud": "editorial/solicitudes/2026-12-31-mateo-afiches-con-direccion.json",
+  "procesada": "2026-12-31T04:00:03+00:00",
+  "imagenes": [
+    {
+      "ok": true,
+      "imagen_id": 265,
+      "url": "https://culturasanbernardo.cl/media/2026/12/ab93a4ec33cb704e.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/ab93a4ec33cb704e-mini.webp",
+      "http": 201
+    },
+    {
+      "ok": true,
+      "imagen_id": 266,
+      "url": "https://culturasanbernardo.cl/media/2026/12/81b6056563f077d5.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/81b6056563f077d5-mini.webp",
+      "http": 201,
+      "formato": "portada"
+    },
+    {
+      "ok": true,
+      "imagen_id": 267,
+      "url": "https://culturasanbernardo.cl/media/2026/12/50c85745f72c1d58.webp",
+      "miniatura": "https://culturasanbernardo.cl/media/2026/12/50c85745f72c1d58-mini.webp",
+      "http": 201,
+      "formato": "miniatura"
+    }
+  ],
+  "resultado": {
+    "ok": true,
+    "operacion": "editado",
+    "id": 53,
+    "tipo": "evento",
+    "slug": "show-a-beneficio-de-mateo",
+    "titulo": "Show a beneficio de Mateo",
+    "estado": "publicado",
+    "fecha": "2027-01-09",
+    "actualizado": "2026-12-31 04:00:09",
+    "url_edicion": "https://culturasanbernardo.cl/socio/editar.php?id=53",
+    "url_publica": "https://culturasanbernardo.cl/actividad/show-a-beneficio-de-mateo",
+    "http": 200
+  },
+  "ok": true
+}
